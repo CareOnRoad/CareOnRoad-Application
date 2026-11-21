@@ -3,9 +3,15 @@
 # Xem https://docs.expo.dev/build-reference/easignore/
 
 # Toàn bộ apps khác ngoài mobile
+.git/
 apps/api/
 apps/web/
 packages/
+public/
+/PLANS/
+.specify/
+supabase/
+scripts/
 
 # Tài liệu, design, tests
 specs/
@@ -19,14 +25,23 @@ ui-design/
 .next/
 build/
 dist/
+dist-android/
+dist-ios/
+dist-test/
+dist-web/
+web-build/
 out/
 .turbo/
 .expo/
 .expo-shared/
+.expo-typegen-tmp/
 
 # Node modules ở mọi nơi
 node_modules/
 **/node_modules/
+**/pnpm-lock.yaml
+!apps/mobile/pnpm-lock.yaml
+!apps/mobile/pnpm-workspace.yaml
 
 # Local files
 .env

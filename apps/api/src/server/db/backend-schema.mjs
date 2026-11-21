@@ -1,4 +1,4 @@
-export const REQUIRED_BACKEND_SCHEMA_VERSION = "202606250049";
+export const REQUIRED_BACKEND_SCHEMA_VERSION = "202606250050";
 
 // Catalog-only query: it also works when an application table/column is missing.
 const SCHEMA_CHECK_SQL = `select

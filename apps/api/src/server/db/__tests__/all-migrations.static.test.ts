@@ -53,7 +53,8 @@ const expectedMigrations = [
   "202606250046_dispatch_radius_policy_bounds.sql",
   "202606250047_user_profile_extended.sql",
   "202606250048_maintenance_presets_and_plans.sql",
-  "202606250049_plan_subscriptions.sql"
+  "202606250049_plan_subscriptions.sql",
+  "202606250050_reservation_overlap_guard_repair.sql"
 ] as const;
 
 const migrationSql = expectedMigrations
