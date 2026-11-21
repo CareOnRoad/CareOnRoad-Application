@@ -32,6 +32,10 @@ import { PostgresReviewRepository } from "./review.repository";
 import { PostgresServiceRequestRepository } from "./service-request.repository";
 import { PostgresSubscriptionRepository } from "./subscription.repository";
 import { PostgresUserRepository } from "./user.repository";
+import {
+  PostgresAppStoreStatsRepository,
+  PostgresWebTrafficRepository
+} from "./web-stats.repository";
 
 export class PostgresUnitOfWork implements UnitOfWork {
   constructor(
@@ -72,7 +76,9 @@ export class PostgresUnitOfWork implements UnitOfWork {
           notificationDeliveries: new PostgresNotificationDeliveryRepository(transaction),
           chatbotSessions: new PostgresChatbotSessionRepository(transaction),
           payments: new PostgresPaymentRepository(transaction),
-          subscriptions: new PostgresSubscriptionRepository(transaction)
+          subscriptions: new PostgresSubscriptionRepository(transaction),
+          webTraffic: new PostgresWebTrafficRepository(transaction),
+          appStoreStats: new PostgresAppStoreStatsRepository(transaction)
         }),
       this.transactionOptions
     );

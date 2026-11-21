@@ -164,8 +164,18 @@
 - `202606250033_user_profile_extended.sql` adds `phone`, `address`, and
   `avatar_url` columns to `app_users` so the bootstrap and update profile
   routes can persist rider/mechanic profile edits end-to-end.
-  `202606250035_maintenance_reservations_notification_leases.sql` must be applied and verified on
-  hosted/dev before enabling the corresponding APIs or seeding mock data.
+ `202606250035_maintenance_reservations_notification_leases.sql` must be applied and verified on
+ hosted/dev before enabling the corresponding APIs or seeding mock data.
+- The public web-traffic counter and the Google Play rating are implemented
+  through migration `202606250051_web_traffic_and_app_store_stats.sql`, which
+  must be applied and verified on hosted/dev before enabling
+  `/api/v1/public/**` or `/api/v1/admin/traffic/**` (readiness requires 051).
+  The migration is idempotent (it drops and recreates its own tables), so a
+  partially applied push can be replayed safely. Two Postgres naming rules
+  bite here: an inline `check (...)` on a column is auto-named
+  `<table>_<column>_check`, so an explicit constraint must NOT repeat that
+  name; and `numeric(3,2)` is reported by `format_type` as `numeric(3,2)`,
+  not `numeric`.
 - Rider plans (`free`/`advance`/`vip`), maintenance reminder presets, and VIP
   motorcycle details are implemented through migration
   `202606250048_maintenance_presets_and_plans.sql`; 047 and 048 must be applied
@@ -417,28 +427,46 @@
   `GET /api/v1/admin/operations/worker-runs`
   - Admin-only cursor-paginated, redacted operational monitoring queues; they
     are read-only and never expose event payloads or raw worker errors.
+- `GET /api/v1/public/stats`
+  - Unauthenticated, aggregate-only landing-page payload: total/today/week
+    web visits plus the published Google Play rating.
+  - `rating` is `null` until an admin publishes one; the UI must render
+    "Chưa có đánh giá" rather than `0`.
+- `POST /api/v1/public/traffic`
+  - The landing-page visit ping. The backend maps the path to a fixed
+    allow-list bucket and hashes the client visitor id with a server salt, so
+    the counter cannot be inflated by an arbitrary URL and the stored data
+    cannot identify a person. Best-effort: a failure never breaks the page.
+- `GET /api/v1/admin/traffic`
+  - Admin-only traffic breakdown: totals plus the per-day and per-path
+    detail, and the current Google Play rating.
+- `GET/POST /api/v1/admin/traffic/app-store`
+  - Read the published Google Play rating and its append-only version
+    history; publish a new rating. The mutation requires `X-Idempotency-Key`
+    and a reason, and writes the audit log plus a history row, so a published
+    rating can never be silently rewritten.
 
 ## Admin Web Console (`apps/web`)
 
 - **Scope:** `apps/web/src/app/admin/**` is the operator console. It covers all
-  96 backend admin routes under `apps/api/app/api/v1/admin/**`.
-- **13 sidebar tabs** live in `apps/web/src/lib/admin/nav.ts` — ONE source of
-  truth. `AdminNav` renders it, `findAdminNavItem` resolves the active tab.
-  A page never defines its own menu.
-  - Tổng quan: `/admin/dashboard`
-  - Vận hành: `/admin/service-requests`, `/admin/assignments`, `/admin/quotes`
-  - Tài khoản: `/admin/mechanics`, `/admin/users`
-  - Hệ thống: `/admin/reminders`, `/admin/notifications`, `/admin/outbox`,
-    `/admin/payments`, `/admin/audit`, `/admin/configuration`,
+ 98 backend admin routes under `apps/api/app/api/v1/admin/**`.
+- **14 sidebar tabs** live in `apps/web/src/lib/admin/nav.ts` — ONE source of
+ truth. `AdminNav` renders it, `findAdminNavItem` resolves the active tab.
+ A page never defines its own menu.
+ - Tổng quan: `/admin/dashboard`
+ - Vận hành: `/admin/service-requests`, `/admin/assignments`, `/admin/quotes`
+ - Tài khoản: `/admin/mechanics`, `/admin/users`
+ - Hệ thống: `/admin/reminders`, `/admin/traffic`, `/admin/notifications`,
+    `/admin/outbox`, `/admin/payments`, `/admin/audit`, `/admin/configuration`,
     `/admin/operations`
 - **Route parity is verified by a script:** `node scripts/audit-admin-web-coverage.cjs`
-  fails if a backend admin route is unreachable from the web API layer, if a
-  read/mutation wrapper has no consumer, or if a Server Action is never
-  rendered by a component. Run it after touching the admin web code.
+ fails if a backend admin route is unreachable from the web API layer, if a
+ read/mutation wrapper has no consumer, or if a Server Action is never
+ rendered by a component. Run it after touching the admin web code.
 - **API layer (server-only):**
-  - `src/lib/api/admin.ts` — 48 read wrappers (GET). One function per screen;
-    a typo becomes a type error instead of a runtime 404.
-  - `src/lib/api/admin-commands.ts` — 36 mutation wrappers (POST/PUT/PATCH).
+ - `src/lib/api/admin.ts` — 50 read wrappers (GET). One function per screen;
+   a typo becomes a type error instead of a runtime 404.
+ - `src/lib/api/admin-commands.ts` — 37 mutation wrappers (POST/PUT/PATCH).
   - `src/lib/api/admin-command-runner.ts` — the shared mutation runner. It
     sends `X-Idempotency-Key`, validates the response against the shared
     contract, and maps backend errors to Vietnamese messages.
@@ -464,12 +492,35 @@
   on detail pages) so a failed request renders an explicit error panel instead
   of looking like an empty list. A 404 on a detail page escalates to the
   segment's `not-found.tsx`.
-- **Segment boundaries:** `(protected)/error.tsx` (one boundary for all 13
+- **Segment boundaries:** `(protected)/error.tsx` (one boundary for all 14
   tabs, keeps the sidebar visible), `(protected)/loading.tsx` (shapeless
   skeleton — never a fake number), `(protected)/not-found.tsx`.
 - **No invented numbers:** the dashboard reads `GET /api/v1/admin/dashboard/*`
-  (bucket histograms) and the operational queues. There is no online-mechanic
-  aggregate, no SLA metric and no fleet map in the backend, so none is shown.
+  (bucket histograms), `GET /api/v1/admin/traffic` (web visits + Google Play
+  rating) and the operational queues. There is no online-mechanic aggregate,
+  no SLA metric and no fleet map in the backend, so none is shown.
+
+## Public Web Analytics (`apps/web`)
+
+- **Two independent counters, on purpose:**
+  - `POST /api/v1/public/traffic` — the backend-owned counter. It drives the
+    landing-page chip AND the admin console, so the number an admin reads is
+    exactly the number a visitor sees. The path is bucketed server-side
+    against a fixed allow-list and the visitor id is hashed with a server
+    salt.
+  - `@vercel/analytics` — the Vercel-hosted dashboard. It gives the operator
+    page views, referrers, geography and device data that the backend
+    counter deliberately does not store.
+- **`<Analytics />` lives in `apps/web/src/app/layout.tsx` and is rendered
+  only when the request is not `/admin`.** The admin console is an internal
+  surface; counting it would pollute the public marketing numbers. The
+  admin console reads the backend counter instead.
+- **A missing number renders "—", never `0`.** "We have no rating yet" and
+  "the app is rated 0 stars" are very different statements, so the Google
+  Play rating stays `null` in the contract until an admin publishes one.
+- **Enabling Vercel Analytics is a dashboard action, not a code change:**
+  Vercel → Project → Analytics → Enable. The `<Analytics />` component
+  starts reporting on the next deploy.
 
 ## Core Services And Functions
 
@@ -553,6 +604,14 @@
 - `src/features/plans/plan.ts`
   - `PlanCode`, plan rank, `effectivePlan`, and `hasPlan`; services throw their own
     403 `FORBIDDEN` with `details.reason: "plan_required"` and `details.required_plan`.
+- `src/features/web-stats/*`
+  - Public landing-page traffic counter and the Google Play rating. The path
+    allow-list (`bucketForPath`) and the server-side visitor hashing
+    (`hashVisitorId`) live here, so a client cannot inflate the counter and
+    the stored rows cannot identify a person. `recordVisit` swallows its own
+    failures: a broken counter must never break the page that reports it.
+  - `web-stats.route-handlers.ts` owns the public stats route, the visit
+    ping, and the admin traffic + app-store routes.
 - `src/features/notifications/*`, `src/features/outbox/*`
   - Persistent notification inbox, FCM HTTP v1 delivery receipts, deduplicated
     outbox consumption, and protected worker-route orchestration.
@@ -693,6 +752,8 @@
 - `LIVE_TRACKING_RETENTION_MINUTES`
 - `LIVE_TRACKING_MAX_LOCATION_AGE_SECONDS`
 - `LIVE_TRACKING_MAX_FUTURE_SKEW_SECONDS`
+- `NEXT_PUBLIC_API_BASE_URL` (web only — the browser-side base URL used for the
+  landing-page visit ping; `NEXT_PUBLIC_*` is inlined at build time)
 - `LIVE_TRACKING_MIN_UPDATE_INTERVAL_SECONDS`
 - `LIVE_TRACKING_MAX_ACCURACY_METERS`
 - `PAYMENTS_ENABLED`

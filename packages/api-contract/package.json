@@ -25,7 +25,8 @@
     "./admin/audit": "./src/admin-audit.ts",
     "./admin/configuration": "./src/admin-configuration.ts",
     "./admin/payments": "./src/admin-payments.ts",
-    "./health": "./src/health.ts"
+    "./health": "./src/health.ts",
+    "./web-stats": "./src/web-stats.ts"
   },
   "dependencies": {
     "zod": "^3.24.0"

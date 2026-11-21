@@ -27,6 +27,10 @@ import type { ReviewRepository } from "./review.repository";
 import type { ServiceRequestRepository } from "./service-request.repository";
 import type { SubscriptionRepository } from "./subscription.repository";
 import type { UserRepository } from "./user.repository";
+import type {
+  AppStoreStatsRepository,
+  WebTrafficRepository
+} from "./web-stats.repository";
 
 export type FoundationRepositories = {
   adminConfiguration: AdminConfigurationRepository;
@@ -58,6 +62,8 @@ export type FoundationRepositories = {
   chatbotSessions: ChatbotSessionRepository;
   payments: PaymentRepository;
   subscriptions: SubscriptionRepository;
+  webTraffic: WebTrafficRepository;
+  appStoreStats: AppStoreStatsRepository;
 };
 
 export interface UnitOfWork {

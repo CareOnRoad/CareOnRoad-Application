@@ -101,6 +101,12 @@ export const ADMIN_NAV_SECTIONS: AdminNavSection[] = [
         endpoint: "/api/v1/admin/reminders/**"
       },
       {
+        label: "Lưu lượng",
+        href: "/admin/traffic",
+        description: "Lượt truy cập web và đánh giá Google Play.",
+        endpoint: "/api/v1/admin/traffic/**"
+      },
+      {
         label: "Thông báo",
         href: "/admin/notifications",
         description: "Hộp thư thông báo và trạng thái gửi từng thiết bị.",

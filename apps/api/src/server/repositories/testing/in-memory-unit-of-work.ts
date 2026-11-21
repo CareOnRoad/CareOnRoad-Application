@@ -72,6 +72,11 @@ import { InMemoryReviewRepository } from "./in-memory-review.repository";
 import { InMemoryServiceRequestRepository } from "./in-memory-service-request.repository";
 import { InMemorySubscriptionRepository } from "./in-memory-subscription.repository";
 import { InMemoryUserRepository } from "./in-memory-user.repository";
+import {
+  InMemoryAppStoreStatsRepository,
+  InMemoryWebTrafficRepository,
+  createWebStatsState
+} from "./in-memory-web-stats.repository";
 
 export type InMemoryFoundationState = {  adminConfigurationRows: DispatchConfigurationRow[];
   adminConfigurationVersions: DispatchConfigurationVersion[];
@@ -113,6 +118,7 @@ export type InMemoryFoundationState = {  adminConfigurationRows: DispatchConfigu
   paymentEvents: PaymentEvent[];
   planSubscriptions: PlanSubscription[];
   planSubscriptionEvents: PlanSubscriptionEvent[];
+  webStats: ReturnType<typeof createWebStatsState>;
 };
 
 export type InMemoryUnitOfWorkOptions = {
@@ -173,7 +179,8 @@ export class InMemoryUnitOfWork implements UnitOfWork {
       paymentOrders: initialState.paymentOrders ?? [],
       paymentEvents: initialState.paymentEvents ?? [],
       planSubscriptions: initialState.planSubscriptions ?? [],
-      planSubscriptionEvents: initialState.planSubscriptionEvents ?? []
+      planSubscriptionEvents: initialState.planSubscriptionEvents ?? [],
+      webStats: initialState.webStats ?? createWebStatsState()
     });
   }
 
@@ -277,7 +284,9 @@ export class InMemoryUnitOfWork implements UnitOfWork {
         subscriptions: new InMemorySubscriptionRepository(
           draft.planSubscriptions,
           draft.planSubscriptionEvents
-        )
+        ),
+        webTraffic: new InMemoryWebTrafficRepository(draft.webStats),
+        appStoreStats: new InMemoryAppStoreStatsRepository(draft.webStats)
       };
 
       const result = await work(repositories);

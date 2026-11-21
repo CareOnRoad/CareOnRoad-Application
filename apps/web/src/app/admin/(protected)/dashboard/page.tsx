@@ -1,7 +1,8 @@
 import {
   fetchAdminDashboard,
   fetchAdminStuckWorkflows,
-  fetchOperationalQueue
+  fetchOperationalQueue,
+  fetchAdminTraffic
 } from "@/lib/api/admin";
 import {
   flattenSearchParams,
@@ -24,6 +25,7 @@ import { MetricsBento } from "@/components/admin/metrics-bento";
 import { NeedsAttentionTable } from "@/components/admin/needs-attention-table";
 import { ErrorState, PageHeader, Panel } from "@/components/admin/page-header";
 import { StatusBadge } from "@/components/admin/status-badge";
+import { TrafficSummaryPanel } from "@/components/admin/traffic-summary-panel";
 import { WelcomeHeader } from "@/components/admin/welcome-header";
 
 import type { AdminStuckWorkflow } from "@careonroad/api-contract/admin/dashboard";
@@ -83,6 +85,11 @@ export default async function AdminDashboardPage({
     )
   ]);
 
+  // The public-site traffic is a separate read family. It is optional:
+  // a failed read renders an explicit unavailable chip in the panel instead
+  // of blanking the whole dashboard.
+  const trafficResult = await settle(fetchAdminTraffic(session));
+
   // The operational queues are a SEPARATE read family from the dashboard
   // histograms: they are the live "what needs a human right now" queues.
   // `allSettled` is used on purpose — one broken queue must not blank the
@@ -133,6 +140,15 @@ export default async function AdminDashboardPage({
           stuckDispatch={stuckDispatchResult}
           needsReview={needsReviewResult}
         />
+
+        <div className="flex flex-col gap-3">
+          <PageHeader
+            title="Lưu lượng website & đánh giá CH Play"
+            description="Số lượt truy cập landing page và điểm đánh giá Google Play hiển thị công khai."
+            endpoint="GET /api/v1/admin/traffic"
+          />
+          <TrafficSummaryPanel traffic={trafficResult.ok ? trafficResult.data : null} />
+        </div>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {views.map((view, index) => {

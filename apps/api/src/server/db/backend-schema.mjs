@@ -1,4 +1,4 @@
-export const REQUIRED_BACKEND_SCHEMA_VERSION = "202606250050";
+export const REQUIRED_BACKEND_SCHEMA_VERSION = "202606250051";
 
 // Catalog-only query: it also works when an application table/column is missing.
 const SCHEMA_CHECK_SQL = `select
@@ -30,7 +30,11 @@ const SCHEMA_CHECK_SQL = `select
       ('notification_delivery_receipts', 'next_attempt_at', 'timestamp with time zone'),
       ('plan_subscriptions', 'expires_at', 'timestamp with time zone'),
       ('plan_subscriptions', 'provider_order_code', 'bigint'),
-      ('plan_subscription_events', 'event_dedupe_key', 'text')
+      ('plan_subscription_events', 'event_dedupe_key', 'text'),
+      ('web_traffic_daily', 'unique_visitors', 'integer'),
+      ('web_traffic_daily_visitors', 'visitor_hash', 'text'),
+      ('app_store_stats', 'rating', 'numeric(3,2)'),
+      ('app_store_stat_versions', 'reason', 'text')
     ) required(table_name, column_name, data_type)
     where not exists (
       select 1 from pg_attribute a
@@ -52,7 +56,8 @@ const SCHEMA_CHECK_SQL = `select
       ('assignments', 'assignments_reservation_no_overlap', 'x'),
       ('notification_delivery_receipts', 'notification_delivery_lease_pair_check', 'c'),
       ('service_requests', 'service_requests_periodic_maintenance_time_or_reminder_check', 'c'),
-      ('service_requests', 'service_requests_dispatch_episode_check', 'c')
+      ('service_requests', 'service_requests_dispatch_episode_check', 'c'),
+      ('app_store_stats', 'app_store_stats_rating_pair_check', 'c')
     ) required(table_name, constraint_name, kind)
     where not exists (
       select 1 from pg_constraint k

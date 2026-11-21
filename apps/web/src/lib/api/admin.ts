@@ -76,6 +76,12 @@ import {
   healthLivenessResponseSchema,
   healthReadinessResponseSchema
 } from "@careonroad/api-contract/health";
+import {
+  adminTrafficResponseSchema,
+  adminAppStoreStatsResponseSchema,
+  type AdminTrafficResponse,
+  type AdminAppStoreStatsResponse
+} from "@careonroad/api-contract/web-stats";
 
 import { apiFetch, buildQuery } from "./server-client";
 
@@ -806,9 +812,41 @@ export function fetchOperationalQueue(
 }
 
 /* -------------------------------------------------------------------------- */
-/* Health — public, no session required                                        */
+/* Web traffic + Google Play rating                                            */
 /* -------------------------------------------------------------------------- */
 
+/**
+ * The traffic breakdown of the public site.
+ *
+ * The backend owns the window: when `from`/`to` are omitted it returns the
+ * last 30 days. The response is redacted already (aggregate counts only).
+ */
+export function fetchAdminTraffic(
+  session: Session,
+  query: { from?: string; to?: string } = {}
+): Promise<AdminTrafficResponse> {
+  return apiFetch<AdminTrafficResponse>(
+    `/api/v1/admin/traffic${buildQuery({
+      from: query.from,
+      to: query.to
+    })}`,
+    { accessToken: session.accessToken, schema: adminTrafficResponseSchema }
+  );
+}
+
+/** The current Google Play rating and its append-only history. */
+export function fetchAdminAppStoreStats(
+  session: Session
+): Promise<AdminAppStoreStatsResponse> {
+  return apiFetch<AdminAppStoreStatsResponse>(
+    "/api/v1/admin/traffic/app-store",
+    { accessToken: session.accessToken, schema: adminAppStoreStatsResponseSchema }
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Health — public, no session required                                        */
+/* -------------------------------------------------------------------------- */
 export function fetchLiveness() {
   return apiFetch(`/api/v1/internal/health/live`, {
     accessToken: "",

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
+import { Analytics } from "@vercel/analytics/next";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
 import "./globals.css";
@@ -29,6 +30,13 @@ export default async function RootLayout({
         {!isAdmin ? <Header /> : null}
         <main className="flex-1">{children}</main>
         {!isAdmin ? <Footer /> : null}
+        {/*
+          Vercel Web Analytics.
+          Admin traffic is excluded on purpose: the admin console is an
+          internal surface, and counting it would pollute the public
+          marketing numbers.
+        */}
+        {!isAdmin ? <Analytics /> : null}
       </body>
     </html>
   );

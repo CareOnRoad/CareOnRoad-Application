@@ -52,6 +52,10 @@ import {
   adminDispatchConfigurationUpdateSchema
 } from "@careonroad/api-contract/admin/configuration";
 import { adminPaymentReviewResolveSchema } from "@careonroad/api-contract/admin/payments";
+import {
+  adminAppStoreStatsMutationSchema,
+  adminAppStoreStatsResponseSchema
+} from "@careonroad/api-contract/web-stats";
 
 import {
   runAdminCommand,
@@ -709,6 +713,32 @@ export function adminUpdateDispatchConfiguration(
     method: "PUT",
     body,
     bodySchema: adminDispatchConfigurationUpdateSchema,
+    idempotencyKey,
+    accessToken: session.accessToken
+  });
+}
+
+/* -------------------------------------------------------------------------- */
+/* Web traffic + Google Play rating                                            */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * Publish the Google Play rating shown on the landing page.
+ *
+ * The change is written to the database AND to an append-only version
+ * history, so a published rating can never be silently rewritten. The reason
+ * is mandatory, exactly like every other admin command.
+ */
+export function adminPublishAppStoreStats(
+  session: Session,
+  body: z.infer<typeof adminAppStoreStatsMutationSchema>,
+  idempotencyKey: string
+): Promise<AdminCommandResult<z.infer<typeof adminAppStoreStatsResponseSchema>>> {
+  return runAdminCommand({
+    path: "/api/v1/admin/traffic/app-store",
+    body,
+    bodySchema: adminAppStoreStatsMutationSchema,
+    responseSchema: adminAppStoreStatsResponseSchema,
     idempotencyKey,
     accessToken: session.accessToken
   });

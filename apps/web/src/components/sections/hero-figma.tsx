@@ -1,10 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ClockIcon, LocationIcon } from "@/components/ui/icons";
+import { PublicStatsStrip } from "@/components/sections/public-stats-strip";
 import {
   JOIN_BETA_LABEL_EMPHASIS,
   PLAY_STORE_BETA_URL,
 } from "@/lib/play-store";
+
+import type { PublicWebStats } from "@careonroad/api-contract/web-stats";
 
 /**
  * Hero — theo đúng frame figma "trang chủ" (node 38:1029 / 38:1035 / 38:1037 / 38:1038 / 38:1045).
@@ -18,7 +21,7 @@ import {
  *  - Quick stats floating: 2 chip glass (Phản hồi < 15 Phút / Hỗ trợ Toàn Thành Phố)
  *  - Background: ảnh hero (placeholder) + gradient mint overlay
  */
-export function Hero() {
+export function Hero({ stats }: { stats: PublicWebStats | null }) {
   return (
     <section className="relative overflow-hidden">
       {/* Background hero image */}
@@ -113,6 +116,9 @@ export function Hero() {
             </div>
           </div>
         </div>
+
+        {/* Số liệu công khai: lượt truy cập web + đánh giá CH Play. */}
+        <PublicStatsStrip stats={stats} />
       </div>
     </section>
   );
