@@ -24,6 +24,7 @@ import { useNotifications } from '@/hooks/use-notifications';
 import { useAuth } from '@/contexts/auth-context';
 import type { NotificationCategory, NotificationItem } from '@/lib/notifications-service';
 import { hrefForNotification } from '@/lib/notification-routing';
+import { useThemeColors } from '@/contexts/theme-context';
 
 function categoryIcon(c: NotificationCategory) {
   switch (c) {
@@ -62,6 +63,7 @@ function timeAgo(iso: string): string {
  * Có thể tái sử dụng ở cả hai role vì BE /api/v1/notifications là owner-scoped.
  */
 export default function NotificationInboxScreen() {
+  const colors = useThemeColors();
   const { isBackendConfigured } = useAuth();
   const {
     unreadCount: unread,
@@ -102,7 +104,7 @@ export default function NotificationInboxScreen() {
                 onPress={() => void handleMarkAll()}
                 className="flex-row items-center gap-1 rounded-full bg-primary/10 px-3 py-1.5 active:opacity-70"
               >
-                <Check size={12} color="#1974f7" />
+                <Check size={12} color={colors.primary} />
                 <Text className="text-xs font-semibold text-primary">Đọc tất cả</Text>
               </Pressable>
             )}
@@ -112,7 +114,7 @@ export default function NotificationInboxScreen() {
               className="size-9 items-center justify-center rounded-full bg-secondary active:opacity-70"
               disabled={loading}
             >
-              <RefreshCw size={16} color="#16202f" />
+              <RefreshCw size={16} color={colors.foreground} />
             </Pressable>
           </View>
         }
@@ -133,7 +135,7 @@ export default function NotificationInboxScreen() {
           />
         ) : loading && items.length === 0 ? (
           <View className="items-center py-12">
-            <ActivityIndicator color="#1974f7" />
+            <ActivityIndicator color={colors.primary} />
           </View>
         ) : items.length === 0 ? (
           <EmptyState
@@ -161,6 +163,7 @@ function NotificationCard({
   item: NotificationItem;
   onPress: () => void;
 }) {
+  const colors = useThemeColors();
   const Icon = categoryIcon(item.category);
   const isUnread = !item.read_at;
   return (
@@ -178,7 +181,7 @@ function NotificationCard({
               isUnread ? 'bg-primary/15' : 'bg-secondary',
             )}
           >
-            <Icon size={18} color={isUnread ? '#1974f7' : '#64748b'} />
+            <Icon size={18} color={isUnread ? colors.primary : colors.mutedForeground} />
           </View>
           <View className="min-w-0 flex-1">
             <View className="flex-row items-start justify-between gap-2">

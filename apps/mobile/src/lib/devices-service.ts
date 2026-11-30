@@ -119,7 +119,7 @@ export async function registerCurrentDevice(): Promise<string | null> {
 export async function updatePushToken(
   deviceId: string,
   token: string,
-  provider: 'fcm' | 'apns' | 'webpush' = 'fcm',
+  provider: 'fcm' | 'apns' | 'webpush' | 'expo' = 'fcm',
 ): Promise<void> {
   await apiPut(`/api/v1/auth/devices/${encodeURIComponent(deviceId)}/push-token`, {
     push_provider: provider,

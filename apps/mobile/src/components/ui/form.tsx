@@ -1,6 +1,7 @@
 import React from 'react';
 import { Pressable, Text, TextInput, View, type TextInputProps } from 'react-native';
 import { cn } from '@/lib/utils';
+import { useThemeColors } from '@/contexts/theme-context';
 
 export function Field({
   label,
@@ -38,9 +39,10 @@ export function FormTextInput({
   error,
   ...props
 }: TextInputProps & { className?: string; error?: boolean }) {
+  const colors = useThemeColors();
   return (
     <TextInput
-      placeholderTextColor="#94a3b8"
+      placeholderTextColor={colors.mutedForeground}
       accessibilityLabel={props.accessibilityLabel ?? props.placeholder}
       className={cn(
         'w-full rounded-2xl border bg-background px-4 py-3 text-sm text-foreground',

@@ -6,8 +6,10 @@ import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { formatDate } from '@/lib/format';
 import type { Vehicle } from '@/lib/types';
+import { useThemeColors } from '@/contexts/theme-context';
 
 export function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
+  const colors = useThemeColors();
   const router = useRouter();
   const hasColor = !!vehicle.color && vehicle.color !== '—';
   return (
@@ -26,7 +28,7 @@ export function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
               </Text>
               <Text className="text-xs text-muted-foreground">{vehicle.plate}</Text>
             </View>
-            <ChevronRight size={20} color="#64748b" />
+            <ChevronRight size={20} color={colors.mutedForeground} />
           </View>
           <View className="mt-2 flex-row flex-wrap items-center gap-1.5">
             <Badge tone="neutral">
@@ -36,7 +38,7 @@ export function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
             </Badge>
             {hasColor && (
               <Badge tone="blue">
-                <Palette size={12} color="#1974f7" />
+                <Palette size={12} color={colors.primary} />
                 <Text className="ml-1 text-xs font-semibold text-primary">
                   {vehicle.color}
                 </Text>

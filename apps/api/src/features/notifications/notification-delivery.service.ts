@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import type { PushTokenCipher } from "@/features/auth/push-token.crypto";
 import { normalizeErrorCode } from "@/features/notifications/notification.service";
 import type { DeviceDeliveryCredential } from "@/server/repositories/contracts/device-delivery-credential.repository";
+import type { Notification } from "@/server/repositories/contracts/notification.repository";
 import type { NotificationDeliveryReceipt } from "@/server/repositories/contracts/notification-delivery.repository";
 import type { UnitOfWork } from "@/server/repositories/contracts/unit-of-work";
 
@@ -11,6 +12,11 @@ import {
   type NotificationProvider,
   type NotificationProviderOutcome
 } from "./notification-provider";
+import {
+  isPushEligible,
+  pushAudienceForRoles,
+  type PushAudience
+} from "./notification-eligibility";
 
 const terminalStatuses = new Set(["sent", "invalid", "permanent_failed", "canceled"]);
 
@@ -30,15 +36,25 @@ export class NotificationDeliveryService {
   async deliver(notificationId: string): Promise<NotificationDeliveryResult> {
     const now = this.options.now?.() ?? new Date();
     const createId = this.options.createId ?? randomUUID;
-    const prepared = await this.unitOfWork.execute(async (repositories) => {
+    const prepared: {
+      notification: Notification;
+      credentials: DeviceDeliveryCredential[];
+      receipts: NotificationDeliveryReceipt[];
+      ineligible?: boolean;
+    } = await this.unitOfWork.execute(async (repositories) => {
       const notification = await repositories.notifications.findByIdForUpdate(notificationId);
       if (!notification) throw new NotificationDeliveryError("NOTIFICATION_NOT_FOUND");
       if (notification.status === "canceled") return { notification, credentials: [], receipts: [] };
       const existingReceipts = await repositories.notificationDeliveries.listByNotificationId(notificationId);
+      const audience = await resolveAudience(repositories, notification.userId);
+      if (!isPushEligible(notification.type, audience)) {
+        // Người nhận không nhìn thấy loại thông báo này trong hộp thư →
+        // không gửi push, không tạo receipt, không chạm vào receipt cũ.
+        return { notification, credentials: [], receipts: [], ineligible: true };
+      }
       const credentials = await repositories.deviceDeliveryCredentials.listActiveByUserId(
         notification.userId
-      );
-      const receipts: NotificationDeliveryReceipt[] = [];
+      );      const receipts: NotificationDeliveryReceipt[] = [];
       for (const credential of credentials) {
         // Recovery targets failed receipts of the original delivery, never newly registered devices.
         if ((notification.adminRetryCount ?? 0) > 0 && !existingReceipts.some((row) => row.credentialId === credential.id && row.credentialVersion === credential.credentialVersion)) continue;
@@ -75,6 +91,9 @@ export class NotificationDeliveryService {
       return { notification, credentials, receipts };
     });
     if (prepared.notification.status === "canceled") return { status: "canceled" };
+    if (prepared.ineligible) {
+      return { status: "failed", errorCode: "PUSH_NOT_ELIGIBLE" };
+    }
 
     const credentialById = new Map(
       prepared.credentials.map((credential) => [credential.id, credential])
@@ -94,7 +113,15 @@ export class NotificationDeliveryService {
         outcome = await this.provider.send({
           provider: credential.provider, credential: rawCredential,
           title: prepared.notification.title, body: prepared.notification.body,
-          data: { ...prepared.notification.data, notification_id: notificationId }, deliveryId: receipt.id
+          data: {
+            ...prepared.notification.data,
+            notification_id: notificationId,
+            // Loại thông báo để app map sang đúng màn hình khi người dùng
+            // bấm notification (deep-link). Giá trị này do backend kiểm soát
+            // nên không phải dữ liệu người dùng nhập.
+            notification_type: prepared.notification.type
+          },
+          deliveryId: receipt.id
         });
       } catch {
         outcome = { kind: "temporary_failure", errorCode: "PUSH_DELIVERY_UNAVAILABLE" };
@@ -170,7 +197,10 @@ export class NotificationDeliveryService {
         await repositories.deviceDeliveryCredentials.disableIfCurrent({
           id: credential.id,
           expectedVersion: credential.credentialVersion,
-          reason: "provider_invalid",
+          reason:
+            credential.provider === "expo"
+              ? "provider_invalid_expo"
+              : "provider_invalid",
           disabledAt: attemptedAt
         });
       }
@@ -178,6 +208,23 @@ export class NotificationDeliveryService {
     });
   }
 }
+
+/**
+ * Suy ra vai trò người nhận để áp dụng luật eligibility.
+ *
+ * Nếu không tìm thấy actor (user bị xoá) → coi như `rider` (nhóm hẹp nhất)
+ * để không vô tình gửi nhóm thông báo không liên quan.
+ */
+async function resolveAudience(
+  repositories: UnitOfWorkRepositories,
+  userId: string
+): Promise<PushAudience> {
+  const actor = await repositories.users.findActorById(userId);
+  if (!actor) return "rider";
+  return pushAudienceForRoles(actor.roles);
+}
+
+type UnitOfWorkRepositories = Parameters<Parameters<UnitOfWork["execute"]>[0]>[0];
 
 function mapOutcome(outcome: NotificationProviderOutcome): {
   status: "sent" | "invalid" | "permanent_failed" | "retryable_failed";

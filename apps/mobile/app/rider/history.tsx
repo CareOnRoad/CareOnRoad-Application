@@ -13,6 +13,7 @@ import { HeroCard } from '@/components/ui/hero-card';
 import { ScreenScroll } from '@/components/ui/screen-scroll';
 import { useServiceRequests } from '@/hooks/use-service-requests';
 import { statusLabel, serviceTypeLabel, type ServiceRequestResponse } from '@/lib/service-requests-service';
+import { useThemeColors } from '@/contexts/theme-context';
 
 /**
  * HistoryScreen - lịch sử dịch vụ từ backend.
@@ -23,6 +24,7 @@ import { statusLabel, serviceTypeLabel, type ServiceRequestResponse } from '@/li
  * Nếu BE chưa ready → fallback về mock services từ useApp().
  */
 export default function HistoryScreen() {
+  const colors = useThemeColors();
   const sr = useServiceRequests();
   const [selected, setSelected] = useState<ServiceRequestResponse | null>(null);
 
@@ -49,14 +51,14 @@ export default function HistoryScreen() {
           <Card className="p-5">
             <View className="flex-row items-center gap-3">
               <View className="size-12 items-center justify-center rounded-2xl bg-primary/10">
-                <Wrench size={24} color="#1974f7" />
+                <Wrench size={24} color={colors.primary} />
               </View>
               <View className="flex-1">
                 <Text className="text-lg font-bold leading-tight text-foreground">
                   {serviceTypeLabel(selected.service_type)}
                 </Text>
                 <Badge tone="green" className="mt-1 self-start">
-                  <Text className="text-xs font-semibold text-green">Hoàn tất</Text>
+                  <Text className="text-xs font-semibold text-success">Hoàn tất</Text>
                 </Badge>
               </View>
             </View>
@@ -72,7 +74,7 @@ export default function HistoryScreen() {
           {selected.problem_description && (
             <Card className="mt-4 p-5">
               <View className="mb-2 flex-row items-center gap-2">
-                <FileText size={16} color="#1974f7" />
+                <FileText size={16} color={colors.primary} />
                 <Text className="font-bold text-foreground">Mô tả vấn đề</Text>
               </View>
               <Text className="text-sm leading-relaxed text-muted-foreground">
@@ -84,9 +86,9 @@ export default function HistoryScreen() {
           {/* Đánh giá thợ — CTA từ màn hình history. Cùng route với (tabs)/rescue
               để logic BE + state xử lý giống nhau. */}
           {selected.status === 'completed' && (
-            <Card className="mt-4 border-green/20 bg-green/5 p-4">
+            <Card className="mt-4 border-success/20 bg-success/5 p-4">
               <View className="flex-row items-center gap-2">
-                <CheckCircle2 size={16} color="#145413" />
+                <CheckCircle2 size={16} color={colors.success} />
                 <Text className="font-bold text-foreground">Hoàn tất dịch vụ</Text>
               </View>
               <Text className="mt-1 text-sm text-muted-foreground">
@@ -103,7 +105,7 @@ export default function HistoryScreen() {
                 }
                 accessibilityLabel="Đánh giá thợ"
               >
-                <Star size={16} color="#ffffff" />
+                <Star size={16} color={colors.successForeground} />
                 <Text className="text-sm font-semibold text-primary-foreground">
                   Đánh giá thợ
                 </Text>
@@ -117,7 +119,7 @@ export default function HistoryScreen() {
             className="mt-4"
             accessibilityLabel="Tải hoá đơn"
           >
-            <Receipt size={16} color="#16202f" />
+            <Receipt size={16} color={colors.foreground} />
             <Text className="text-sm font-semibold text-foreground">Tải hoá đơn</Text>
           </ActionButton>
 
@@ -139,14 +141,14 @@ export default function HistoryScreen() {
         <HeroCard>
           <View className="flex-row items-center justify-between">
             <View className="flex-1">
-              <Text className="text-xs text-white/70">Tổng dịch vụ</Text>
-              <Text className="mt-1 text-2xl font-bold text-white">{completed.length}</Text>
-              <Text className="mt-0.5 text-xs text-white/60">
+              <Text className="text-xs text-foreground/70">Tổng dịch vụ</Text>
+              <Text className="mt-1 text-2xl font-bold text-foreground">{completed.length}</Text>
+              <Text className="mt-0.5 text-xs text-foreground/60">
                 Cập nhật {new Date().toLocaleDateString('vi-VN')}
               </Text>
             </View>
             <View className="rounded-full bg-white/15 px-3 py-1.5">
-              <Text className="text-sm font-semibold text-white">
+              <Text className="text-sm font-semibold text-foreground">
                 {list.length} yêu cầu
               </Text>
             </View>
@@ -155,7 +157,7 @@ export default function HistoryScreen() {
 
         {listLoading ? (
           <View className="items-center py-8">
-            <ActivityIndicator color="#1974f7" />
+            <ActivityIndicator color={colors.primary} />
           </View>
         ) : list.length === 0 ? (
           <View className="mt-4">
@@ -204,6 +206,7 @@ function HistoryCard({
   onPress: () => void;
   onReviewPress?: () => void;
 }) {
+  const colors = useThemeColors();
   const isCompleted = request.status === 'completed';
   const isCanceled = request.status === 'canceled';
   const badgeTone = isCompleted ? 'green' : isCanceled ? 'neutral' : 'blue';
@@ -219,7 +222,7 @@ function HistoryCard({
           className="min-w-0 flex-1 flex-row items-center gap-3 active:opacity-70"
         >
           <View className="size-11 shrink-0 items-center justify-center rounded-2xl bg-primary/10">
-            <Wrench size={20} color="#1974f7" />
+            <Wrench size={20} color={colors.primary} />
           </View>
           <View className="min-w-0 flex-1">
             <View className="flex-row items-center justify-between gap-2">
@@ -235,7 +238,7 @@ function HistoryCard({
             </Text>
             <View className="mt-1.5 flex-row items-center gap-2">
               <View className="flex-row items-center gap-1 rounded-full bg-secondary px-2.5 py-1">
-                <Calendar size={12} color="#64748b" />
+                <Calendar size={12} color={colors.mutedForeground} />
                 <Text className="text-xs font-semibold text-secondary-foreground">
                   {formatDate(request.created_at)}
                 </Text>
@@ -257,7 +260,7 @@ function HistoryCard({
           onPress={onReviewPress}
           accessibilityLabel="Đánh giá thợ"
         >
-          <Star size={14} color="#1974f7" />
+          <Star size={14} color={colors.primary} />
           <Text className="text-xs font-semibold text-primary">Đánh giá thợ</Text>
         </ActionButton>
       ) : null}
@@ -274,10 +277,11 @@ function DetailRow({
   label: string;
   value: string;
 }) {
+  const colors = useThemeColors();
   return (
     <View className="flex-row items-center justify-between">
       <View className="flex-row items-center gap-2">
-        <Icon size={16} color="#64748b" />
+        <Icon size={16} color={colors.mutedForeground} />
         <Text className="text-sm text-muted-foreground">{label}</Text>
       </View>
       <Text className="text-sm font-semibold text-foreground">{value}</Text>

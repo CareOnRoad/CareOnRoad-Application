@@ -20,7 +20,9 @@ apps/mobile/
 ├─ app/                         # Expo Router screens (file-based routes)
 │  ├─ (auth)/                   # login, register, oauth
 │  ├─ rider/
-│  │  ├─ (tabs)/                # home, vehicles, schedule, profile, rescue
+│  │  ├─ (tabs)/                # index (trang chủ), vehicles, map, chat, reminders, profile
+│  │  │                        # + rescue/tracking/schedule (ẩn: `href: null`)
+│  │  ├─ reminders/create.tsx   # tạo lịch nhắc tự do
 │  │  ├─ payments/[quoteId].tsx # payOS QR polling
 │  │  ├─ notifications.tsx
 │  │  └─ review.tsx
@@ -172,7 +174,7 @@ apps/mobile/
     nút "Thanh toán ngay" sau khi quote đã được duyệt.
   - `payment` (rider) → `/rider/rescue/{requestId}`
   - `review` (rider) → `/rider/review?requestId=...`
-  - `reminder` (rider) → `/rider/(tabs)/schedule?reminderId=...`
+  - `reminder` (rider) → `/rider/(tabs)/reminders?reminderId=...`
   - `service_request` (mechanic) → `/mechanic/(tabs)/offers`
   - `assignment` (mechanic) → `/mechanic/jobs/detail?id=...`
 - Notification không match target → không navigate (chỉ mark read).
@@ -502,7 +504,7 @@ BE đã implement đầy đủ, mobile gọi đúng contract:
   4 mẫu cần `advance`, `insurance_renewal` cần `vip`. Chu kỳ do BE quy định
   theo `usage_level` (`light`/`normal`/`heavy`) — UI chỉ chọn mức, không tự tính.
   - UI: section "Mẫu nhắc bảo dưỡng" trong tab "Nhắc nhở"
-    (`app/rider/(tabs)/schedule.tsx`) → `ReminderPresetSheet`
+    (`app/rider/(tabs)/reminders.tsx`) → `ReminderPresetSheet`
     (`src/components/reminder-preset-sheet.tsx`): chọn xe → mức sử dụng →
     chọn mẫu → tuỳ chọn "lần làm gần nhất".
   - Rule sinh từ preset có `item_code` → `ReminderCard` hiện badge + nút
@@ -517,8 +519,230 @@ BE đã implement đầy đủ, mobile gọi đúng contract:
   UI đã bỏ ô "Số km" (trước đây hiện số giả `0 km`). Màu sắc nằm trong
   `details.color` → `Vehicle.color`.
 
-## 5. Test trên thiết bị thật (Expo Go)
+### 4.19. Rider UI rút gọn — 6 tab (2026-11)
 
+Rider UI được rút gọn còn **6 tab**: Trang chủ · Xe của tôi · **Bản đồ** ·
+Chat AI · Nhắc nhở · Hồ sơ.
+
+**Chiến lược "ẩn/giữ"** — KHÔNG xoá file màn hình, chỉ ẩn khỏi nav:
+- `app/rider/(tabs)/_layout.tsx` khai báo 6 tab active, các tab cũ
+  (`rescue`, `tracking`, `schedule`) dùng `options={{ href: null }}` → ẩn khỏi
+  tab bar nhưng **route vẫn deep-link được** (không phá notification/history).
+- Luồng cứu hộ (`emergency_rescue`) và đặt lịch bảo dưỡng
+  (`periodic_maintenance`) không còn entry point trong UI rider.
+- Backend, service wrappers và màn chi tiết (`/rider/rescue/[requestId]`)
+  **giữ nguyên** — chỉ bỏ lối vào từ nav.
+
+**Thay đổi cụ thể:**
+| Màn | Thay đổi |
+|---|---|
+| `(tabs)/index.tsx` | Lean home: bỏ banner "yêu cầu đang chạy", bỏ "Dịch vụ gần đây", bỏ promo CARE30. Quick actions còn 4: Xe của tôi / Chat AI / Nhắc nhở / Gói của tôi. |
+| `(tabs)/chat.tsx` (mới) | Chat AI full-screen, dùng **BE chatbot thật** (text + voice ASR), có fallback rule-based khi mất mạng. Lịch sử lưu AsyncStorage (`src/lib/chat-history.ts`, key `@careonroad/rider/chat_history`, tối đa 60 tin). Nút đính kèm ảnh **disabled** + nhãn "Sắp có". Chi tiết contract ở mục 4.21. |
+| `(tabs)/reminders.tsx` (mới) | Tab Nhắc nhở: mẫu nhắc bảo dưỡng theo linh kiện (gói Advance/VIP) + lịch nhắc tự do (snooze / bật-tắt / đánh dấu "Đã làm"). Hỗ trợ `?reminderId=` deep-link. |
+| `reminders/create.tsx` (mới) | Màn tạo lịch nhắc tự do: xe + tiêu đề + ghi chú + ngày giờ + chu kỳ lặp → `POST /api/v1/reminders`. |
+| `(tabs)/profile.tsx` | "Ngôn ngữ" và "Trung tâm hỗ trợ" → `NavRow disabled` + badge "Sắp có". **"Giao diện" (dark mode) vẫn hoạt động** — dùng `ThemeModeRow` 3 lựa chọn (Hệ thống / Sáng / Tối), KHÔNG được đổi thành `NavRow disabled`. |
+| `(tabs)/map.tsx` (mới) | Tab **Bản đồ** — vị trí rider + tiệm sửa xe gần nhất (Google Places) + thợ CareOnRoad. Chi tiết ở mục 4.23. |
+| `notifications.tsx` | Lọc bỏ category `service_request` / `assignment` / `quote` / `payment` khỏi inbox rider (`isVisibleForRider()` trong `src/lib/notifications-service.ts`). |
+
+**Token & accessibility (đã sửa):**
+- Banner: `text-red-400` / `text-amber-400` (~1.8–2.2:1) → `text-destructive` /
+  `text-amber-700`; description dùng `text-foreground`.
+- Badge: bỏ `inline-flex` (RN không hỗ trợ) → `flex-row`.
+- Card: bỏ `style={({pressed})}` cùng `className` → dùng `active:scale-[0.98]`.
+- Mọi `text-[10px]` / `text-[11px]` → `text-xs` (12px, WCAG AA).
+
+### 4.20. Push notification (Expo Push) — backend → mobile
+- **Provider là `expo`, KHÔNG phải FCM.** BE đăng ký device qua
+  `POST /api/v1/auth/devices` với `push_provider: "expo"` và
+  `push_token` (định dạng `ExponentPushToken[xxxxxxxxxxxxxxxxxxxxxx]`).
+  Backend tự đẩy qua Expo Push service (không cần FCM credentials).
+  - Wrapper: `src/lib/push-service.ts` (`registerPushToken`, `unregisterPushToken`,
+    `getExpoPushToken`, `getLastNotificationTap`).
+  - `getExpoPushToken()` trả `token?.data ?? null` (SDK 57 trả object
+    `ExpoPushToken { type, data }`, KHÔNG phải string thô).
+- **Đăng ký token tự động:** `src/contexts/auth-context.tsx` gọi
+  `registerPushAndClaimChat()` trong `hydrate`, `login()`, `register()`, khi
+  Supabase auth state đổi sang `SIGNED_IN`, và sau OAuth deep-link.
+  - Chỉ đăng ký khi role đủ điều kiện (`rider` / `mechanic`) — admin không nhận.
+  - Expo Go **không** hỗ trợ push → `getExpoPushToken()` trả `null`, code bỏ qua
+    (không log error, không crash).
+- **Tap → deep link:** `src/components/push-notification-handler.tsx` (mount trong
+  `app/_layout.tsx`, trong `<AuthProvider>`).
+  - Foreground: `subscribeToNotificationTap` (`expo-notifications`).
+  - Cold start: `getLastNotificationTap()` dùng
+    `Notifications.getLastNotificationResponseAsync()`.
+  - Payload `data.notification_type` (BE đã thêm
+    `notification_type: prepared.notification.type` vào push data) → map qua
+    `src/lib/notification-routing.ts` (`hrefForNotification`) → điều hướng đúng màn.
+  - Thông báo không thuộc role hiện tại → **không** điều hướng (chỉ mark read).
+- **Đẩy notification qua BE:** admin web → tab "Thông báo" (`/admin/notifications`),
+  hoặc tự động qua outbox worker (`/api/v1/internal/workers/outbox/run`).
+- **Kiểm thử:** xem checklist push trong `DEVICE-SMOKE-TEST.md`.
+
+### 4.21. Chatbot (AI) — voice + text qua BE thật
+- **Không còn mock-only.** `app/rider/(tabs)/chat.tsx` gọi BE thật:
+  - `POST /api/chatbot/sessions` → `session_id` + `ownerToken`.
+  - `POST /api/chatbot/sessions/{id}/messages` (JSON) → `DiagnosisResult`.
+  - `POST /api/chatbot/sessions/{id}/transcriptions` (multipart WAV) → `transcribed_text`.
+  - `GET /api/chatbot/sessions/{id}/diagnosis` → khôi phục chẩn đoán gần nhất.
+  - `POST /api/chatbot/sessions/{id}/claim` → gắn session ẩn danh vào user đã đăng nhập.
+- **Session token:** mọi request gửi header `X-Chatbot-Session-Token: <ownerToken>`.
+  Token lưu AsyncStorage (`src/lib/chatbot-service.ts`).
+  - Khi đăng nhập/đăng ký, `auth-context.tsx` gọi `claimChatSession()` để claim các
+    session ẩn danh đã tạo trước đó (claim là one-way).
+- **WAV encoding — điểm dễ sai nhất.** BE (`sherpa-onnx.client.ts`) parse RIFF/WAVE
+  PCM **strict**: phải có `RIFF` + `WAVE` + `fmt ` + `data`, nếu không →
+  `InvalidWavAudioError`.
+  - `MediaRecorder` native của **Android không có** output WAV → không dùng.
+  - `AVAudioRecorder` (iOS) với `LINEARPCM` sinh **PCM thô không có RIFF header**.
+  - Giải pháp: `useAudioStream` với `encoding: 'int16'`, `sampleRate: 16000`,
+    `channels: 1` → lấy raw PCM chunks → ghép header RIFF 44 byte trong
+    `src/lib/wav-codec.ts` (`buildWavBytes`, `concatPcmChunks`) → ghi file vào
+    `Paths.cache` bằng `expo-file-system` → upload multipart.
+  - Hook: `src/lib/voice-recorder.ts` (`useVoiceRecorder()`).
+- **Fallback & lỗi (quan trọng — không được bỏ):**
+  - Lỗi mạng / 0 / 5xx → dùng engine rule-based cục bộ (`src/lib/mock-ai.ts`) và
+    ghi rõ "chế độ offline".
+  - **429 rate-limit → KHÔNG fallback**, phải báo rõ người dùng đã hết lượt.
+  - **404 session hết hạn → tự tạo session mới và thử lại** (transparent retry).
+- **Mapping kết quả:** `src/lib/chat-diagnosis.ts` (`buildDiagnosisCard`,
+  `formatDiagnosisText`) map `DiagnosisResult` của BE → view model an toàn
+  (fallback khi thiếu field, nhãn tiếng Việt). UI: `src/components/diagnosis-card.tsx`
+  (rủi ro `danger|caution|safe`, giả thuyết + confidence, khoảng giá ước tính).
+- **Lịch sử chat:** `src/lib/chat-history.ts` lưu AsyncStorage (key
+  `@careonroad/rider/chat_history`, tối đa 60 tin), có thể lưu kèm `diagnosis`
+  để render lại card sau khi restart.
+- **Cấu hình native:** `app.config.ts` có plugin `expo-audio` (microphone
+  permission, tắt background playback/recording).
+
+### 4.22. Dark mode (sáng / tối / theo hệ thống)
+- **Nguồn sự thật cho màu:** CSS variables trong `app/global.css` (`:root` =
+  light, `.dark:root` = dark). NativeWind map sang
+  `rgb(var(--color-<token>) / <alpha-value>)` trong `nativewind.config.ts`
+  (`darkMode: 'class'`).
+- **Hai bảng màu phải luôn khớp nhau:**
+  - `app/global.css` → biến `--color-*` (dùng cho `className`).
+  - `src/lib/theme-tokens.ts` → `themePalettes` hex runtime (dùng cho icon
+    `lucide-react-native`, vì `react-native-svg` KHÔNG kế thừa `currentColor`).
+  Sửa một chỗ thì sửa cả hai.
+- **Áp dụng màu:** mọi màu semantic đi qua class token
+  (`bg-background`, `text-foreground`, `text-muted-foreground`, `bg-primary`,
+  `text-destructive`, `text-success`, `text-warning`, `border-border`,
+  `bg-card`, `bg-secondary`, `bg-muted`, `text-on-navy`, `text-on-mint`).
+  **KHÔNG** dùng hex cứng hay palette Tailwind thô (`text-amber-700`,
+  `bg-green/10`, `text-slate-600`) trong component — chúng không đổi theo theme.
+- **Màu icon:** `const colors = useThemeColors();` rồi
+  `<Bell size={16} color={colors.foreground} />`. Khi map tone → màu ở
+  module scope, lưu **TÊN TOKEN** (string) rồi resolve runtime:
+  `colors[tone.fg as keyof typeof colors]`.
+- **State:** `src/contexts/theme-context.tsx` — `ThemeProvider` (mount trong
+  `app/_layout.tsx`), `useTheme()` (cần provider), `useThemeColors()` (đọc
+  trực tiếp color scheme của NativeWind, dùng được ở mọi nơi).
+  - Lựa chọn: `system | light | dark`, lưu AsyncStorage `careonroad.theme.mode`.
+  - `setColorScheme()` của NativeWind yêu cầu `darkMode: 'class'` (đã bật).
+- **UI chọn theme:** `src/components/ui/theme-mode-row.tsx` (`ThemeModeRow`),
+  dùng trong tab Hồ sơ của cả rider và mechanic (thay `ToggleRow` 2 trạng thái).
+- **Android native:** theme phải là `Theme.AppCompat.DayNight.NoActionBar`
+  (`android/app/src/main/res/values/styles.xml`). Nếu theme là `Light` cố định
+  thì hệ thống không đổi configuration → RN không phát `appearanceChanged` →
+  app không chuyển màu. Bản night có `values-night/styles.xml` +
+  `values-night/colors.xml`.
+- **Nền cố định (KHÔNG đổi theo theme):** hero `bg-navy`, màn auth,
+  `bg-white/10`-style overlay trên nền tối, và QR code (nền trắng cố định để
+  camera đọc được).
+- **Quy tắc chữ trên nền cố định:** khi nền là `bg-navy` / `bg-success` /
+  `bg-destructive` / `bg-primary` (KHÔNG đổi theo theme) thì chữ BẮT BUỘC dùng
+  token tương ứng: `text-on-navy`, `text-on-mint`, `text-success-foreground`,
+  `text-destructive-foreground`, `text-primary-foreground`. Dùng
+  `text-foreground` / `text-muted-foreground` trên nền cố định sẽ tạo chữ
+  tối-trên-nền-tối (light mode) hoặc chữ sáng-trên-nền-sáng (dark mode).
+- **Tên class phải kebab-case:** `text-primary-foreground`, `text-on-navy` —
+  `text-primaryForeground` KHÔNG tồn tại trong Tailwind nên class bị strip
+  (không có style).
+
+### 4.23. Tab Bản đồ — tiệm sửa xe gần nhất (2026-11)
+- **Tab `map`** ở `app/rider/(tabs)/map.tsx`, đặt **giữa** tab bar (index,
+  vehicles, **map**, chat, reminders, profile) → icon `MapPinned`.
+- **Chỉ rider.** Backend `GET /api/v1/places/nearby` kiểm tra role `rider`.
+- **Secret isolation (quan trọng):**
+  - `GOOGLE_PLACES_API_KEY` là **backend-only** (ở `apps/api/.env.local`) —
+    KHÔNG BAO GIỜ đưa vào mobile.
+  - `EXPO_PUBLIC_GOOGLE_MAPS_API_KEY` là client key cho **Maps SDK for Android**
+    (giới hạn theo package name + SHA-1), đọc trong `app.config.ts` qua
+    `process.env`. Không hardcode literal trong `app.json` (sẽ tới manifest
+    nguyên văn → bản đồ trắng).
+- **Truyền key vào app (Gradle manifest placeholder — Option A):**
+  Vì `android/` được commit nên EAS Build **không** chạy `expo prebuild`, và
+  config plugin `react-native-maps` không được apply → manifest sẽ không có
+  `com.google.android.geo.API_KEY` nếu không xử lý riêng.
+  - `android/app/src/main/AndroidManifest.xml` giữ
+    `<meta-data android:name="com.google.android.geo.API_KEY" android:value="${googleMapsApiKey}"/>`.
+  - `android/app/build.gradle` khai báo
+    `manifestPlaceholders = [googleMapsApiKey: (System.getenv("EXPO_PUBLIC_GOOGLE_MAPS_API_KEY") ?: System.getenv("GOOGLE_MAPS_API_KEY") ?: "")]`.
+    Fallback `""` để build local thiếu env vẫn không lỗi Gradle.
+  - `plugins/with-android-maps-key-placeholder.js` giữ placeholder khi
+    `prebuild` chạy tay (nếu không, plugin `react-native-maps` sẽ xoá thẻ này).
+  - **Một secret EAS là đủ:** `app.config.ts` copy
+    `GOOGLE_MAPS_API_KEY` → `EXPO_PUBLIC_GOOGLE_MAPS_API_KEY` lúc config được
+    evaluate (cùng process với Metro/EAS Build), nên Metro inline giá trị đó
+    vào JS bundle. Nếu không copy, Gradle có key trong manifest nhưng JS vẫn
+    tưởng chưa cấu hình → Map tab hiện "chưa cấu hình".
+  - Gate: `scripts/check-android-prebuild.cjs` + test
+    `src/lib/__tests__/map-config.test.mts`.
+- **Cấu trúc:**
+  - `src/lib/map-permissions.ts` — state machine quyền vị trí
+    (`unknown | undetermined | granted | denied | unavailable`).
+  - `src/lib/map-directions.ts` — `buildDirectionsUrl` (`google.navigation:`),
+    `buildWebDirectionsUrl` (fallback), `buildTelUrl`, `openDirections`,
+    `openDialer`.
+  - `src/lib/map-markers.ts` — helper **thuần** (không import RN để test
+    được): `buildMarkerData`, `formatDistanceLabel`, `formatRatingLabel`,
+    `formatOpenLabel`.
+  - `src/lib/places-service.ts` — client wrapper gọi `/api/v1/places/nearby`.
+  - `src/hooks/use-nearby-garages.ts` — quyền + GPS + fetch + sequence guard.
+  - `src/components/map/*` — `garage-marker.tsx`, `garage-map.tsx`,
+    `garage-card.tsx`, `garage-sheet.tsx`, `garage-sheet-drag-handle.tsx`,
+    `garage-sheet.logic.ts`, `map-permission-gate.tsx`.
+- **Bottom sheet (Reanimated + gesture-handler):**
+  - `src/components/map/garage-sheet.logic.ts` — helper **thuần** (không import
+    RN để test được bằng `node --test`): `garageSheetHeightFor`,
+    `snapGarageSheet`, `clampGarageSheetOffset`, `resolveGarageSheetSummary`.
+  - **3 snap point**: `collapsed` (25% màn hình, mặc định) / `half` (50%) /
+    `expanded` (85%). Chiều cao sheet **thật sự thay đổi** theo snap point —
+    KHÔNG dùng container cao cố định + `translateY` (cách cũ khiến sheet
+    "thu gọn" vẫn chiếm ~nửa màn hình và không vuốt được).
+  - Vuốt: `Gesture.Pan()` trên `GarageSheetDragHandle`. Khi thả tay, vị trí
+    được **project** xuống snap point gần nhất rồi `withSpring` về đó.
+  - Vì sao `GestureDetector` chứ không `PanResponder`: gesture chạy trên UI
+    thread (native) nên vuốt mượt; `PanResponder` chạy trên JS thread.
+  - Vì sao tách `GarageSheetDragHandle` riêng: gesture phải được tạo trong
+    phạm vi component, và `react-hooks/immutability` của React Compiler không
+    hiểu `SharedValue` (app tắt React Compiler: `app.config.ts` ->
+    `experiments.reactCompiler: false`). File dùng Reanimated được tắt rule
+    đó trong `eslint.config.js`.
+  - `babel-preset-expo` tự thêm plugin `react-native-worklets/plugin` khi
+    `react-native-worklets` có trong dependencies — KHÔNG cần khai báo thủ công
+    trong `babel.config.js`.
+  - Lỗi provider và "không tìm thấy" là hai thông điệp KHÁC NHAU: banner
+    lỗi + nút "Thử lại" khi provider lỗi; empty state chỉ khi provider
+    `available` nhưng không có kết quả.
+- **Graceful degradation (FR-020):** `isMapConfigured()` trong
+  `src/lib/config.ts` trả `false` khi `EXPO_PUBLIC_GOOGLE_MAPS_API_KEY` rỗng →
+  tab hiện "Bản đồ đang được cấu hình" thay vì lưới trắng, **nhưng bottom
+  sheet danh sách vẫn chạy** (backend độc lập với Maps SDK).
+- **Quy tắc UI bắt buộc:**
+  - Marker phân biệt bằng **ICON** (không chỉ màu) — FR-025. `rider` →
+    `navigation`, `garage` → `wrench`, `mechanic` → `shield` (thợ đang bận →
+    `shield-off` + màu muted).
+  - "Chưa có đánh giá" ≠ `0`; khoảng cách dùng **dấu phẩy** (`1,2 km`).
+  - Trạng thái mở/đóng **không xác định → `"—"`**, KHÔNG đoán.
+  - Không tự hỏi quyền lúc mount — user phải bấm nút chủ động.
+  - Bottom sheet dùng `FlatList` (KHÔNG `ScrollView` dài đè lên `MapView`).
+  - Màu đi qua token của app (`useThemeColors()`), không hardcode hex.
+- **Read-only:** không tạo service request / assignment / quote / payment; không
+  lưu toạ độ rider xuống database.
+
+## 5. Test trên thiết bị thật (Expo Go)
 ### 5.1. Pre-conditions
 - BE đang chạy ở port 3000 (`pnpm.cmd run dev:api` ở terminal 1).
 - Database đã seed (`pnpm.cmd run seed:mock`).
@@ -549,6 +773,7 @@ Quét QR bằng Expo Go. Nếu đổi WiFi/máy → chạy lại `pnpm.cmd start
   - `EXPO_PUBLIC_SUPABASE_URL`
   - `EXPO_PUBLIC_SUPABASE_ANON_KEY` (publishable key only)
   - `EXPO_PUBLIC_API_BASE_URL_OVERRIDE` (set qua `pnpm start:lan`)
+  - `EXPO_PUBLIC_GOOGLE_MAPS_API_KEY` (Maps SDK for Android, giới hạn package + SHA-1)
 - `apps/api/.env.local`:
   - `SUPABASE_URL`, `SUPABASE_JWT_ISSUER`, `SUPABASE_JWT_AUDIENCE`,
     `SUPABASE_JWKS_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`
@@ -556,6 +781,7 @@ Quét QR bằng Expo Go. Nếu đổi WiFi/máy → chạy lại `pnpm.cmd start
   - `INTERNAL_WORKER_SECRET`
   - `GEMINI_API_KEY`, `GEMINI_MODEL`
   - `PAYS_*` cho payOS payment
+  - `GOOGLE_PLACES_API_KEY` (Places API New — **backend-only**)
 
 ## 6. Build / verify
 
@@ -586,12 +812,12 @@ pnpm.cmd run lint          # eslint
 - **Không** lưu raw audio / model markdown / payment keys / tokens ở FE.
 - **Không** thêm motorcycle selector UI, brand/model dropdown, booking UI mới
   ngoài những gì đã có (theo `AGENTS.md` Don't section).
-- **Không** wire thêm push notifications (FCM) — để phase sau.
 - **Không** gọi Gemini hoặc thanh toán trực tiếp từ FE — luôn qua BE.
+- **Không** gửi file WAV không có RIFF header lên `/transcriptions` — BE parse
+  strict và trả `InvalidWavAudioError` (xem mục 4.21).
+- **Không** fallback về engine cục bộ khi BE trả **429** — phải báo hết lượt.
 
 ## 8. Roadmap phases tiếp theo
 
-- ASR voice chatbot (`POST /api/chatbot/sessions/[id]/transcriptions`).
 - Media upload picker UI (service đã wire).
-- Push notifications (FCM) backend → mobile binding.
 - Admin web app (đã có plan riêng tại `PLANS/admin-web/`).

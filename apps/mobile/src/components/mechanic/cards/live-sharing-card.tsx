@@ -4,6 +4,7 @@ import { MapPin, MapPinOff, Settings as SettingsIcon } from 'lucide-react-native
 import { Card } from '@/components/ui/card';
 import { Banner } from '@/components/ui/banner';
 import { cn } from '@/lib/utils';
+import { useThemeColors } from '@/contexts/theme-context';
 
 interface LiveSharingCardProps {
   /** Có đang chia sẻ vị trí cho assignment này không. */
@@ -48,6 +49,7 @@ export function LiveSharingCard({
   onToggle,
   onOpenSettings,
 }: LiveSharingCardProps) {
+  const colors = useThemeColors();
   const [toggling, setToggling] = useState(false);
 
   const handlePress = async () => {
@@ -79,13 +81,13 @@ export function LiveSharingCard({
         <View
           className={cn(
             'size-10 shrink-0 items-center justify-center rounded-2xl',
-            isSharing ? 'bg-green/10' : 'bg-primary/10',
+            isSharing ? 'bg-success/10' : 'bg-primary/10',
           )}
         >
           {isSharing ? (
-            <MapPin size={20} color="#145413" />
+            <MapPin size={20} color={colors.success} />
           ) : (
-            <MapPinOff size={20} color="#1974f7" />
+            <MapPinOff size={20} color={colors.primary} />
           )}
         </View>
         <View className="min-w-0 flex-1">
@@ -105,7 +107,7 @@ export function LiveSharingCard({
           </Text>
         </View>
         {toggling ? (
-          <ActivityIndicator size="small" color="#1974f7" />
+          <ActivityIndicator size="small" color={colors.primary} />
         ) : autoTrackingActive && !isSharing ? (
           <View className="rounded-full bg-primary/10 px-2.5 py-1">
             <Text className="text-[11px] font-semibold text-primary">Tự động</Text>
@@ -115,8 +117,8 @@ export function LiveSharingCard({
             value={isSharing}
             onValueChange={handlePress}
             disabled={!permissionGranted}
-            trackColor={{ false: '#e2e8f0', true: '#1974f7' }}
-            thumbColor={isSharing ? '#ffffff' : '#f8fafc'}
+            trackColor={{ false: colors.border, true: colors.primary }}
+            thumbColor={isSharing ? colors.foreground : colors.background}
             accessibilityLabel="Bật tắt chia sẻ vị trí"
           />
         )}
@@ -132,10 +134,10 @@ export function LiveSharingCard({
             onPress={handleOpenSettings}
             accessibilityRole="button"
             accessibilityLabel="Mở cài đặt vị trí"
-            className="flex-row items-center gap-2 self-start rounded-full bg-amber-500/10 px-3 py-1.5 active:opacity-70"
+            className="flex-row items-center gap-2 self-start rounded-full bg-warning/10 px-3 py-1.5 active:opacity-70"
           >
-            <SettingsIcon size={12} color="#d97706" />
-            <Text className="text-xs font-semibold text-amber-700">Mở cài đặt vị trí</Text>
+            <SettingsIcon size={12} color={colors.warning} />
+            <Text className="text-xs font-semibold text-warning">Mở cài đặt vị trí</Text>
           </Pressable>
         </View>
       )}

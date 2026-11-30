@@ -12,6 +12,7 @@ import type {
   RescueLaborPricingInput,
 } from '@/lib/mechanic-quotes-service';
 import { cn } from '@/lib/utils';
+import { useThemeColors } from '@/contexts/theme-context';
 
 interface QuoteFormProps {
   /** Quote pending mới nhất (nếu đã tạo) - hiển thị read-only. */
@@ -90,6 +91,7 @@ export function QuoteForm({
   errorMessage,
   onSubmit,
 }: QuoteFormProps) {
+  const colors = useThemeColors();
   const defaultLineType = plan.allowedLineTypes[0] ?? 'labor';
   const [lines, setLines] = useState<DraftLine[]>([newDraftLine(defaultLineType)]);
   const [discount, setDiscount] = useState('0');
@@ -131,7 +133,7 @@ export function QuoteForm({
     return (
       <View className="gap-2">
       <View className="flex-row items-center gap-2">
-        <FileText size={16} color="#1974f7" />
+        <FileText size={16} color={colors.primary} />
         <Text className="text-sm font-semibold text-foreground">Báo giá</Text>
         <View className="ml-auto rounded-full bg-primary/10 px-2 py-0.5">
           <Text className="text-[10px] font-semibold text-primary">
@@ -262,7 +264,7 @@ export function QuoteForm({
   return (
     <View className="gap-3">
       <View className="flex-row items-center gap-2">
-        <FileText size={16} color="#1974f7" />
+        <FileText size={16} color={colors.primary} />
         <Text className="text-sm font-semibold text-foreground">Tạo báo giá</Text>
         <View className="ml-auto rounded-full bg-secondary px-2 py-0.5">
           <Text className="text-[10px] font-semibold text-muted-foreground">{plan.label}</Text>
@@ -355,7 +357,7 @@ export function QuoteForm({
                       accessibilityLabel="Xoá dòng"
                       className="rounded-full p-1 active:bg-destructive/10"
                     >
-                      <Trash2 size={14} color="#ed3f3a" />
+                      <Trash2 size={14} color={colors.destructive} />
                     </Pressable>
                   )}
                 </View>
@@ -424,7 +426,7 @@ export function QuoteForm({
           </View>
 
           <ActionButton variant="secondary" fullWidth onPress={addLine} className="py-2">
-            <Plus size={14} color="#0f172a" />
+            <Plus size={14} color={colors.foreground} />
             <Text className="ml-1 text-xs font-semibold text-foreground">Thêm dòng</Text>
           </ActionButton>
         </>
@@ -489,10 +491,10 @@ export function QuoteForm({
         disabled={submitting}
       >
         {submitting ? (
-          <ActivityIndicator size="small" color="#ffffff" />
+          <ActivityIndicator size="small" color={colors.foreground} />
         ) : (
           <>
-            <FileText size={16} color="#ffffff" />
+            <FileText size={16} color={colors.foreground} />
             <Text className="ml-1 text-sm font-semibold text-primary-foreground">
               Gửi báo giá cho khách
             </Text>

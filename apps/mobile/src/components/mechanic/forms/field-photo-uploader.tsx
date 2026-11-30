@@ -23,6 +23,7 @@ import {
   type MediaPurpose,
 } from '@/lib/media-uploads-service';
 import { cn } from '@/lib/utils';
+import { useThemeColors } from '@/contexts/theme-context';
 
 /**
  * FieldPhotoUploader - chọn + upload ảnh thực địa cho assignment.
@@ -111,6 +112,7 @@ export function FieldPhotoUploader({
   maxCount = DEFAULT_MAX,
   existingItems = [],
 }: FieldPhotoUploaderProps) {
+  const colors = useThemeColors();
   const [photos, setPhotos] = useState<LocalPhoto[]>([]);
   const [banner, setBanner] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -286,7 +288,7 @@ export function FieldPhotoUploader({
   return (
     <View className="gap-3">
       <View className="flex-row items-center gap-2">
-        <Camera size={16} color="#1974f7" />
+        <Camera size={16} color={colors.primary} />
         <Text className="text-sm font-semibold text-foreground">{label}</Text>
         <View className="ml-auto rounded-full bg-secondary px-2 py-0.5">
           <Text className="text-[10px] font-semibold text-muted-foreground">
@@ -347,17 +349,17 @@ export function FieldPhotoUploader({
               <View className="absolute inset-0 items-center justify-center">
                 {p.status === 'uploading' ? (
                   <View className="size-7 items-center justify-center rounded-full bg-black/50">
-                    <ActivityIndicator size="small" color="#ffffff" />
+                    <ActivityIndicator size="small" color={colors.foreground} />
                   </View>
                 ) : null}
                 {p.status === 'done' ? (
-                  <View className="rounded-full bg-green/80 px-1.5 py-0.5">
-                    <Upload size={10} color="#ffffff" />
+                  <View className="rounded-full bg-success/80 px-1.5 py-0.5">
+                    <Upload size={10} color={colors.successForeground} />
                   </View>
                 ) : null}
                 {p.status === 'error' ? (
                   <View className="size-7 items-center justify-center rounded-full bg-destructive/80">
-                    <X size={14} color="#ffffff" />
+                    <X size={14} color={colors.destructiveForeground} />
                   </View>
                 ) : null}
               </View>
@@ -369,7 +371,7 @@ export function FieldPhotoUploader({
                 className="absolute right-0.5 top-0.5 size-6 items-center justify-center rounded-full bg-black/60"
                 style={({ pressed }) => [{ opacity: pressed ? 0.7 : 1 }]}
               >
-                <Trash2 size={12} color="#ffffff" />
+                <Trash2 size={12} color={colors.foreground} />
               </Pressable>
             </View>
           ))}
@@ -386,10 +388,10 @@ export function FieldPhotoUploader({
             className="flex-1"
           >
             {busy ? (
-              <ActivityIndicator size="small" color="#16202f" />
+              <ActivityIndicator size="small" color={colors.foreground} />
             ) : (
               <>
-                <ImagePlus size={16} color="#16202f" />
+                <ImagePlus size={16} color={colors.foreground} />
                 <Text className={cn('ml-1 text-sm font-semibold text-foreground')}>
                   Thư viện
                 </Text>
@@ -403,10 +405,10 @@ export function FieldPhotoUploader({
             className="flex-1"
           >
             {busy ? (
-              <ActivityIndicator size="small" color="#16202f" />
+              <ActivityIndicator size="small" color={colors.foreground} />
             ) : (
               <>
-                <Camera size={16} color="#16202f" />
+                <Camera size={16} color={colors.foreground} />
                 <Text className={cn('ml-1 text-sm font-semibold text-foreground')}>
                   Chụp ảnh
                 </Text>

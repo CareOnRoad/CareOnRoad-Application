@@ -5,6 +5,7 @@ import { ActionButton } from '@/components/ui/action-button';
 import { Card } from '@/components/ui/card';
 import { formatDdMmYyyy } from '@/lib/format';
 import type { Appointment } from '@/lib/types';
+import { useThemeColors } from '@/contexts/theme-context';
 
 export function BookingCard({
   appointment,
@@ -13,20 +14,21 @@ export function BookingCard({
   appointment: Appointment;
   onCancel?: () => void;
 }) {
+  const colors = useThemeColors();
   const isConfirmed = appointment.status === 'confirmed';
   return (
     <Card className="overflow-hidden">
       <View className="flex-row items-center justify-between bg-navy px-4 py-3">
         <View className="flex-row items-center gap-2">
-          <CalendarClock size={16} color="#ffffff" />
-          <Text className="text-sm font-semibold text-white">{appointment.service}</Text>
+          <CalendarClock size={16} color={colors.onNavy} />
+          <Text className="text-sm font-semibold text-on-navy">{appointment.service}</Text>
         </View>
         <View
           className={`rounded-full px-2.5 py-1 ${
-            isConfirmed ? 'bg-green/20' : 'bg-amber-500/20'
+            isConfirmed ? 'bg-success/20' : 'bg-warning/20'
           }`}
         >
-          <Text className="text-xs font-semibold text-white">
+          <Text className="text-xs font-semibold text-on-navy">
             {isConfirmed ? 'Đã xác nhận' : 'Chờ xác nhận'}
           </Text>
         </View>
@@ -34,7 +36,7 @@ export function BookingCard({
       <View className="flex-row gap-2 p-4">
         <View className="flex-1 gap-1">
           <View className="flex-row items-center gap-1">
-            <Bike size={14} color="#64748b" />
+            <Bike size={14} color={colors.mutedForeground} />
             <Text className="text-xs text-muted-foreground">Xe</Text>
           </View>
           <Text className="text-sm font-semibold leading-tight text-foreground">
@@ -43,7 +45,7 @@ export function BookingCard({
         </View>
         <View className="flex-1 gap-1">
           <View className="flex-row items-center gap-1">
-            <CalendarClock size={14} color="#64748b" />
+            <CalendarClock size={14} color={colors.mutedForeground} />
             <Text className="text-xs text-muted-foreground">Ngày</Text>
           </View>
           <Text className="text-sm font-semibold text-foreground">
@@ -52,7 +54,7 @@ export function BookingCard({
         </View>
         <View className="flex-1 gap-1">
           <View className="flex-row items-center gap-1">
-            <Clock size={14} color="#64748b" />
+            <Clock size={14} color={colors.mutedForeground} />
             <Text className="text-xs text-muted-foreground">Giờ</Text>
           </View>
           <Text className="text-sm font-semibold text-foreground">{appointment.time}</Text>
@@ -64,8 +66,8 @@ export function BookingCard({
           className="flex-1 py-2.5"
           accessibilityLabel="Xác nhận lịch hẹn"
         >
-          <Check size={16} color="#145413" />
-          <Text className="text-xs font-semibold text-green">Xác nhận</Text>
+          <Check size={16} color={colors.success} />
+          <Text className="text-xs font-semibold text-success">Xác nhận</Text>
         </ActionButton>
         <ActionButton
           variant="destructive"
@@ -73,7 +75,7 @@ export function BookingCard({
           onPress={onCancel}
           accessibilityLabel="Huỷ lịch hẹn"
         >
-          <X size={16} color="#ffffff" />
+          <X size={16} color={colors.foreground} />
           <Text className="text-xs font-semibold text-destructive-foreground">Huỷ</Text>
         </ActionButton>
       </View>

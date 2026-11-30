@@ -1,6 +1,7 @@
 import React from 'react';
 import { ActivityIndicator, Modal, Pressable, Text, View } from 'react-native';
 import { cn } from '@/lib/utils';
+import { useThemeColors } from '@/contexts/theme-context';
 
 /**
  * ConfirmDialog - dialog xác nhận dùng cho hành động quan trọng (đăng xuất, xoá...).
@@ -25,6 +26,7 @@ export function ConfirmDialog({
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
+  const colors = useThemeColors();
   // Tự động khoá 2 nút khi loading để tránh double-tap.
   const bothDisabled = loading;
 
@@ -100,7 +102,7 @@ export function ConfirmDialog({
               >
                 <View className={cn('items-center justify-center rounded-2xl py-3', confirmTone.bg)}>
                   {loading ? (
-                    <ActivityIndicator color="#ffffff" />
+                    <ActivityIndicator color={colors.foreground} />
                   ) : (
                     <Text className={cn('text-sm font-semibold', confirmTone.fg)}>
                       {confirmLabel}

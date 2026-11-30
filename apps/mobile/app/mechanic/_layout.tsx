@@ -4,18 +4,20 @@ import { ActivityIndicator, View } from 'react-native';
 
 import { useAuth } from '@/contexts/auth-context';
 import { MechanicAppProvider } from '@/contexts/mechanic-app-context';
+import { useThemeColors } from '@/contexts/theme-context';
 
 /**
  * Layout cho nhóm Mechanic - tương tự RiderLayout nhưng mount MechanicAppProvider
  * và yêu cầu role = mechanic.
  */
 export default function MechanicLayout() {
+  const colors = useThemeColors();
   const { status, role } = useAuth();
 
   if (status === 'loading') {
     return (
       <View className="flex-1 items-center justify-center bg-navy">
-        <ActivityIndicator color="#ffffff" />
+        <ActivityIndicator color={colors.onNavy} />
       </View>
     );
   }

@@ -51,13 +51,25 @@ function checkAndroidPrebuild(projectRoot) {
     name: match[1].match(/android:name="([^"]+)"/)?.[1],
     removed: /tools:node="remove"/.test(match[1]),
   }));
-  for (const name of ['READ_MEDIA_IMAGES', 'READ_MEDIA_VIDEO', 'READ_EXTERNAL_STORAGE', 'WRITE_EXTERNAL_STORAGE', 'RECORD_AUDIO']) {
+  // RECORD_AUDIO is intentionally NOT blocked: the voice chatbot records a WAV
+  // clip so the rider can describe the symptom instead of typing. The four
+  // media/storage permissions stay blocked.
+  for (const name of ['READ_MEDIA_IMAGES', 'READ_MEDIA_VIDEO', 'READ_EXTERNAL_STORAGE', 'WRITE_EXTERNAL_STORAGE']) {
     const fullName = 'android.permission.' + name;
     requireCondition(exp.android?.blockedPermissions?.includes(fullName), 'Block ' + name + ' in app.config.ts.');
     requireCondition(permissions.some(p => p.name === fullName && p.removed) && !permissions.some(p => p.name === fullName && !p.removed), 'Remove ' + name + ' from the native release manifest.');
   }
+  requireCondition(!exp.android?.blockedPermissions?.includes('android.permission.RECORD_AUDIO'), 'Do not block RECORD_AUDIO in app.config.ts: the voice chatbot needs the microphone.');
+  requireCondition(permissions.some(p => p.name === 'android.permission.RECORD_AUDIO' && !p.removed) && !permissions.some(p => p.name === 'android.permission.RECORD_AUDIO' && p.removed), 'Keep RECORD_AUDIO in the native manifest for voice chat.');
   requireCondition(Array.isArray(exp.scheme) ? exp.scheme.includes('careonroad') : exp.scheme === 'careonroad', 'Preserve the careonroad deep-link scheme.');
   requireCondition(manifest.includes('android:scheme="careonroad"') && manifest.includes('android:host="auth"'), 'Preserve native OAuth intent filters.');
+  // Google Maps SDK key: the manifest must carry a Gradle placeholder, never a
+  // literal key. `android/app/build.gradle` injects the real value at build
+  // time, which is what keeps committed native projects working on EAS Build
+  // (where `expo prebuild` is skipped).
+  requireCondition(manifest.includes('android:name="com.google.android.geo.API_KEY"') && manifest.includes('android:value="${googleMapsApiKey}"'), 'Keep the Google Maps API key as the ${googleMapsApiKey} manifest placeholder.');
+  requireCondition(/manifestPlaceholders\s*=\s*\[[\s\S]*googleMapsApiKey/.test(appBuild), 'android/app/build.gradle must inject the Google Maps key through manifestPlaceholders.');
+  requireCondition(/EXPO_PUBLIC_GOOGLE_MAPS_API_KEY/.test(appBuild) && /GOOGLE_MAPS_API_KEY/.test(appBuild), 'android/app/build.gradle must read the Maps key from EXPO_PUBLIC_GOOGLE_MAPS_API_KEY or GOOGLE_MAPS_API_KEY.');
   for (const name of ['prebuild', 'prebuild:android']) {
     requireCondition(pkg.scripts[name]?.includes('--no-clean'), name + ' must explicitly preserve existing native directories.');
   }

@@ -7,6 +7,7 @@ import { Banner } from '@/components/ui/banner';
 import { ApiError } from '@/lib/api';
 import { getRouteEta } from '@/lib/assignments-service';
 import type { RouteEtaResponse } from '@/lib/service-requests-service';
+import { useThemeColors } from '@/contexts/theme-context';
 
 /**
  * RouteEtaCard - hiển thị ETA tham khảo từ vị trí thợ → vị trí pickup.
@@ -58,6 +59,7 @@ function providerLabel(p: string | undefined): string {
 }
 
 export function RouteEtaCard({ assignmentId, canShow }: RouteEtaCardProps) {
+  const colors = useThemeColors();
   const [data, setData] = useState<RouteEtaResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -121,7 +123,7 @@ export function RouteEtaCard({ assignmentId, canShow }: RouteEtaCardProps) {
     <Card className="p-4">
       <View className="flex-row items-center gap-3">
         <View className="size-10 shrink-0 items-center justify-center rounded-2xl bg-primary/10">
-          <MapPin size={20} color="#1974f7" />
+          <MapPin size={20} color={colors.primary} />
         </View>
         <View className="min-w-0 flex-1">
           <Text className="text-sm font-semibold text-foreground">ETA tới điểm đón</Text>
@@ -138,9 +140,9 @@ export function RouteEtaCard({ assignmentId, canShow }: RouteEtaCardProps) {
           style={({ pressed }) => [{ opacity: pressed || loading ? 0.6 : 1 }]}
         >
           {loading ? (
-            <ActivityIndicator size="small" color="#1974f7" />
+            <ActivityIndicator size="small" color={colors.primary} />
           ) : (
-            <RefreshCw size={14} color="#16202f" />
+            <RefreshCw size={14} color={colors.foreground} />
           )}
         </Pressable>
       </View>
@@ -160,7 +162,7 @@ export function RouteEtaCard({ assignmentId, canShow }: RouteEtaCardProps) {
               Thời gian
             </Text>
             <View className="mt-0.5 flex-row items-center gap-1">
-              <Clock size={14} color="#1974f7" />
+              <Clock size={14} color={colors.primary} />
               <Text className="text-base font-bold text-foreground">
                 {formatDuration(data.duration_seconds)}
               </Text>

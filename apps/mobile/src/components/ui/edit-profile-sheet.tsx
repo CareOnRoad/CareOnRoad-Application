@@ -17,6 +17,7 @@ import { Banner } from '@/components/ui/banner';
 import { Field, FormTextInput } from '@/components/ui/form';
 import { useAuth } from '@/contexts/auth-context';
 import { captureAvatarFromCamera, pickAvatar } from '@/lib/avatar-upload';
+import { useThemeColors } from '@/contexts/theme-context';
 
 /**
  * EditProfileSheet - modal slide-up để sửa thông tin cá nhân.
@@ -53,6 +54,7 @@ export function EditProfileSheet({
   onClose,
   onSaved,
 }: EditProfileSheetProps) {
+  const colors = useThemeColors();
   const { updateProfile } = useAuth();
   const [name, setName] = useState(initialName);
   const [email, setEmail] = useState(initialEmail);
@@ -191,7 +193,7 @@ const handleCapture = async () => {
                   accessibilityRole="button"
                   className="size-9 items-center justify-center rounded-full bg-secondary active:scale-95"
                 >
-                  <X size={18} color="#16202f" />
+                  <X size={18} color={colors.foreground} />
                 </Pressable>
               </View>
 
@@ -233,12 +235,12 @@ const handleCapture = async () => {
                       {/* Loading overlay khi picker đang chạy */}
                       {picking ? (
                         <View className="absolute inset-0 items-center justify-center rounded-full bg-black/40">
-                          <ActivityIndicator color="#ffffff" />
+                          <ActivityIndicator color={colors.foreground} />
                         </View>
                       ) : null}
                     </View>
                     <View className="absolute bottom-0 right-0 size-8 items-center justify-center rounded-full bg-primary">
-                      <Pencil size={14} color="#ffffff" />
+                      <Pencil size={14} color={colors.primaryForeground} />
                     </View>
                   </View>
                   {/* Action chips: Thư viện / Chụp ảnh */}
@@ -253,7 +255,7 @@ const handleCapture = async () => {
                         picking && 'opacity-50',
                       )}
                     >
-                      <ImagePlus size={14} color="#16202f" />
+                      <ImagePlus size={14} color={colors.foreground} />
                       <Text className="text-xs font-semibold text-foreground">
                         Thư viện
                       </Text>
@@ -268,7 +270,7 @@ const handleCapture = async () => {
                         picking && 'opacity-50',
                       )}
                     >
-                      <Camera size={14} color="#16202f" />
+                      <Camera size={14} color={colors.foreground} />
                       <Text className="text-xs font-semibold text-foreground">
                         Chụp ảnh
                       </Text>
@@ -359,7 +361,7 @@ const handleCapture = async () => {
                     )}
                   >
                     {saving ? (
-                      <ActivityIndicator color="#ffffff" />
+                      <ActivityIndicator color={colors.foreground} />
                     ) : (
                       <Text className="text-sm font-semibold text-primary-foreground">
                         Lưu thay đổi

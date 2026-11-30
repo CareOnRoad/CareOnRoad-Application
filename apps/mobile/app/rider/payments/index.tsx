@@ -17,6 +17,7 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { ActionButton } from '@/components/ui/action-button';
 import { ScreenScroll } from '@/components/ui/screen-scroll';
 import { cn } from '@/lib/utils';
+import { useThemeColors } from '@/contexts/theme-context';
 
 /**
  * PaymentHomeScreen - landing page PayOS placeholder.
@@ -27,6 +28,7 @@ import { cn } from '@/lib/utils';
  * thanh toán đang được tích hợp.
  */
 export default function PaymentHomeScreen() {
+  const colors = useThemeColors();
   return (
     <SafeAreaView edges={['bottom']} className="flex-1 bg-background">
       <AppHeader
@@ -45,7 +47,7 @@ export default function PaymentHomeScreen() {
         <Card className="mt-4 overflow-hidden border-primary/30 bg-primary/5 p-5">
           <View className="flex-row items-center gap-3">
             <View className="size-12 items-center justify-center rounded-2xl bg-primary/15">
-              <Wallet size={24} color="#1974f7" />
+              <Wallet size={24} color={colors.primary} />
             </View>
             <View className="flex-1">
               <Text className="text-base font-bold text-foreground">
@@ -77,8 +79,8 @@ export default function PaymentHomeScreen() {
         {/* Security note */}
         <Card className="mt-4 p-4">
           <View className="flex-row items-start gap-3">
-            <View className="size-9 shrink-0 items-center justify-center rounded-xl bg-green/10">
-              <ShieldCheck size={18} color="#22c55e" />
+            <View className="size-9 shrink-0 items-center justify-center rounded-xl bg-success/10">
+              <ShieldCheck size={18} color={colors.success} />
             </View>
             <View className="flex-1">
               <Text className="text-sm font-semibold text-foreground">
@@ -119,9 +121,10 @@ function FeatureChip({
   icon: typeof CreditCard;
   label: string;
 }) {
+  const colors = useThemeColors();
   return (
     <View className="flex-row items-center gap-1.5 rounded-full bg-background px-3 py-1.5">
-      <Icon size={14} color="#1974f7" />
+      <Icon size={14} color={colors.primary} />
       <Text className="text-xs font-semibold text-foreground">{label}</Text>
     </View>
   );

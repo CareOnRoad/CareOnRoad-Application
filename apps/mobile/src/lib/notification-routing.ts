@@ -98,9 +98,10 @@ export function hrefFor(target: RouteTarget): string | null {
     case 'rider-review':
       return `/rider/review?requestId=${encodeURIComponent(target.requestId)}`;
     case 'rider-reminder':
-      return `/rider/(tabs)/schedule${target.reminderId ? `?reminderId=${encodeURIComponent(target.reminderId)}` : ''}`;
+      // Rider UI rút gọn: tab "Nhắc nhở" thay cho tab "Đặt lịch" cũ.
+      return `/rider/(tabs)/reminders${target.reminderId ? `?reminderId=${encodeURIComponent(target.reminderId)}` : ''}`;
     case 'rider-schedule':
-      return '/rider/(tabs)/schedule';
+      return '/rider/(tabs)/reminders';
     case 'rider-vehicle':
       return `/rider/(tabs)/vehicles?focusMotorcycle=${encodeURIComponent(target.motorcycleId)}`;
     case 'mechanic-offers':

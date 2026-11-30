@@ -13,6 +13,7 @@ import { ScreenScroll } from '@/components/ui/screen-scroll';
 import { NearMechanicsCard } from '@/components/mechanic/cards/near-mechanics-card';
 import { getServiceRequest, statusLabel, type ServiceRequestResponse } from '@/lib/service-requests-service';
 import { formatDdMmYyyyHHmm } from '@/lib/format';
+import { useThemeColors } from '@/contexts/theme-context';
 
 /**
  * ConfirmedScreen - thông báo đặt lịch thành công (BE-wired).
@@ -20,6 +21,7 @@ import { formatDdMmYyyyHHmm } from '@/lib/format';
  * Hiển thị service-request code từ BE + thông tin lịch hẹn.
  */
 export default function ConfirmedScreen() {
+  const colors = useThemeColors();
   const { id, code } = useLocalSearchParams<{ id?: string; code?: string }>();
   const [request, setRequest] = useState<ServiceRequestResponse | null>(null);
   const [loading, setLoading] = useState(false);
@@ -68,10 +70,10 @@ export default function ConfirmedScreen() {
         {/* Hero success */}
         <View className="mb-6 items-center gap-4 pt-6">
           <View className="size-24 items-center justify-center">
-            <View className="absolute inset-0 rounded-full bg-green/15" />
-            <View className="absolute inset-2 rounded-full bg-green/25" />
-            <View className="relative size-16 items-center justify-center rounded-full bg-green">
-              <Check size={32} color="#ffffff" strokeWidth={3} />
+            <View className="absolute inset-0 rounded-full bg-success/15" />
+            <View className="absolute inset-2 rounded-full bg-success/25" />
+            <View className="relative size-16 items-center justify-center rounded-full bg-success">
+              <Check size={32} color={colors.successForeground} strokeWidth={3} />
             </View>
           </View>
           <View className="items-center">
@@ -97,7 +99,7 @@ export default function ConfirmedScreen() {
 
         {loading && (
           <View className="mt-6 items-center">
-            <ActivityIndicator color="#1974f7" />
+            <ActivityIndicator color={colors.primary} />
           </View>
         )}
 
@@ -198,10 +200,11 @@ function TipLine({
   icon: typeof MapPin;
   text: string;
 }) {
+  const colors = useThemeColors();
   return (
     <View className="flex-row items-start gap-2">
       <View className="mt-0.5 size-7 shrink-0 items-center justify-center rounded-lg bg-primary/10">
-        <Icon size={14} color="#1974f7" />
+        <Icon size={14} color={colors.primary} />
       </View>
       <Text className="flex-1 text-sm leading-relaxed text-foreground">{text}</Text>
     </View>

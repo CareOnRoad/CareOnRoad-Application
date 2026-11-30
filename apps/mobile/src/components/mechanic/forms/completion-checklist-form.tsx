@@ -7,6 +7,7 @@ import { Banner } from '@/components/ui/banner';
 import { Field, FormTextInput } from '@/components/ui/form';
 import { cn } from '@/lib/utils';
 import type { SafetyChecklist } from '@/lib/mechanic-jobs-service';
+import { useThemeColors } from '@/contexts/theme-context';
 
 /**
  * CompletionChecklistForm - form checklist hoàn tất cho bảo dưỡng.
@@ -52,6 +53,7 @@ export function CompletionChecklistForm({
     notes?: string;
   }) => Promise<void> | void;
 }) {
+  const colors = useThemeColors();
   const [workSummary, setWorkSummary] = useState('');
   const [notes, setNotes] = useState('');
   const [safety, setSafety] = useState<SafetyChecklist>(EMPTY_SAFETY);
@@ -120,7 +122,7 @@ export function CompletionChecklistForm({
                     checked ? 'border-primary bg-primary' : 'border-border bg-card',
                   )}
                 >
-                  {checked ? <Check size={14} color="#ffffff" /> : null}
+                  {checked ? <Check size={14} color={colors.primaryForeground} /> : null}
                 </View>
                 <Text className="flex-1 text-sm text-foreground">{item.label}</Text>
               </Pressable>

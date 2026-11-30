@@ -2,9 +2,11 @@ import React from 'react';
 import { Redirect, Stack } from 'expo-router';
 
 import { useAuth } from '@/contexts/auth-context';
+import { useThemeColors } from '@/contexts/theme-context';
 
 export default function AuthLayout() {
   const { status, role } = useAuth();
+  const colors = useThemeColors();
 
   // Stack không tự rời nhóm (auth) khi auth state đổi, nên mọi đường vào app
   // (login, register, Google OAuth deep-link) đều chuyển màn tại đây theo role.
@@ -17,7 +19,7 @@ export default function AuthLayout() {
       screenOptions={{
         headerShown: false,
         animation: 'fade',
-        contentStyle: { backgroundColor: '#16202f' },
+        contentStyle: { backgroundColor: colors.navy },
       }}
     >
       <Stack.Screen name="login" />

@@ -1,5 +1,6 @@
 import type { PlanCode } from "@/features/plans/plan";
 import type { ApiErrorCode } from "@/lib/api-error";
+import type { PushProvider } from "@/server/repositories/contracts/device-delivery-credential.repository";
 
 // Enum values live in the contract package so the backend and the admin web
 // frontend share a single definition. `src/__tests__/enum-parity.test.ts` in
@@ -34,7 +35,7 @@ export type RegisteredUserDevice = {
   enabled: boolean;
   last_registered_at: string;
   push_token_registered: boolean;
-  push_provider?: "fcm" | "apns" | "webpush";
+  push_provider?: PushProvider;
   push_token_updated_at?: string;
 };
 

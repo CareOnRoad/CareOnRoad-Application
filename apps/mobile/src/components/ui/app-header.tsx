@@ -3,6 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ArrowLeft, Bell } from 'lucide-react-native';
 import { cn } from '@/lib/utils';
+import { useThemeColors } from '@/contexts/theme-context';
 
 /**
  * AppHeader - header chuẩn cho mọi màn hình.
@@ -33,6 +34,7 @@ export function AppHeader({
   variant?: 'default' | 'navy';
   tone?: 'default' | 'navy' | 'brand';
 }) {
+  const colors = useThemeColors();
   const resolvedTone = tone ?? variant ?? 'default';
   const isNavy = resolvedTone === 'navy';
   const isBrand = resolvedTone === 'brand';
@@ -68,7 +70,7 @@ export function AppHeader({
               isDark ? 'bg-white/10' : 'bg-secondary',
             )}
           >
-            <ArrowLeft size={20} color={isDark ? '#ffffff' : '#16202f'} />
+            <ArrowLeft size={20} color={isBrand ? colors.primaryForeground : isNavy ? colors.onNavy : colors.foreground} />
           </View>
         </Pressable>
       )}
@@ -76,14 +78,17 @@ export function AppHeader({
         <Text
           className={cn(
             'truncate text-lg font-bold leading-tight',
-            isDark ? 'text-white' : 'text-foreground',
+            isBrand ? 'text-primary-foreground' : isNavy ? 'text-on-navy' : 'text-foreground',
           )}
         >
           {title}
         </Text>
         {subtitle && (
           <Text
-            className={cn('truncate text-sm', isDark ? 'text-white/70' : 'text-muted-foreground')}
+            className={cn(
+              'truncate text-sm',
+              isBrand ? 'text-primary-foreground/70' : isNavy ? 'text-on-navy/70' : 'text-muted-foreground',
+            )}
           >
             {subtitle}
           </Text>
@@ -100,6 +105,7 @@ export function AppHeader({
  * đã từng nhận default bell từ AppHeader.
  */
 export function HeaderBell({ onPress }: { onPress?: () => void }) {
+  const colors = useThemeColors();
   return (
     <Pressable
       onPress={onPress}
@@ -112,7 +118,7 @@ export function HeaderBell({ onPress }: { onPress?: () => void }) {
       ]}
     >
       <View className="size-9 shrink-0 items-center justify-center rounded-full bg-secondary">
-        <Bell size={18} color="#16202f" />
+        <Bell size={18} color={colors.foreground} />
       </View>
     </Pressable>
   );

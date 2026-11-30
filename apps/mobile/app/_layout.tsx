@@ -1,11 +1,13 @@
 import { Stack, Redirect } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { ActivityIndicator, useColorScheme, View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
+import { useColorScheme } from 'nativewind';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { enableFreeze } from 'react-native-screens';
 import { AuthProvider, useAuth } from '@/contexts/auth-context';
 import './global.css';
+import { ThemeProvider, useThemeColors } from '@/contexts/theme-context';
 
 // Workaround cho warning "Couldn't find a navigation context" + crash khi bấm
 // tab trong ScheduleScreen với NativeWind CssInterop + react-native-screens 4.5.0.
@@ -21,6 +23,7 @@ enableFreeze(false);
  * truy cập trạng thái đăng nhập.
  */
 function RootNavigator() {
+  const colors = useThemeColors();
   const { status, role } = useAuth();
 
   // Khi session chưa hydrate xong, hiển thị splash inline (spinner navy) thay vì
@@ -30,7 +33,7 @@ function RootNavigator() {
   if (status === 'loading') {
     return (
       <View className="flex-1 items-center justify-center bg-navy">
-        <ActivityIndicator color="#ffffff" />
+        <ActivityIndicator color={colors.onNavy} />
       </View>
     );
   }
@@ -77,16 +80,18 @@ function RootRoleGuard() {
 }
 
 export default function RootLayout() {
-  const colorScheme = useColorScheme();
+  const { colorScheme } = useColorScheme();
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
-        <StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} />
-        <AuthProvider>
-          <RootRoleGuard />
-          <RootNavigator />
-        </AuthProvider>
+        <ThemeProvider>
+          <StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} />
+          <AuthProvider>
+            <RootRoleGuard />
+            <RootNavigator />
+          </AuthProvider>
+        </ThemeProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );

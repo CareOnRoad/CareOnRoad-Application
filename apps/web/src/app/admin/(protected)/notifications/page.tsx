@@ -21,6 +21,8 @@ import {
 import { ErrorState, PageHeader, Panel } from "@/components/admin/page-header";
 import { BooleanBadge, StatusBadge } from "@/components/admin/status-badge";
 
+import { TestNotificationForm } from "@/app/admin/(protected)/notifications/test-notification-form";
+
 import type { AdminNotification } from "@careonroad/api-contract/admin/delivery";
 
 /**
@@ -119,6 +121,10 @@ export default async function AdminNotificationsPage({
               Áp dụng
             </button>
           </form>
+        </Panel>
+
+        <Panel title="Gửi thông báo thử nghiệm">
+          <TestNotificationForm defaultUserId={userId || undefined} />
         </Panel>
 
         <Panel title="Danh sách thông báo">

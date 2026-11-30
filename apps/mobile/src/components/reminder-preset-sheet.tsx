@@ -27,6 +27,7 @@ import {
   type UsageLevel,
 } from '@/lib/reminders-service';
 import type { Vehicle } from '@/lib/types';
+import { useThemeColors } from '@/contexts/theme-context';
 
 /**
  * ReminderPresetSheet - bật "mẫu nhắc bảo dưỡng" cho 1 xe (gói Advance/VIP).
@@ -52,6 +53,7 @@ export function ReminderPresetSheet({
   onClose: () => void;
   onApplied: () => Promise<void> | void;
 }) {
+  const colors = useThemeColors();
   const [presets, setPresets] = useState<ReminderPreset[]>([]);
   const [loadingCatalog, setLoadingCatalog] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -178,7 +180,7 @@ export function ReminderPresetSheet({
           <View className="w-full max-h-[85vh] rounded-3xl border border-border bg-card p-5 shadow-xl">
             <View className="flex-row items-center justify-between">
               <View className="flex-row items-center gap-2">
-                <Sparkles size={18} color="#1974f7" />
+                <Sparkles size={18} color={colors.primary} />
                 <Text className="text-base font-bold text-foreground">
                   Mẫu nhắc bảo dưỡng
                 </Text>
@@ -190,7 +192,7 @@ export function ReminderPresetSheet({
                 className="rounded-full active:scale-95"
               >
                 <View className="rounded-full bg-secondary p-1.5">
-                  <X size={16} color="#16202f" />
+                  <X size={16} color={colors.foreground} />
                 </View>
               </Pressable>
             </View>
@@ -213,7 +215,7 @@ export function ReminderPresetSheet({
 
               {loadingCatalog ? (
                 <View className="items-center py-8">
-                  <ActivityIndicator color="#1974f7" />
+                  <ActivityIndicator color={colors.primary} />
                 </View>
               ) : (
                 <>
@@ -250,7 +252,7 @@ export function ReminderPresetSheet({
                                 active ? 'border-primary bg-primary' : 'border-border bg-card',
                               )}
                             >
-                              {active ? <Check size={12} color="#ffffff" /> : null}
+                              {active ? <Check size={12} color={colors.primaryForeground} /> : null}
                             </View>
                             <View className="flex-1">
                               <Text className="text-sm font-semibold text-foreground">
@@ -333,7 +335,7 @@ export function ReminderPresetSheet({
                                 active ? 'border-primary bg-primary' : 'border-border bg-card',
                               )}
                             >
-                              {active ? <Check size={12} color="#ffffff" /> : null}
+                              {active ? <Check size={12} color={colors.primaryForeground} /> : null}
                             </View>
                             <View className="flex-1">
                               <View className="flex-row items-center gap-2">
@@ -405,7 +407,7 @@ export function ReminderPresetSheet({
                 accessibilityLabel="Bật mẫu nhắc"
               >
                 {submitting ? (
-                  <ActivityIndicator color="#ffffff" />
+                  <ActivityIndicator color={colors.foreground} />
                 ) : (
                   <Text className="text-sm font-semibold text-primary-foreground">
                     Bật mẫu nhắc

@@ -11,6 +11,7 @@ import { Card } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ScreenScroll } from '@/components/ui/screen-scroll';
 import { VehicleCard } from '@/components/vehicle-card';
+import { useThemeColors } from '@/contexts/theme-context';
 
 /**
  * VehiclesScreen - danh sách xe của rider.
@@ -19,6 +20,7 @@ import { VehicleCard } from '@/components/vehicle-card';
  * Hiển thị banner lỗi + retry khi vehiclesError có giá trị.
  */
 export default function VehiclesScreen() {
+  const colors = useThemeColors();
   const { vehicles, vehiclesLoading, vehiclesError, reloadVehicles } = useApp();
 
   return (
@@ -29,7 +31,7 @@ export default function VehiclesScreen() {
           <RefreshControl
             refreshing={vehiclesLoading}
             onRefresh={reloadVehicles}
-            tintColor="#1974f7"
+            tintColor={colors.primary}
           />
         }
       >
@@ -39,7 +41,7 @@ export default function VehiclesScreen() {
           className="border border-dashed border-primary/40 bg-primary/5 py-4"
           accessibilityLabel="Thêm xe mới"
         >
-          <Plus size={20} color="#1974f7" />
+          <Plus size={20} color={colors.primary} />
           <Text className="text-sm font-semibold text-primary">Thêm xe mới</Text>
         </ActionButton>
 
@@ -71,7 +73,7 @@ export default function VehiclesScreen() {
               description="Thêm xe máy để bắt đầu theo dõi bảo dưỡng và nhận nhắc nhở định kỳ."
               action={
                 <ActionButton onPress={() => router.push('/rider/vehicles/form')}>
-                  <Plus size={16} color="#ffffff" />
+                  <Plus size={16} color={colors.foreground} />
                   <Text className="text-sm font-semibold text-primary-foreground">Thêm xe đầu tiên</Text>
                 </ActionButton>
               }

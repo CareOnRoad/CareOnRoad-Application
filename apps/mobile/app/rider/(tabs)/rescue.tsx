@@ -44,6 +44,7 @@ import {
   type CapturedLocation,
 } from '@/lib/location-service';
 import { normalizeLiveLocation } from '@/lib/assignments-service';
+import { useThemeColors } from '@/contexts/theme-context';
 
 const iconMap: Record<string, LucideIcon> = {
   Cog,
@@ -77,6 +78,7 @@ const DEFAULT_ADDRESS = '124 Nguyễn Văn Cừ, Quận 5, TP.HCM';
  *  - canceled:  đã huỷ
  */
 export default function RescueScreen() {
+  const colors = useThemeColors();
   const { vehicles } = useApp();
   const sr = useServiceRequests();
   const [issue, setIssue] = useState<string | null>(null);
@@ -217,7 +219,7 @@ export default function RescueScreen() {
             <View className="absolute inset-0 rounded-full bg-destructive/30" />
             <View className="absolute inset-3 rounded-full bg-destructive/20" />
             <View className="relative size-20 items-center justify-center rounded-full bg-destructive">
-              <Loader2 size={36} color="#ffffff" className="animate-spin" />
+              <Loader2 size={36} color={colors.destructiveForeground} className="animate-spin" />
             </View>
           </View>
           <View className="items-center">
@@ -287,17 +289,17 @@ export default function RescueScreen() {
             />
             <View className="absolute inset-0 bg-navy/30" />
             <View className="absolute left-3 top-3">
-              <Badge className="bg-white" tone="blue">
-                <Navigation size={12} color="#1974f7" />
+              <Badge className="bg-card" tone="blue">
+                <Navigation size={12} color={colors.primary} />
                 <Text className="ml-1 text-xs font-semibold text-primary">
                   {phase === 'tracking' ? 'Đang theo dõi' : statusLabelForPhase(phase)}
                 </Text>
               </Badge>
             </View>
-            <View className="absolute bottom-3 left-3 right-3 flex-row items-center justify-between rounded-2xl bg-white px-4 py-3 shadow-lg">
+            <View className="absolute bottom-3 left-3 right-3 flex-row items-center justify-between rounded-2xl bg-card px-4 py-3 shadow-lg">
               <View className="flex-row items-center gap-2">
                 <View className="size-8 items-center justify-center rounded-full bg-primary/10">
-                  <Clock size={16} color="#1974f7" />
+                  <Clock size={16} color={colors.primary} />
                 </View>
                 <View>
                   <Text className="text-xs text-muted-foreground">ETA</Text>
@@ -328,7 +330,7 @@ export default function RescueScreen() {
             {sr.active.assignment && (
               <View className="mt-3 flex-row items-center gap-3 rounded-2xl bg-secondary px-3 py-2.5">
                 <View className="size-8 items-center justify-center rounded-full bg-primary/20">
-                  <Navigation size={14} color="#1974f7" />
+                  <Navigation size={14} color={colors.primary} />
                 </View>
                 <View className="flex-1">
                   <Text className="text-xs text-muted-foreground">Thợ đã nhận</Text>
@@ -374,7 +376,7 @@ export default function RescueScreen() {
                   Báo giá v{sr.active.quote.version}
                 </Text>
                 <Badge tone="amber">
-                  <Text className="text-xs font-semibold text-amber-700">Chờ duyệt</Text>
+                  <Text className="text-xs font-semibold text-warning">Chờ duyệt</Text>
                 </Badge>
               </View>
               <View className="gap-1.5">
@@ -441,13 +443,13 @@ export default function RescueScreen() {
               Hiển thị khi đã có quote đã duyệt (kể cả lúc đang chờ thợ
               đi sau khi duyệt báo giá tiền công cứu hộ). */}
           {sr.active.approvedQuote && (
-            <Card className="mt-4 border-green/30 bg-green/5 p-4">
+            <Card className="mt-4 border-success/30 bg-success/5 p-4">
               <View className="mb-2 flex-row items-center justify-between">
                 <Text className="text-sm font-bold text-foreground">
                   Báo giá đã duyệt v{sr.active.approvedQuote.version}
                 </Text>
                 <Badge tone="green">
-                  <Text className="text-xs font-semibold text-green">Đã duyệt</Text>
+                  <Text className="text-xs font-semibold text-success">Đã duyệt</Text>
                 </Badge>
               </View>
               <View className="gap-1.5">
@@ -493,10 +495,10 @@ export default function RescueScreen() {
               - Sau khi thợ gửi báo giá phụ tùng: request ở `awaiting_payment`
                 (phase payment) → thanh toán lần 2 cho phần còn lại. */}
           {(phase === 'payment' || canPayNow) && (
-            <Card className="mt-4 border-amber-500/40 bg-amber-500/10 p-4">
+            <Card className="mt-4 border-warning/40 bg-warning/10 p-4">
               <View className="flex-row items-center gap-2">
                 <Badge tone="amber">
-                  <Text className="text-xs font-semibold text-amber-700">Chờ thanh toán</Text>
+                  <Text className="text-xs font-semibold text-warning">Chờ thanh toán</Text>
                 </Badge>
               </View>
               <Text className="mt-2 text-sm text-foreground">
@@ -514,10 +516,10 @@ export default function RescueScreen() {
               {/* Thanh toán nhiều bước: BE `payment-summary` là nguồn
                   chính xác cho "đã trả / còn trả". */}
               {paymentSummary && paymentSummary.paid_amount > 0 && (
-                <View className="mt-2 rounded-2xl bg-white/60 px-3 py-2">
+                <View className="mt-2 rounded-2xl bg-secondary px-3 py-2">
                   <View className="flex-row items-center justify-between">
                     <Text className="text-xs text-muted-foreground">Đã thanh toán</Text>
-                    <Text className="text-xs font-semibold text-green">
+                    <Text className="text-xs font-semibold text-success">
                       {formatVnd(paymentSummary.paid_amount)}
                     </Text>
                   </View>
@@ -618,7 +620,7 @@ export default function RescueScreen() {
             accessibilityLabel="Gọi tổng đài khẩn cấp"
             onPress={() => Linking.openURL('tel:113').catch(() => undefined)}
           >
-            <PhoneCall size={16} color="#16202f" />
+            <PhoneCall size={16} color={colors.foreground} />
             <Text className="text-sm font-semibold text-secondary-foreground">
               Gọi tổng đài khẩn cấp
             </Text>
@@ -687,12 +689,12 @@ export default function RescueScreen() {
             <View className="size-16 items-center justify-center">
               <View className="absolute inset-0 rounded-full bg-white/20" />
               <View className="relative size-14 items-center justify-center rounded-full bg-white/15">
-                <Siren size={28} color="#ffffff" />
+                <Siren size={28} color={colors.destructiveForeground} />
               </View>
             </View>
             <View className="flex-1">
-              <Text className="text-lg font-bold text-white">Cần hỗ trợ ngay?</Text>
-              <Text className="text-sm text-white/85">
+              <Text className="text-lg font-bold text-destructive-foreground">Cần hỗ trợ ngay?</Text>
+              <Text className="text-sm text-destructive-foreground/85">
                 Chọn sự cố bên dưới, hệ thống sẽ ghép thợ gần nhất.
               </Text>
             </View>
@@ -725,7 +727,7 @@ export default function RescueScreen() {
                         selected ? 'bg-primary' : 'bg-secondary',
                       )}
                     >
-                      <Icon size={20} color={selected ? '#ffffff' : '#16202f'} />
+                      <Icon size={20} color={selected ? colors.primaryForeground : colors.foreground} />
                     </View>
                     <Text className="flex-1 text-sm font-semibold leading-tight text-foreground">
                       {cat.label}
@@ -741,15 +743,15 @@ export default function RescueScreen() {
         <Card className="mt-5 p-4">
           <View className="flex-row items-start gap-3">
             <View className="size-10 items-center justify-center rounded-xl bg-primary/10">
-              <MapPin size={20} color="#1974f7" />
+              <MapPin size={20} color={colors.primary} />
             </View>
             <View className="flex-1">
               <View className="flex-row items-center justify-between">
                 <Text className="text-xs text-muted-foreground">Vị trí & xe</Text>
                 {captured && (
-                  <View className="flex-row items-center gap-1 rounded-full bg-green/10 px-2 py-0.5">
-                    <Navigation size={10} color="#145413" />
-                    <Text className="text-[10px] font-semibold text-green">
+                  <View className="flex-row items-center gap-1 rounded-full bg-success/10 px-2 py-0.5">
+                    <Navigation size={10} color={colors.success} />
+                    <Text className="text-[10px] font-semibold text-success">
                       GPS · ±{Math.round(captured.accuracy ?? 0)}m
                     </Text>
                   </View>
@@ -770,9 +772,9 @@ export default function RescueScreen() {
               )}
             >
               {locationBusy ? (
-                <ActivityIndicator size="small" color="#1974f7" />
+                <ActivityIndicator size="small" color={colors.primary} />
               ) : (
-                <RefreshCcw size={14} color="#16202f" />
+                <RefreshCcw size={14} color={colors.foreground} />
               )}
             </Pressable>
           </View>
@@ -815,7 +817,7 @@ export default function RescueScreen() {
           onPress={submitRescue}
           accessibilityLabel="Yêu cầu hỗ trợ cứu hộ"
         >
-          <Siren size={20} color="#ffffff" />
+          <Siren size={20} color={colors.foreground} />
           <Text className="text-base font-semibold text-destructive-foreground">
             {sr.active.busy ? 'Đang gửi…' : 'Yêu cầu hỗ trợ'}
           </Text>

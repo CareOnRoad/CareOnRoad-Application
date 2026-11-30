@@ -8,6 +8,7 @@ import { PlanBadge } from '@/components/ui/plan-badge';
 import { planPriceLabel } from '@/lib/subscriptions-service';
 import type { PlanCatalogEntry } from '@/lib/subscriptions-service';
 import { cn } from '@/lib/utils';
+import { useThemeColors } from '@/contexts/theme-context';
 
 /**
  * PlanConfirmModal - modal xác nhận mua gói.
@@ -26,6 +27,7 @@ export function PlanConfirmModal({
   onConfirm,
   onCancel,
 }: PlanConfirmModalProps) {
+  const colors = useThemeColors();
   const [acknowledged, setAcknowledged] = useState(false);
 
   if (!plan) return null;
@@ -88,7 +90,7 @@ export function PlanConfirmModal({
               </Text>
               {plan.features.map((feature) => (
                 <View key={feature} className="mt-2 flex-row items-start gap-2">
-                  <Check size={16} color="#22c55e" className="mt-0.5 shrink-0" />
+                  <Check size={16} color={colors.success} className="mt-0.5 shrink-0" />
                   <Text className="flex-1 text-sm text-foreground">{feature}</Text>
                 </View>
               ))}
@@ -116,7 +118,7 @@ export function PlanConfirmModal({
                     acknowledged ? 'border-primary bg-primary' : 'border-border bg-secondary',
                   )}
                 >
-                  {acknowledged ? <Check size={14} color="#ffffff" /> : null}
+                  {acknowledged ? <Check size={14} color={colors.primaryForeground} /> : null}
                 </View>
                 <Text className="flex-1 text-sm text-foreground">
                   Tôi đã hiểu và đồng ý rằng gói đã mua không được hoàn tiền.
@@ -141,7 +143,7 @@ export function PlanConfirmModal({
                 disabled={!acknowledged || loading}
                 accessibilityLabel="Mua gói"
               >
-                {loading ? <ActivityIndicator color="#ffffff" /> : 'Mua gói'}
+                {loading ? <ActivityIndicator color={colors.foreground} /> : 'Mua gói'}
               </ActionButton>
             </View>
           </View>

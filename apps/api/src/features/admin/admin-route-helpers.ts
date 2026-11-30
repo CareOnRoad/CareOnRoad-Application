@@ -90,7 +90,10 @@ export function adminRouteError(error: unknown): NextResponse {
 
 export class AdminRouteError extends Error {
   constructor(
-    public readonly errorCode: Extract<ApiErrorCode, "INVALID_INPUT" | "CONFLICT" | "NOT_FOUND">,
+    public readonly errorCode: Extract<
+      ApiErrorCode,
+      "INVALID_INPUT" | "CONFLICT" | "NOT_FOUND" | "RATE_LIMITED"
+    >,
     message: string,
     public readonly status: number
   ) {

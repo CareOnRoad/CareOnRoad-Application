@@ -103,6 +103,19 @@ android {
         resValue "string", "app_name", appName
 
         buildConfigField "String", "REACT_NATIVE_RELEASE_LEVEL", "\"${findProperty('reactNativeReleaseLevel') ?: 'stable'}\""
+
+        // Google Maps SDK key -> manifest placeholder `${googleMapsApiKey}`.
+        // The manifest itself is committed and never holds a real key. Gradle
+        // injects the value at build time from the environment, so EAS Build
+        // works even though `expo prebuild` is skipped for committed native
+        // projects. Order matches `src/lib/config.ts`: the EXPO_PUBLIC_*
+        // variable is the same one the JS bundle reads, so `isMapConfigured()`
+        // and the manifest always agree.
+        manifestPlaceholders = [
+            googleMapsApiKey: (System.getenv("EXPO_PUBLIC_GOOGLE_MAPS_API_KEY")
+                ?: System.getenv("GOOGLE_MAPS_API_KEY")
+                ?: "")
+        ]
     }
     signingConfigs {
         debug {

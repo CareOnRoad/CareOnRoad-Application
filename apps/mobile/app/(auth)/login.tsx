@@ -22,6 +22,7 @@ import {
 import { useAuth } from '@/contexts/auth-context';
 import { Banner } from '@/components/ui/banner';
 import { cn } from '@/lib/utils';
+import { useThemeColors } from '@/contexts/theme-context';
 
 /**
  * Màn hình đăng nhập.
@@ -35,6 +36,7 @@ import { cn } from '@/lib/utils';
  *    `src/lib/auth-service.ts` nếu cần bật lại.
  */
 export default function LoginScreen() {
+  const colors = useThemeColors();
   const { login } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -77,10 +79,10 @@ export default function LoginScreen() {
           {/* Header */}
           <View className="items-center">
             <View className="mb-5 size-16 items-center justify-center rounded-3xl bg-brand-blue shadow-lg">
-              <Bike size={32} color="#ffffff" />
+              <Bike size={32} color={colors.primaryForeground} />
             </View>
-            <Text className="text-3xl font-bold tracking-tight text-white">CareOnRoad</Text>
-            <Text className="mt-1 text-sm text-white/60">Cứu hộ & bảo dưỡng xe máy tại Việt Nam</Text>
+            <Text className="text-3xl font-bold tracking-tight text-on-navy">CareOnRoad</Text>
+            <Text className="mt-1 text-sm text-on-navy/60">Cứu hộ & bảo dưỡng xe máy tại Việt Nam</Text>
           </View>
 
           {/* Error banner */}
@@ -93,39 +95,39 @@ export default function LoginScreen() {
           {/* Form */}
           <View className="mt-8 gap-5">
             <View className="gap-1.5">
-              <Text className="text-xs font-semibold uppercase tracking-wider text-white/70">
+              <Text className="text-xs font-semibold uppercase tracking-wider text-on-navy/70">
                 Email
               </Text>
               <View className="flex-row items-center gap-2 rounded-2xl border border-white/15 bg-white/5 px-4">
-                <Mail size={18} color="#94a3b8" />
+                <Mail size={18} color={colors.onNavy} />
                 <TextInput
                   value={email}
                   onChangeText={setEmail}
                   placeholder="email@example.com"
-                  placeholderTextColor="#64748b"
+                  placeholderTextColor={colors.onNavy}
                   keyboardType="email-address"
                   autoCapitalize="none"
                   autoCorrect={false}
                   accessibilityLabel="Email"
-                  className="flex-1 py-3.5 text-sm text-white"
+                  className="flex-1 py-3.5 text-sm text-on-navy"
                 />
               </View>
             </View>
 
             <View className="gap-1.5">
-              <Text className="text-xs font-semibold uppercase tracking-wider text-white/70">
+              <Text className="text-xs font-semibold uppercase tracking-wider text-on-navy/70">
                 Mật khẩu
               </Text>
               <View className="flex-row items-center gap-2 rounded-2xl border border-white/15 bg-white/5 px-4">
-                <Lock size={18} color="#94a3b8" />
+                <Lock size={18} color={colors.onNavy} />
                 <TextInput
                   value={password}
                   onChangeText={setPassword}
                   placeholder="Nhập mật khẩu"
-                  placeholderTextColor="#64748b"
+                  placeholderTextColor={colors.onNavy}
                   secureTextEntry={!showPassword}
                   accessibilityLabel="Mật khẩu"
-                  className="flex-1 py-3.5 text-sm text-white"
+                  className="flex-1 py-3.5 text-sm text-on-navy"
                 />
                 <Pressable
                   onPress={() => setShowPassword((v) => !v)}
@@ -135,9 +137,9 @@ export default function LoginScreen() {
                   hitSlop={8}
                 >
                   {showPassword ? (
-                    <EyeOff size={18} color="#94a3b8" />
+                    <EyeOff size={18} color={colors.onNavy} />
                   ) : (
-                    <Eye size={18} color="#94a3b8" />
+                    <Eye size={18} color={colors.onNavy} />
                   )}
                 </Pressable>
               </View>
@@ -154,26 +156,26 @@ export default function LoginScreen() {
               )}
             >
               {submitting ? (
-                <ActivityIndicator color="#ffffff" />
+                <ActivityIndicator color={colors.onNavy} />
               ) : (
-                <Text className="text-base font-semibold text-white">Đăng nhập</Text>
+                <Text className="text-base font-semibold text-on-navy">Đăng nhập</Text>
               )}
             </Pressable>
           </View>
 
           {/* Register link */}
           <View className="mt-6 flex-row items-center justify-center gap-1.5">
-            <Text className="text-sm text-white/60">Chưa có tài khoản?</Text>
+            <Text className="text-sm text-on-navy/60">Chưa có tài khoản?</Text>
             <Link href="/register" asChild>
               <Pressable hitSlop={8}>
-                <Text className="text-sm font-semibold text-brand-blue">Đăng ký ngay</Text>
+                <Text className="text-sm font-semibold text-primary">Đăng ký ngay</Text>
               </Pressable>
             </Link>
           </View>
 
-          <Text className="mt-8 text-center text-[11px] text-white/30">
+          <Text className="mt-8 text-center text-[11px] text-on-navy/30">
             Bằng việc đăng nhập, bạn đồng ý với{' '}
-            <Text className="text-white/40 underline">Điều khoản sử dụng</Text>
+            <Text className="text-on-navy/40 underline">Điều khoản sử dụng</Text>
           </Text>
         </ScrollView>
       </KeyboardAvoidingView>

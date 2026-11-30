@@ -17,6 +17,7 @@ import { Card } from '@/components/ui/card';
 import { ScreenScroll } from '@/components/ui/screen-scroll';
 import { createReview, listAssignments } from '@/lib/assignments-service';
 import { getServiceRequest, type ServiceRequestResponse } from '@/lib/service-requests-service';
+import { useThemeColors } from '@/contexts/theme-context';
 
 /**
  * ReviewScreen - tạo review cho assignment sau khi hoàn tất.
@@ -29,6 +30,7 @@ import { getServiceRequest, type ServiceRequestResponse } from '@/lib/service-re
  * BE: review là immutable - 1 rider / 1 assignment / 1 review. Nếu đã review → BE 409.
  */
 export default function ReviewScreen() {
+  const colors = useThemeColors();
   const { requestId } = useLocalSearchParams<{ requestId: string }>();
   const [request, setRequest] = useState<ServiceRequestResponse | null>(null);
   const [rating, setRating] = useState(0);
@@ -101,7 +103,7 @@ export default function ReviewScreen() {
       <SafeAreaView edges={['bottom']} className="flex-1 bg-background">
         <AppHeader title="Đánh giá thợ" />
         <View className="flex-1 items-center justify-center">
-          <ActivityIndicator color="#1974f7" />
+          <ActivityIndicator color={colors.primary} />
         </View>
       </SafeAreaView>
     );
@@ -138,8 +140,8 @@ export default function ReviewScreen() {
               >
                 <Star
                   size={40}
-                  color={active ? '#fbbf24' : '#cbd5e1'}
-                  fill={active ? '#fbbf24' : 'transparent'}
+                  color={active ? colors.star : colors.starEmpty}
+                  fill={active ? colors.star : 'transparent'}
                 />
               </Pressable>
             );
@@ -166,7 +168,7 @@ export default function ReviewScreen() {
               value={comment}
               onChangeText={setComment}
               placeholder="Chia sẻ trải nghiệm của bạn để giúp cộng đồng CareOnRoad..."
-              placeholderTextColor="#94a3b8"
+              placeholderTextColor={colors.mutedForeground}
               className="min-h-[100px] text-sm text-foreground"
               accessibilityLabel="Nhận xét"
             />
@@ -187,7 +189,7 @@ export default function ReviewScreen() {
           accessibilityLabel="Gửi đánh giá"
         >
           {submitting ? (
-            <ActivityIndicator color="#ffffff" />
+            <ActivityIndicator color={colors.foreground} />
           ) : (
             <Text className="text-base font-semibold text-primary-foreground">Gửi đánh giá</Text>
           )}

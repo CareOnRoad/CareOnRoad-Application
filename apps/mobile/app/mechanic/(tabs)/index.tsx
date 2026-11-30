@@ -25,6 +25,7 @@ import { SectionHeader } from '@/components/ui/form';
 import { StatTile } from '@/components/ui/stat-tile';
 import { EarningsCard } from '@/components/mechanic/cards/earnings-card';
 import { JobCard } from '@/components/mechanic/cards/job-card';
+import { useThemeColors } from '@/contexts/theme-context';
 /**
  * MechanicDashboardScreen - dashboard cho thợ sửa xe.
  *
@@ -37,6 +38,7 @@ import { JobCard } from '@/components/mechanic/cards/job-card';
  *  6. Danh sách upcoming jobs (3 đầu).
  */
 export default function MechanicDashboardScreen() {
+  const colors = useThemeColors();
   const { mechanic, garage, todayJobs, upcomingTodayJobs, updateJobStatus, earnings, dashboard } = useMechanicApp();
   const { user: authUser } = useAuth();
   const { unreadCount: unread } = useNotifications();
@@ -95,27 +97,27 @@ export default function MechanicDashboardScreen() {
         <HeroCard>
           <View className="flex-row items-center justify-between">
             <View className="flex-1">
-              <Text className="text-sm text-white/70">Xin chào,</Text>
-              <Text className="mt-0.5 text-2xl font-bold text-white">{displayName}</Text>
+              <Text className="text-sm text-on-navy/70">Xin chào,</Text>
+              <Text className="mt-0.5 text-2xl font-bold text-on-navy">{displayName}</Text>
               <View className="mt-1 flex-row items-center gap-1.5">
-                <Wrench size={12} color="#a9ffad" />
-                <Text className="text-xs text-white/70">{garage.name}</Text>
+                <Wrench size={12} color={colors.mint} />
+                <Text className="text-xs text-on-navy/70">{garage.name}</Text>
               </View>
             </View>
             <View className="items-end gap-2">
               <View className="flex-row items-center gap-1 rounded-full bg-white/10 px-2.5 py-1">
-                <Star size={12} color="#a9ffad" fill="#a9ffad" />
-                <Text className="text-xs font-bold text-white">{mechanic.rating}</Text>
+                <Star size={12} color={colors.mint} fill={colors.mint} />
+                <Text className="text-xs font-bold text-on-navy">{mechanic.rating}</Text>
               </View>
-              <View className="flex-row items-center gap-1.5 rounded-full bg-green/20 px-2.5 py-1">
-                <View className="size-1.5 rounded-full bg-green" />
-                <Text className="text-xs font-semibold text-white">Đang nhận việc</Text>
+              <View className="flex-row items-center gap-1.5 rounded-full bg-success/20 px-2.5 py-1">
+                <View className="size-1.5 rounded-full bg-success" />
+                <Text className="text-xs font-semibold text-on-navy">Đang nhận việc</Text>
               </View>
             </View>
           </View>
           <View className="mt-4 flex-row items-center gap-2 rounded-2xl bg-white/10 px-3 py-2.5">
-            <Bell size={16} color="#a9ffad" />
-            <Text className="text-xs font-medium text-white">
+            <Bell size={16} color={colors.mint} />
+            <Text className="text-xs font-medium text-on-navy">
               {pendingCount} công việc đang hoạt động hôm nay
               {canceledCount > 0 ? ` · ${canceledCount} đã huỷ` : ''}
             </Text>
@@ -151,17 +153,17 @@ export default function MechanicDashboardScreen() {
 
         {/* Up next */}
         {nextJob && (
-          <Card className="mt-5 overflow-hidden border-0 bg-green">
+          <Card className="mt-5 overflow-hidden border-0 bg-success">
             <View className="flex-row items-center gap-3 p-5">
               <View className="size-12 shrink-0 items-center justify-center rounded-2xl bg-white/20">
-                <Wrench size={24} color="#ffffff" />
+                <Wrench size={24} color={colors.successForeground} />
               </View>
               <View className="min-w-0 flex-1">
-                <Text className="text-xs text-white/80">Tiếp theo</Text>
-                <Text className="truncate font-bold leading-tight text-white" numberOfLines={1}>
+                <Text className="text-xs text-success-foreground/80">Tiếp theo</Text>
+                <Text className="truncate font-bold leading-tight text-success-foreground" numberOfLines={1}>
                   {nextJob.type} · {nextJob.vehicle.plate}
                 </Text>
-                <Text className="text-xs text-white/80">
+                <Text className="text-xs text-success-foreground/80">
                   {nextJob.scheduledTime} · {nextJob.customer.name}
                 </Text>
               </View>
@@ -171,8 +173,8 @@ export default function MechanicDashboardScreen() {
                 onPress={handleStartNext}
                 accessibilityLabel={`Bắt đầu công việc ${nextJob.type}`}
               >
-                <Text className="text-xs font-semibold text-green">Bắt đầu</Text>
-                <ArrowRight size={16} color="#145413" />
+                <Text className="text-xs font-semibold text-on-mint">Bắt đầu</Text>
+                <ArrowRight size={16} color={colors.onMint} />
               </ActionButton>
             </View>
           </Card>

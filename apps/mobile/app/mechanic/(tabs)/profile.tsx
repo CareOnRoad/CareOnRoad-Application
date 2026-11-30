@@ -10,7 +10,6 @@ import {
   LucideIcon,
   Mail,
   MapPin,
-  Moon,
   Pencil,
   Phone,
   ShieldCheck,
@@ -29,6 +28,7 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { EditProfileSheet } from '@/components/ui/edit-profile-sheet';
 import { HeroCard } from '@/components/ui/hero-card';
 import { NavRow, RowIcon, ToggleRow } from '@/components/ui/toggle-row';
+import { ThemeModeRow } from '@/components/ui/theme-mode-row';
 import { ScreenScroll } from '@/components/ui/screen-scroll';
 import { SectionHeader } from '@/components/ui/form';
 import { StatTile } from '@/components/ui/stat-tile';
@@ -36,6 +36,7 @@ import { Banner } from '@/components/ui/banner';
 import { cn } from '@/lib/utils';
 import { formatVND } from '@/lib/format';
 import { loadProfile, type LocalProfile } from '@/lib/profile-service';
+import { useThemeColors } from '@/contexts/theme-context';
 
 const languageCopy = { EN: 'English', VI: 'Tiếng Việt' } as const;
 
@@ -47,12 +48,11 @@ const languageCopy = { EN: 'English', VI: 'Tiếng Việt' } as const;
  * Các phần: Garage, Certifications, Settings, Logout.
  */
 export default function MechanicProfileScreen() {
+  const colors = useThemeColors();
   const {
     mechanic,
     garage,
     earnings,
-    darkMode,
-    toggleDarkMode,
     autoTrackingEnabled,
     setAutoTrackingEnabled,
     locationPermissionGranted,
@@ -141,28 +141,28 @@ export default function MechanicProfileScreen() {
                 />
               ) : (
                 <View className="size-full items-center justify-center bg-white/15">
-                  <Text className="text-xl font-bold text-white">
+                  <Text className="text-xl font-bold text-on-navy">
                     {displayName.charAt(0).toUpperCase()}
                   </Text>
                 </View>
               )}
             </View>
             <View className="flex-1">
-              <Text className="text-lg font-bold text-white">{displayName}</Text>
-              <Text className="text-xs text-white/70">{mechanic.specialty}</Text>
+              <Text className="text-lg font-bold text-on-navy">{displayName}</Text>
+              <Text className="text-xs text-on-navy/70">{mechanic.specialty}</Text>
               <View className="mt-1.5 flex-row items-center gap-1.5">
                 <Badge tone="green">
-                  <Text className="text-[10px] font-semibold text-white">Mechanic</Text>
+                  <Text className="text-[10px] font-semibold text-on-navy">Mechanic</Text>
                 </Badge>
               </View>
               <View className="mt-1 flex-row items-center gap-1">
-                <Star size={14} color="#a9ffad" fill="#a9ffad" />
-                <Text className="text-xs font-bold text-white">{mechanic.rating}</Text>
-                <Text className="text-xs text-white/60">· {mechanic.totalJobs} công việc</Text>
+                <Star size={14} color={colors.mint} fill={colors.mint} />
+                <Text className="text-xs font-bold text-on-navy">{mechanic.rating}</Text>
+                <Text className="text-xs text-on-navy/60">· {mechanic.totalJobs} công việc</Text>
               </View>
               <View className="mt-1 flex-row items-center gap-1">
-                <Phone size={11} color="#ffffff" className="opacity-70" />
-                <Text className="text-[11px] text-white/70">{displayPhone}</Text>
+                <Phone size={11} color={colors.onNavy} className="opacity-70" />
+                <Text className="text-[11px] text-on-navy/70">{displayPhone}</Text>
               </View>
             </View>
             <Pressable
@@ -171,12 +171,12 @@ export default function MechanicProfileScreen() {
               accessibilityRole="button"
               className="size-9 items-center justify-center rounded-full bg-white/10 active:scale-95"
             >
-              <Pencil size={14} color="#ffffff" />
+              <Pencil size={14} color={colors.onNavy} />
             </Pressable>
           </View>
           <View className="mt-4 flex-row items-center gap-2 rounded-2xl bg-white/10 px-3 py-2">
-            <ShieldCheck size={16} color="#a9ffad" />
-            <Text className="text-xs text-white">
+            <ShieldCheck size={16} color={colors.mint} />
+            <Text className="text-xs text-on-navy">
               {garage.name} · {mechanic.experienceYears} năm kinh nghiệm
             </Text>
           </View>
@@ -208,8 +208,8 @@ export default function MechanicProfileScreen() {
         {/* Earnings trend */}
         <Card className="mt-5 p-4">
           <View className="flex-row items-center gap-3">
-            <View className="size-10 shrink-0 items-center justify-center rounded-2xl bg-green/10">
-              <TrendingUp size={20} color="#145413" />
+            <View className="size-10 shrink-0 items-center justify-center rounded-2xl bg-success/10">
+              <TrendingUp size={20} color={colors.success} />
             </View>
             <View className="min-w-0 flex-1">
               <Text className="text-xs text-muted-foreground">Tuần này so với tuần trước</Text>
@@ -219,7 +219,7 @@ export default function MechanicProfileScreen() {
               </Text>
             </View>
             <Badge tone={isUp ? 'green' : 'red'}>
-              <Text className={cn('text-xs font-semibold', isUp ? 'text-green' : 'text-destructive')}>
+              <Text className={cn('text-xs font-semibold', isUp ? 'text-success' : 'text-destructive')}>
                 {isUp ? '+' : ''}
                 {delta.toFixed(1)}%
               </Text>
@@ -284,9 +284,9 @@ export default function MechanicProfileScreen() {
                   }}
                   accessibilityRole="button"
                   accessibilityLabel="Mở cài đặt vị trí"
-                  className="mt-2 self-start rounded-full bg-amber-500/10 px-3 py-1.5 active:opacity-70"
+                  className="mt-2 self-start rounded-full bg-warning/10 px-3 py-1.5 active:opacity-70"
                 >
-                  <Text className="text-xs font-semibold text-amber-700">
+                  <Text className="text-xs font-semibold text-warning">
                     Mở cài đặt vị trí (chưa cấp quyền)
                   </Text>
                 </Pressable>
@@ -296,13 +296,7 @@ export default function MechanicProfileScreen() {
               language={language}
               onPress={() => setLanguage((l) => (l === 'EN' ? 'VI' : 'EN'))}
             />
-            <ToggleRow
-              icon={Moon}
-              label="Chế độ tối"
-              description="Giao diện dịu mắt"
-              checked={darkMode}
-              onChange={toggleDarkMode}
-            />
+            <ThemeModeRow />
             <NavRow
               icon={LifeBuoy}
               label="Trung tâm hỗ trợ"
@@ -328,7 +322,7 @@ export default function MechanicProfileScreen() {
           onPress={openLogoutDialog}
           accessibilityLabel="Đăng xuất"
         >
-          <LogOut size={16} color="#ed3f3a" />
+          <LogOut size={16} color={colors.destructive} />
           <Text className="text-sm font-semibold text-destructive">Đăng xuất</Text>
         </ActionButton>
 

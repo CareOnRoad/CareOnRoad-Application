@@ -4,8 +4,10 @@ import { Star, Phone, MessageCircle, Award, ChevronDown, Briefcase } from 'lucid
 import { Card } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 import type { Mechanic } from '@/lib/types';
+import { useThemeColors } from '@/contexts/theme-context';
 
 export function MechanicCard({ mechanic }: { mechanic: Mechanic }) {
+  const colors = useThemeColors();
   const [showCertifications, setShowCertifications] = useState(false);
   return (
     <Card className="p-4">
@@ -21,7 +23,7 @@ export function MechanicCard({ mechanic }: { mechanic: Mechanic }) {
           </Text>
           <Text className="truncate text-xs text-muted-foreground">{mechanic.specialty}</Text>
           <View className="mt-1 flex-row items-center gap-1">
-            <Star size={14} color="#fbbf24" fill="#fbbf24" />
+            <Star size={14} color={colors.star} fill={colors.star} />
             <Text className="text-xs font-semibold text-foreground">{mechanic.rating}</Text>
             <Text className="text-xs text-muted-foreground">
               · {mechanic.trips.toLocaleString()} chuyến
@@ -31,15 +33,15 @@ export function MechanicCard({ mechanic }: { mechanic: Mechanic }) {
         <View className="flex-row gap-2">
           <Pressable
             accessibilityLabel="Gọi thợ"
-            className="size-10 items-center justify-center rounded-full bg-green active:scale-90"
+            className="size-10 items-center justify-center rounded-full bg-success active:scale-90"
           >
-            <Phone size={16} color="#ffffff" />
+            <Phone size={16} color={colors.successForeground} />
           </Pressable>
           <Pressable
             accessibilityLabel="Nhắn tin cho thợ"
             className="size-10 items-center justify-center rounded-full bg-primary active:scale-90"
           >
-            <MessageCircle size={16} color="#ffffff" />
+            <MessageCircle size={16} color={colors.primaryForeground} />
           </Pressable>
         </View>
       </View>
@@ -54,14 +56,14 @@ export function MechanicCard({ mechanic }: { mechanic: Mechanic }) {
         className="mt-3 flex-row items-center justify-between rounded-2xl border border-border bg-background px-3 py-2.5 active:scale-[0.99]"
       >
         <View className="flex-row items-center gap-2">
-          <Award size={16} color="#1974f7" />
+          <Award size={16} color={colors.primary} />
           <Text className="text-xs font-semibold text-foreground">
             Xem chứng chỉ & kỹ năng
           </Text>
         </View>
         <ChevronDown
           size={16}
-          color="#64748b"
+          color={colors.mutedForeground}
           className={cn(showCertifications ? 'rotate-180' : 'rotate-0')}
         />
       </Pressable>
@@ -70,7 +72,7 @@ export function MechanicCard({ mechanic }: { mechanic: Mechanic }) {
         <View className="mt-3 gap-2 rounded-2xl border border-border bg-secondary/40 p-3">
           {mechanic.experience && (
             <View className="flex-row items-center gap-2">
-              <Briefcase size={14} color="#1974f7" />
+              <Briefcase size={14} color={colors.primary} />
               <Text className="text-xs font-semibold text-foreground">{mechanic.experience}</Text>
             </View>
           )}
@@ -79,7 +81,7 @@ export function MechanicCard({ mechanic }: { mechanic: Mechanic }) {
               key={idx}
               className="flex-row items-start gap-2 rounded-xl bg-background px-2.5 py-2"
             >
-              <Award size={14} color="#f59e0b" className="mt-0.5" />
+              <Award size={14} color={colors.warning} className="mt-0.5" />
               <Text className="flex-1 text-xs leading-snug text-foreground">{cert}</Text>
             </View>
           ))}

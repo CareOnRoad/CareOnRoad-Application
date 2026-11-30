@@ -45,6 +45,7 @@ import {
   type MechanicJobStatus,
   type MechanicJobType,
 } from '@/lib/mechanic-types';
+import { useThemeColors } from '@/contexts/theme-context';
 
 /**
  * Map BE assignment status (raw) → UI `MechanicJobStatus`.
@@ -70,10 +71,10 @@ function mapFallbackStatus(beStatus: string | undefined): MechanicJobStatus {
 // statusTone/statusLabel/toneColor giờ derive từ shared maps trong
 // `mechanic-types.ts` để UI thống nhất với JobCard + filter chips.
 const toneBg: Record<MechanicJobTone, string> = {
-  amber: 'bg-amber-500/15',
+  amber: 'bg-warning/15',
   blue: 'bg-primary/10',
   red: 'bg-destructive/10',
-  green: 'bg-green/10',
+  green: 'bg-success/10',
   neutral: 'bg-secondary',
 };
 
@@ -102,6 +103,7 @@ const toneBg: Record<MechanicJobTone, string> = {
  * để root policy làm gốc thay vì override ở file.
  */
 export default function MechanicJobDetailScreen() {
+  const colors = useThemeColors();
   const { id } = useLocalSearchParams<{ id: string }>();
   const {
     getJob,
@@ -450,7 +452,11 @@ export default function MechanicJobDetailScreen() {
           <View className={cn('rounded-full px-2.5 py-1', toneBg[tone])}>
             <Text
               className="text-xs font-semibold"
-              style={{ color: JOB_STATUS_TONE_COLOR[tone] }}
+              style={{
+                color: colors[
+                  JOB_STATUS_TONE_COLOR[tone] as keyof typeof colors
+                ],
+              }}
             >
               {JOB_STATUS_LABELS[job.status]}
             </Text>
@@ -464,7 +470,7 @@ export default function MechanicJobDetailScreen() {
         <Card className="p-4">
           <View className="flex-row items-center gap-3">
             <View className="size-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10">
-              <Bike size={24} color="#1974f7" />
+              <Bike size={24} color={colors.primary} />
             </View>
             <View className="min-w-0 flex-1">
               <Text className="truncate font-bold leading-tight text-foreground">
@@ -486,20 +492,20 @@ export default function MechanicJobDetailScreen() {
           <View className="mt-3 flex-row flex-wrap items-center gap-3 border-t border-border pt-3">
             {detail?.motorcycle?.year ? (
               <View className="flex-row items-center gap-1.5">
-                <Calendar size={14} color="#64748b" />
+                <Calendar size={14} color={colors.mutedForeground} />
                 <Text className="text-xs text-muted-foreground">
                   {detail.motorcycle.year}
                 </Text>
               </View>
             ) : null}
             <View className="flex-row items-center gap-1.5">
-              <Calendar size={14} color="#64748b" />
+              <Calendar size={14} color={colors.mutedForeground} />
               <Text className="text-xs text-muted-foreground">
                 Hôm nay · {job.scheduledTime}
               </Text>
             </View>
             <View className="flex-row items-center gap-1.5">
-              <Clock size={14} color="#64748b" />
+              <Clock size={14} color={colors.mutedForeground} />
               <Text className="text-xs text-muted-foreground">{job.durationMin} phút</Text>
             </View>
             <Text className="ml-auto text-sm font-bold text-foreground">{formatVND(job.price)}</Text>
@@ -513,7 +519,7 @@ export default function MechanicJobDetailScreen() {
           </Text>
           <Card className="p-4">
             <View className="flex-row items-start gap-2">
-              <AlertCircle size={16} color="#d97706" className="mt-0.5 shrink-0" />
+              <AlertCircle size={16} color={colors.warning} className="mt-0.5 shrink-0" />
               <Text className="flex-1 text-sm leading-relaxed text-foreground">
                 {detail?.request?.problem_description ||
                   job.symptom ||
@@ -522,7 +528,7 @@ export default function MechanicJobDetailScreen() {
             </View>
             {detail?.request?.address_text ? (
               <View className="mt-3 flex-row items-start gap-2 border-t border-border pt-3">
-                <MapPin size={14} color="#1974f7" className="mt-0.5 shrink-0" />
+                <MapPin size={14} color={colors.primary} className="mt-0.5 shrink-0" />
                 <Text className="flex-1 text-xs text-muted-foreground">
                   {detail.request.address_text}
                 </Text>
@@ -599,9 +605,9 @@ export default function MechanicJobDetailScreen() {
                       }
                     >
                       {reached ? (
-                        <CheckCircle2 size={16} color="#ffffff" />
+                        <CheckCircle2 size={16} color={colors.foreground} />
                       ) : (
-                        <Circle size={16} color="#64748b" />
+                        <Circle size={16} color={colors.mutedForeground} />
                       )}
                     </View>
                     <Text
@@ -661,7 +667,7 @@ export default function MechanicJobDetailScreen() {
         {/* Update form */}
         <View className="mt-5">
           <View className="mb-2 flex-row items-center gap-2">
-            <Wrench size={16} color="#1974f7" />
+            <Wrench size={16} color={colors.primary} />
             <Text className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
               Cập nhật công việc
             </Text>
@@ -730,7 +736,7 @@ export default function MechanicJobDetailScreen() {
         {isMaintenance && beStatus === 'in_progress' && (
           <View className="mt-5">
             <View className="mb-2 flex-row items-center gap-2">
-              <ClipboardList size={16} color="#1974f7" />
+              <ClipboardList size={16} color={colors.primary} />
               <Text className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                 Checklist hoàn tất
               </Text>
@@ -955,7 +961,7 @@ export default function MechanicJobDetailScreen() {
               className="mt-5 flex-row items-center gap-2 self-start"
               style={({ pressed }) => [{ opacity: pressed ? 0.6 : 1 }]}
             >
-              <MapPin size={14} color="#64748b" />
+              <MapPin size={14} color={colors.mutedForeground} />
               <Text className="text-xs text-muted-foreground underline">
                 Mở vị trí đón khách trên bản đồ
               </Text>

@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { formatDate, formatVND } from '@/lib/format';
 import type { ServiceRecord } from '@/lib/types';
+import { useThemeColors } from '@/contexts/theme-context';
 
 /**
  * MaintenanceCard - dòng tóm tắt 1 dịch vụ đã hoàn tất / sắp tới.
@@ -20,6 +21,7 @@ export function MaintenanceCard({
   record: ServiceRecord;
   onPress?: () => void;
 }) {
+  const colors = useThemeColors();
   const router = useRouter();
   const handlePress = onPress ?? (() => router.push('/rider/history'));
   return (
@@ -32,7 +34,7 @@ export function MaintenanceCard({
       >
         <View className="flex-row items-center gap-3 p-4">
           <View className="size-11 shrink-0 items-center justify-center rounded-2xl bg-primary/10">
-            <Wrench size={20} color="#1974f7" />
+            <Wrench size={20} color={colors.primary} />
           </View>
           <View className="min-w-0 flex-1">
             <View className="flex-row items-center justify-between gap-2">
@@ -48,23 +50,23 @@ export function MaintenanceCard({
             </Text>
             <View className="mt-1.5 flex-row items-center gap-2">
               <Badge tone="neutral">
-                <Calendar size={12} color="#64748b" />
+                <Calendar size={12} color={colors.mutedForeground} />
                 <Text className="ml-1 text-xs font-semibold text-secondary-foreground">
                   {formatDate(record.date)}
                 </Text>
               </Badge>
               {record.status === 'completed' ? (
                 <Badge tone="green">
-                  <Text className="text-xs font-semibold text-green">Hoàn tất</Text>
+                  <Text className="text-xs font-semibold text-success">Hoàn tất</Text>
                 </Badge>
               ) : (
                 <Badge tone="amber">
-                  <Text className="text-xs font-semibold text-amber-600">Sắp tới</Text>
+                  <Text className="text-xs font-semibold text-warning">Sắp tới</Text>
                 </Badge>
               )}
             </View>
           </View>
-          <ChevronRight size={20} color="#64748b" />
+          <ChevronRight size={20} color={colors.mutedForeground} />
         </View>
       </Pressable>
     </Card>

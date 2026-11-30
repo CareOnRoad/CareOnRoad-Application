@@ -154,3 +154,31 @@ export const adminDeliverySummaryQuerySchema = z.object({
 export const adminDeliveryCommandSchema = z
   .object({ reason: adminReasonValueSchema })
   .strict();
+
+/**
+ * Body for `POST /api/v1/admin/test-notifications`.
+ *
+ * Sends a real push notification to one user so an operator can prove the
+ * backend → provider → device path works without generating a business event.
+ */
+export const adminTestNotificationSchema = z
+  .object({
+    user_id: z.string().uuid(),
+    title: z.string().trim().min(1).max(200),
+    body: z.string().trim().min(1).max(1000),
+    reason: adminReasonValueSchema,
+    data: z.record(z.unknown()).optional()
+  })
+  .strict();
+
+/** Response of `POST /api/v1/admin/test-notifications`. */
+export const adminTestNotificationResultSchema = z.object({
+  notification_id: z.string(),
+  status: z.literal("pending"),
+  eligible: z.boolean()
+});
+
+export type AdminTestNotification = z.infer<typeof adminTestNotificationSchema>;
+export type AdminTestNotificationResult = z.infer<
+  typeof adminTestNotificationResultSchema
+>;

@@ -38,6 +38,28 @@ export interface NotificationItem {
   created_at: string;
 }
 
+/**
+ * Category bị ẩn khỏi hộp thư của rider.
+ *
+ * Rider UI đã rút gọn (mục 4.19 trong `apps/mobile/AGENTS.md`): các nhóm
+ * nghiệp vụ cứu hộ / assignment / báo giá / thanh toán không còn entry point
+ * trong app nên không hiển thị cho rider (push notification cũng bị chặn ở
+ * `notification-tap-routing.ts`).
+ */
+export const HIDDEN_RIDER_CATEGORIES: readonly NotificationCategory[] = [
+  'service_request',
+  'assignment',
+  'quote',
+  'payment',
+];
+
+/**
+ * Category này có hiển thị trong hộp thư của rider không.
+ */
+export function isVisibleForRider(category: NotificationCategory): boolean {
+  return !HIDDEN_RIDER_CATEGORIES.includes(category);
+}
+
 export interface NotificationListResponse {
   items: NotificationItem[];
   next_cursor?: string;

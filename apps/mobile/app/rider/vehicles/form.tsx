@@ -23,6 +23,7 @@ import {
   isValidPurchasePrice,
   type VehicleDetailsFormState,
 } from '@/lib/vehicle-details';
+import { useThemeColors } from '@/contexts/theme-context';
 
 /**
  * VehicleFormScreen - thêm mới / chỉnh sửa thông tin xe.
@@ -37,6 +38,7 @@ import {
  *  - Đọc (hiển thị) luôn được phép, kể cả khi gói đã hết hạn (D7).
  */
 export default function VehicleFormScreen() {
+  const colors = useThemeColors();
   const { id } = useLocalSearchParams<{ id?: string }>();
   const { vehicles, addVehicle, updateVehicle, updateVehicleDetails } = useApp();
   const { user } = useAuth();
@@ -265,7 +267,7 @@ export default function VehicleFormScreen() {
                   onPress={() => router.push('/rider/plans')}
                   accessibilityLabel="Nâng cấp lên gói VIP"
                 >
-                  <Sparkles size={16} color="#16202f" />
+                  <Sparkles size={16} color={colors.foreground} />
                   <Text className="text-sm font-semibold text-foreground">
                     Nâng cấp lên VIP
                   </Text>
@@ -347,9 +349,9 @@ export default function VehicleFormScreen() {
           accessibilityLabel={existing ? 'Lưu thay đổi' : 'Thêm xe'}
         >
           {submitting ? (
-            <ActivityIndicator color="#ffffff" />
+            <ActivityIndicator color={colors.foreground} />
           ) : (
-            <Check size={18} color="#ffffff" />
+            <Check size={18} color={colors.foreground} />
           )}
           <Text className="text-base font-semibold text-primary-foreground">
             {submitting

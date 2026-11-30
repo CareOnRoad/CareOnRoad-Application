@@ -70,13 +70,18 @@ export const JOB_STATUS_TONE: Record<MechanicJobStatus, MechanicJobTone> = {
   canceled: 'neutral',
 };
 
-/** Map tone → hex color (dùng cho badge text). */
+/**
+ * Map tone → TÊN TOKEN màu (không phải hex).
+ *
+ * Vì màu phải đổi theo theme, ta lưu TÊN token ở đây và resolve ra hex runtime
+ * bằng `useThemeColors()` tại call site.
+ */
 export const JOB_STATUS_TONE_COLOR: Record<MechanicJobTone, string> = {
-  amber: '#d97706',
-  blue: '#1974f7',
-  red: '#ed3f3a',
-  green: '#145413',
-  neutral: '#64748b',
+  amber: 'warning',
+  blue: 'primary',
+  red: 'destructive',
+  green: 'success',
+  neutral: 'mutedForeground',
 };
 
 export type MechanicJobType =

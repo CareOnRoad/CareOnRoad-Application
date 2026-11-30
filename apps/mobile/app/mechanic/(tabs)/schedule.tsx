@@ -7,6 +7,7 @@ import { useMechanicApp } from '@/contexts/mechanic-app-context';
 import { AppHeader } from '@/components/ui/app-header';
 import { Card } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
+import { useThemeColors } from '@/contexts/theme-context';
 
 const WEEKDAY_LABELS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
 const BASE_WEEK_START = '2026-07-13';
@@ -31,6 +32,7 @@ function getDayLabel(iso: string) {
  *  - Open (slate solid) - trống.
  */
 export default function MechanicScheduleScreen() {
+  const colors = useThemeColors();
   const { scheduleSlots, getJob } = useMechanicApp();
   const [weekOffset, setWeekOffset] = useState(0);
 
@@ -66,7 +68,7 @@ export default function MechanicScheduleScreen() {
             accessibilityLabel="Mở lịch tháng"
             className="size-9 items-center justify-center rounded-full bg-secondary active:opacity-60"
           >
-            <CalIcon size={18} color="#16202f" />
+            <CalIcon size={18} color={colors.foreground} />
           </Pressable>
         }
       />
@@ -78,7 +80,7 @@ export default function MechanicScheduleScreen() {
           accessibilityLabel="Tuần trước"
           className="size-9 items-center justify-center rounded-full bg-secondary active:opacity-60"
         >
-          <ChevronLeft size={18} color="#16202f" />
+          <ChevronLeft size={18} color={colors.foreground} />
         </Pressable>
         <View className="items-center">
           <Text className="text-sm font-bold text-foreground">
@@ -91,7 +93,7 @@ export default function MechanicScheduleScreen() {
           accessibilityLabel="Tuần sau"
           className="size-9 items-center justify-center rounded-full bg-secondary active:opacity-60"
         >
-          <ChevronRight size={18} color="#16202f" />
+          <ChevronRight size={18} color={colors.foreground} />
         </Pressable>
       </View>
 
@@ -151,14 +153,14 @@ export default function MechanicScheduleScreen() {
                             className={cn(
                               'min-h-[44px] items-center justify-center rounded-xl border px-1 py-1 active:scale-95',
                               isWorking && 'border-primary bg-primary',
-                              isAwaiting && 'border-amber-500/50 bg-amber-500/10',
+                              isAwaiting && 'border-warning/50 bg-warning/10',
                             )}
                           >
                             <Text
                               className={cn(
                                 'truncate text-[10px] font-bold',
                                 isWorking && 'text-primary-foreground',
-                                isAwaiting && 'text-amber-700',
+                                isAwaiting && 'text-warning',
                               )}
                             >
                               {job.type}
@@ -167,7 +169,7 @@ export default function MechanicScheduleScreen() {
                               className={cn(
                                 'truncate text-[10px] opacity-80',
                                 isWorking && 'text-primary-foreground',
-                                isAwaiting && 'text-amber-700',
+                                isAwaiting && 'text-warning',
                               )}
                             >
                               {job.vehicle.plate}
@@ -198,7 +200,7 @@ export default function MechanicScheduleScreen() {
         {/* Legend */}
         <View className="mt-3 flex-row flex-wrap items-center gap-3 text-xs text-muted-foreground">
           <LegendDot className="bg-primary" label="Đang làm" />
-          <LegendDot className="bg-amber-500/40 border border-amber-500/50" label="Chờ xử lý" />
+          <LegendDot className="bg-warning/40 border border-warning/50" label="Chờ xử lý" />
           <LegendDot className="border border-dashed border-border bg-secondary/30" label="Trống / Nghỉ" />
         </View>
 

@@ -19,6 +19,7 @@ import {
   toIsoDate,
   toIsoTime,
 } from '@/lib/format';
+import { useThemeColors } from '@/contexts/theme-context';
 
 type Mode = 'date' | 'time' | 'datetime';
 
@@ -84,6 +85,7 @@ export function DateTimePickerField({
   minuteInterval = 1,
   disabled = false,
 }: CommonProps) {
+  const colors = useThemeColors();
   const [iosModalOpen, setIosModalOpen] = useState(false);
 
   const displayValue = useMemo(() => {
@@ -189,7 +191,7 @@ export function DateTimePickerField({
         )}
       >
         <View className="flex-row items-center gap-2.5">
-          <Icon size={18} color="#64748b" />
+          <Icon size={18} color={colors.mutedForeground} />
           <Text
             className={cn(
               'text-sm',
@@ -230,7 +232,7 @@ export function DateTimePickerField({
                   className="rounded-full active:scale-95"
                 >
                   <View className="rounded-full bg-secondary p-1.5">
-                    <X size={18} color="#16202f" />
+                    <X size={18} color={colors.foreground} />
                   </View>
                 </Pressable>
               </View>

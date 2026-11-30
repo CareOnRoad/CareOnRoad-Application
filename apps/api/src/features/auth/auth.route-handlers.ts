@@ -5,6 +5,7 @@ import { DatabaseError } from "@/server/db/database-errors";
 import { getPostgresClient } from "@/server/db/postgres-client";
 import { authenticateSupabaseRequest } from "@/server/auth/request-actor";
 import { PostgresUnitOfWork } from "@/server/repositories/postgres/postgres-unit-of-work";
+import type { PushProvider } from "@/server/repositories/contracts/device-delivery-credential.repository";
 
 import {
   bootstrapProfileSchema,
@@ -38,14 +39,14 @@ export type AuthRouteDependencies = {
       input: {
         device_key: string;
         platform: string;
-        push_provider?: "fcm" | "apns" | "webpush";
+        push_provider?: PushProvider;
         push_token?: string;
       }
     ): Promise<RegisteredUserDevice>;
     rotatePushToken(
       identity: VerifiedSupabaseIdentity,
       deviceId: string,
-      input: { push_provider: "fcm" | "apns" | "webpush"; push_token: string }
+      input: { push_provider: PushProvider; push_token: string }
     ): Promise<RegisteredUserDevice>;
     revokePushToken(
       identity: VerifiedSupabaseIdentity,

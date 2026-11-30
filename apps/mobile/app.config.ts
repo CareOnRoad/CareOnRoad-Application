@@ -30,6 +30,36 @@ const BASE_PACKAGE_ID = 'com.careonroad.app';
 
 const settings = variantSettings[variant] ?? variantSettings.development;
 
+/**
+ * Google Maps SDK key.
+ *
+ * Ưu tiên `EXPO_PUBLIC_GOOGLE_MAPS_API_KEY` vì đó là biến mà Metro inline
+ * vào JS bundle, nên `isMapConfigured()` trong `src/lib/config.ts` và
+ * manifest luôn khớp nhau. `GOOGLE_MAPS_API_KEY` là EAS secret dự phòng cho
+ * Gradle (`android/app/build.gradle` đọc cả hai).
+ *
+ * Vì Metro CHỈ inline biến `EXPO_PUBLIC_*`, nếu EAS chỉ có secret
+ * `GOOGLE_MAPS_API_KEY` thì JS bundle sẽ không thấy key (Map tab hiện
+ * "chưa cấu hình") dù Gradle vẫn nhúng được key vào manifest. Ta copy giá
+ * trị sang biến `EXPO_PUBLIC_` ngay tại đây - `app.config.ts` được evaluate
+ * trong cùng process với Metro lúc `expo export`/EAS Build, nên một secret
+ * duy nhất là đủ cho CẢ manifest lẫn JS.
+ *
+ * Maps SDK key là key CLIENT-SIDE công khai (Google bắt buộc nhúng vào
+ * app), bảo vệ bằng application restriction (package name + SHA-1).
+ */
+const googleMapsApiKey =
+  process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY ??
+  process.env.GOOGLE_MAPS_API_KEY ??
+  '';
+
+if (
+  googleMapsApiKey &&
+  !process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY
+) {
+  process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY = googleMapsApiKey;
+}
+
 const config: ExpoConfig = {
   name: settings.name,
   slug: 'careonroad-mobile',
@@ -55,6 +85,8 @@ const config: ExpoConfig = {
         'CareOnRoad uses background location to keep your live tracking accurate when the app is not in the foreground.',
       NSPhotoLibraryUsageDescription:
         'CareOnRoad needs photo library to send issue photos',
+      NSMicrophoneUsageDescription:
+        'CareOnRoad uses the microphone so you can describe your motorcycle problem by voice instead of typing.',
     },
   },
   android: {
@@ -78,7 +110,6 @@ const config: ExpoConfig = {
       'android.permission.READ_MEDIA_VIDEO',
       'android.permission.READ_EXTERNAL_STORAGE',
       'android.permission.WRITE_EXTERNAL_STORAGE',
-      'android.permission.RECORD_AUDIO',
     ],
     // Intent filter để Android nhận deep-link scheme careonroad://
     // (vd: careonroad://auth/callback từ Google OAuth redirect).
@@ -103,8 +134,60 @@ const config: ExpoConfig = {
   plugins: [
     'expo-router',
     'expo-font',
-    ['expo-image-picker', { microphonePermission: false }],
+    // `microphonePermission` KHÔNG được đặt `false` ở đây: Expo block
+    // `android.permission.RECORD_AUDIO` khi option đó là `false`, và điều đó
+    // cũng gỡ quyền mic mà voice chatbot (`expo-audio`) cần dùng. Truyền
+    // chuỗi mô tả để KHÔNG block, còn `expo-audio` vẫn là nguồn khai báo
+    // quyền thu âm.
+    ['expo-image-picker', { microphonePermission: 'CareOnRoad does not record video.' }],
     ['expo-splash-screen', { image: './assets/logo.png', resizeMode: 'contain', backgroundColor: '#16202f' }],
+    // Push notification: cần icon mặc định + kênh Android notification.
+    ['expo-notifications', { defaultChannel: 'default' }],
+    // Voice chatbot: cần micro để ghi WAV cho backend ASR.
+    // `recordAudioAndroid: true` → thêm `android.permission.RECORD_AUDIO`.
+    // `enableBackgroundPlayback: false` → KHÔNG thêm foreground service
+    // media playback (app không phát nhạc nền).
+    [
+      'expo-audio',
+      {
+        microphonePermission:
+          'CareOnRoad uses the microphone so you can describe your motorcycle problem by voice instead of typing.',
+        recordAudioAndroid: true,
+        enableBackgroundRecording: false,
+        enableBackgroundPlayback: false,
+      },
+    ],
+    // Bản đồ (Google Maps SDK cho Android + iOS).
+    // Key này KHÔNG phải secret - Google bắt buộc nhúng nó vào
+    // AndroidManifest.xml / Info.plist. Bảo vệ nó bằng application restriction
+    // (package name + SHA-1).
+    //
+    // Vì `android/` được commit nên EAS Build KHÔNG chạy `expo prebuild`,
+    // nên config plugin `react-native-maps` sẽ không được áp dụng lúc build.
+    // Vì vậy Android dùng manifest placeholder `${googleMapsApiKey}`:
+    // `android/app/build.gradle` điền giá trị thật lúc Gradle build từ
+    // `EXPO_PUBLIC_GOOGLE_MAPS_API_KEY` / `GOOGLE_MAPS_API_KEY`.
+    //
+    // THỨ TỰ PLUGIN: Expo xây mod chain theo cơ chế `nextMod`, nên plugin
+    // đăng ký SAU trong mảng sẽ chạy TRƯỚC (đã kiểm chứng bằng
+    // `expo config --type introspect`). Plugin `react-native-maps` xoá thẻ
+    // `com.google.android.geo.API_KEY` khi `androidGoogleMapsApiKey` rỗng, nên
+    // nó phải chạy trước; plugin placeholder đăng ký trước sẽ chạy sau và ghi
+    // lại thẻ. Đây là lý do placeholder nằm TRƯỚC `react-native-maps` trong
+    // mảng. Test `src/lib/__tests__/map-config.test.mts` compile mod chain thật
+    // để chốt hành vi này mà không đụng vào thư mục native.
+    './plugins/with-android-maps-key-placeholder',
+    [
+      'react-native-maps',
+      {
+        // Android: để rỗng. Manifest đã commit nên không được ghi literal
+        // key vào file; placeholder ở trên lo việc nhúng key cho Android.
+        androidGoogleMapsApiKey: '',
+        // iOS: chưa có thư mục `ios/` trong repo, key được ghi vào Info.plist
+        // lúc prebuild nên dùng giá trị literal từ env.
+        iosGoogleMapsApiKey: googleMapsApiKey,
+      },
+    ],
   ],
   experiments: {
     typedRoutes: true,

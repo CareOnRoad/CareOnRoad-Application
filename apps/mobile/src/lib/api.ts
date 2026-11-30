@@ -78,6 +78,18 @@ interface RequestOptions {
   signal?: AbortSignal;
   /** Request timeout (ms). Mặc định 15000. */
   timeoutMs?: number;
+  /**
+   * Khi true sẽ KHÔNG tự đặt `Content-Type` (dùng cho `FormData` — browser/RN
+   * tự gắn `multipart/form-data` kèm boundary).
+   */
+  skipContentType?: boolean;
+  /**
+   * Callback nhận `Response` gốc TRƯỚC khi body được parse.
+   *
+   * Dùng để đọc header đặc biệt không có trong payload, ví dụ `Set-Cookie`
+   * (React Native không có cookie jar nên phải tự trích token).
+   */
+  onResponse?: (response: Response) => void;
 }
 
 interface ErrorResponseBody {
@@ -176,7 +188,11 @@ export async function apiRequest<TResponse = unknown>(
     ...options.headers,
   };
 
-  if (options.body !== undefined && headers['Content-Type'] === undefined) {
+  if (
+    options.body !== undefined &&
+    headers['Content-Type'] === undefined &&
+    !options.skipContentType
+  ) {
     headers['Content-Type'] = 'application/json';
   }
 
@@ -197,7 +213,14 @@ export async function apiRequest<TResponse = unknown>(
     response = await fetch(url, {
       method: options.method ?? 'GET',
       headers,
-      body: options.body === undefined ? undefined : JSON.stringify(options.body),
+      // `FormData` phải được gửi nguyên trạng — `JSON.stringify` sẽ phá vỡ
+      // multipart boundary (và `Content-Type` phải do runtime tự đặt).
+      body:
+        options.body === undefined
+          ? undefined
+          : options.body instanceof FormData
+            ? (options.body as unknown as BodyInit)
+            : JSON.stringify(options.body),
       signal: controller.signal,
     });
   } catch (err) {
@@ -205,6 +228,8 @@ export async function apiRequest<TResponse = unknown>(
     throw new ApiError(0, 'NETWORK_ERROR', toNetworkErrorMessage(err));
   }
   clearTimeout(timeoutId);
+
+  options.onResponse?.(response);
 
   // No content
   if (response.status === 204) {

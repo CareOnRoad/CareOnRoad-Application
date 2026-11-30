@@ -30,6 +30,7 @@ import {
   planStatusLabel,
   type SubscriptionOrder,
 } from '@/lib/subscriptions-service';
+import { useThemeColors } from '@/contexts/theme-context';
 
 const POLL_INTERVAL_MS = 4000;
 /**
@@ -52,6 +53,7 @@ const MAX_POLL_DURATION_MS = 30 * 60 * 1000;
  *  4. Khi `canceled` / `failed` / `expired` → banner + nút quay lại.
  */
 export default function PlanCheckoutScreen() {
+  const colors = useThemeColors();
   const { orderId } = useLocalSearchParams<{ orderId?: string }>();
   const { refreshActor } = useAuth();
   const [order, setOrder] = useState<SubscriptionOrder | null>(null);
@@ -169,7 +171,7 @@ export default function PlanCheckoutScreen() {
       <SafeAreaView edges={['bottom']} className="flex-1 bg-background">
         <AppHeader title="Thanh toán gói" onBack={() => router.back()} />
         <View className="flex-1 items-center justify-center">
-          <ActivityIndicator color="#1974f7" size="large" />
+          <ActivityIndicator color={colors.primary} size="large" />
         </View>
       </SafeAreaView>
     );
@@ -253,7 +255,7 @@ export default function PlanCheckoutScreen() {
           onPress={handleCancel}
           accessibilityLabel="Huỷ đơn thanh toán"
         >
-          <XCircle size={16} color="#ed3f3a" />
+          <XCircle size={16} color={colors.destructive} />
           <Text className="text-sm font-semibold text-destructive">Huỷ đơn thanh toán</Text>
         </ActionButton>
       </ScreenScroll>
@@ -270,6 +272,7 @@ function PendingPlanPaymentCard({
   timeLeft: number;
   onOpenCheckout: () => void;
 }) {
+  const colors = useThemeColors();
   const minutes = Math.floor(timeLeft / 60000);
   const seconds = Math.floor((timeLeft % 60000) / 1000);
   const [copied, setCopied] = useState(false);
@@ -289,10 +292,10 @@ function PendingPlanPaymentCard({
   return (
     <Card className="overflow-hidden p-0">
       <View className="bg-primary px-5 py-4">
-        <Text className="text-xs text-white/80">
+        <Text className="text-xs text-primary-foreground/80">
           Số tiền thanh toán · Gói {planLabel(order.plan_code)}
         </Text>
-        <Text className="mt-1 text-3xl font-bold text-white">
+        <Text className="mt-1 text-3xl font-bold text-primary-foreground">
           {new Intl.NumberFormat('vi-VN').format(order.amount)}₫
         </Text>
       </View>
@@ -305,7 +308,7 @@ function PendingPlanPaymentCard({
           />
         ) : order.checkout_url ? (
           <View className="size-56 items-center justify-center rounded-2xl bg-secondary">
-            <ShieldCheck size={64} color="#1974f7" />
+            <ShieldCheck size={64} color={colors.primary} />
           </View>
         ) : (
           <View className="size-56 items-center justify-center rounded-2xl bg-secondary px-4">
@@ -315,9 +318,9 @@ function PendingPlanPaymentCard({
             </Text>
           </View>
         )}
-        <View className="mt-4 flex-row items-center gap-2 rounded-full bg-amber-500/10 px-3 py-1.5">
-          <Hourglass size={12} color="#a16207" />
-          <Text className="text-xs font-semibold text-amber-700">
+        <View className="mt-4 flex-row items-center gap-2 rounded-full bg-warning/10 px-3 py-1.5">
+          <Hourglass size={12} color={colors.warning} />
+          <Text className="text-xs font-semibold text-warning">
             Tự động cập nhật trong {minutes}:{seconds.toString().padStart(2, '0')}
           </Text>
         </View>
@@ -330,7 +333,7 @@ function PendingPlanPaymentCard({
             accessibilityLabel="Mở trang thanh toán"
             className="mt-4 flex-row items-center gap-1.5 rounded-full bg-primary/10 px-4 py-2 active:opacity-70"
           >
-            <ExternalLink size={14} color="#1974f7" />
+            <ExternalLink size={14} color={colors.primary} />
             <Text className="text-xs font-semibold text-primary">Mở trang thanh toán</Text>
           </Pressable>
         )}
@@ -340,7 +343,7 @@ function PendingPlanPaymentCard({
             accessibilityLabel="Sao chép liên kết thanh toán"
             className="mt-2 flex-row items-center gap-1.5 active:opacity-70"
           >
-            <Copy size={12} color="#64748b" />
+            <Copy size={12} color={colors.mutedForeground} />
             <Text className="text-xs text-muted-foreground">
               {copied ? 'Đã sao chép' : 'Sao chép liên kết'}
             </Text>
@@ -358,6 +361,7 @@ function PlanSuccess({
   order: SubscriptionOrder;
   onRefreshActor: () => Promise<unknown>;
 }) {
+  const colors = useThemeColors();
   useEffect(() => {
     // Refresh actor để badge gói trên profile cập nhật ngay.
     void onRefreshActor();
@@ -370,10 +374,10 @@ function PlanSuccess({
       <AppHeader title="Thanh toán gói" />
       <View className="flex-1 items-center justify-center px-8">
         <View className="size-24 items-center justify-center">
-          <View className="absolute inset-0 rounded-full bg-green/15" />
-          <View className="absolute inset-2 rounded-full bg-green/25" />
-          <View className="relative size-16 items-center justify-center rounded-full bg-green">
-            <CheckCircle2 size={32} color="#ffffff" strokeWidth={3} />
+          <View className="absolute inset-0 rounded-full bg-success/15" />
+          <View className="absolute inset-2 rounded-full bg-success/25" />
+          <View className="relative size-16 items-center justify-center rounded-full bg-success">
+            <CheckCircle2 size={32} color={colors.successForeground} strokeWidth={3} />
           </View>
         </View>
         <Text className="mt-5 text-2xl font-bold text-foreground">

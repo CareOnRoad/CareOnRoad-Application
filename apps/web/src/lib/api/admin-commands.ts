@@ -39,7 +39,9 @@ import { adminDispatchCommandSchema } from "@careonroad/api-contract/admin/dispa
 import {
   adminDeliveryCommandSchema,
   adminOutboxEventSchema,
-  adminNotificationSchema
+  adminNotificationSchema,
+  adminTestNotificationSchema,
+  adminTestNotificationResultSchema
 } from "@careonroad/api-contract/admin/delivery";
 import {
   adminReminderDisableSchema,
@@ -662,6 +664,32 @@ export function adminAbandonOutboxEvent(
     body,
     bodySchema: adminDeliveryCommandSchema,
     responseSchema: adminOutboxEventSchema,
+    idempotencyKey,
+    accessToken: session.accessToken
+  });
+}
+
+/* -------------------------------------------------------------------------- */
+/* Test notification                                                           */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * Send a real push notification to one user.
+ *
+ * Used to prove the backend → provider → device path works without
+ * generating a business event. The backend throttles it to one notification
+ * per user per minute.
+ */
+export function adminSendTestNotification(
+  session: Session,
+  body: z.infer<typeof adminTestNotificationSchema>,
+  idempotencyKey: string
+): Promise<AdminCommandResult<z.infer<typeof adminTestNotificationResultSchema>>> {
+  return runAdminCommand({
+    path: `/api/v1/admin/test-notifications`,
+    body,
+    bodySchema: adminTestNotificationSchema,
+    responseSchema: adminTestNotificationResultSchema,
     idempotencyKey,
     accessToken: session.accessToken
   });

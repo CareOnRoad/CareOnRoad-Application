@@ -2,6 +2,7 @@ import React from 'react';
 import { Text, View } from 'react-native';
 import { AlertCircle, AlertTriangle, CheckCircle2, Info } from 'lucide-react-native';
 import { cn } from '@/lib/utils';
+import { useThemeColors } from '@/contexts/theme-context';
 
 /**
  * Banner - inline notice phù hợp với các trạng thái feedback ngắn:
@@ -23,31 +24,32 @@ export function Banner({
   description?: string;
   className?: string;
 }) {
+  const colors = useThemeColors();
   const styles = {
     error: {
-      container: 'border-red-500/40 bg-red-500/15',
-      icon: '#ef4444',
+      container: 'border-destructive/40 bg-destructive/15',
+      icon: 'destructive',
       Icon: AlertCircle,
-      titleClass: 'text-red-400',
-      descClass: 'text-red-400/80',
+      titleClass: 'text-destructive',
+      descClass: 'text-destructive/80',
     },
     warning: {
-      container: 'border-amber-500/40 bg-amber-500/15',
-      icon: '#f59e0b',
+      container: 'border-warning/40 bg-warning/15',
+      icon: 'warning',
       Icon: AlertTriangle,
-      titleClass: 'text-amber-400',
-      descClass: 'text-amber-400/80',
+      titleClass: 'text-warning',
+      descClass: 'text-warning/80',
     },
     success: {
-      container: 'border-green/30 bg-green/10',
-      icon: '#22c55e',
+      container: 'border-success/30 bg-success/10',
+      icon: 'success',
       Icon: CheckCircle2,
-      titleClass: 'text-green',
-      descClass: 'text-green',
+      titleClass: 'text-success',
+      descClass: 'text-success',
     },
     info: {
       container: 'border-primary/30 bg-primary/10',
-      icon: '#1974f7',
+      icon: 'primary',
       Icon: Info,
       titleClass: 'text-primary',
       descClass: 'text-primary',
@@ -57,7 +59,11 @@ export function Banner({
   const Icon = s.Icon;
   return (
     <View className={cn('flex-row items-start gap-3 rounded-2xl border px-4 py-3', s.container, className)}>
-      <Icon size={20} color={s.icon} className="mt-0.5 shrink-0" />
+      <Icon
+        size={20}
+        color={colors[s.icon as keyof typeof colors]}
+        className="mt-0.5 shrink-0"
+      />
       <View className="flex-1">
         {title && <Text className={cn('text-sm font-semibold', s.titleClass)}>{title}</Text>}
         {description && (

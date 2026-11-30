@@ -5,8 +5,10 @@ import { Card } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 import { aiSuggestions, diagnose } from '@/lib/mock-ai';
 import type { ChatMessage } from '@/lib/types';
+import { useThemeColors } from '@/contexts/theme-context';
 
 export function AiChatbox() {
+  const colors = useThemeColors();
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: 'intro',
@@ -39,16 +41,16 @@ export function AiChatbox() {
     <Card className="overflow-hidden">
       <View className="flex-row items-center gap-2 border-b border-border bg-secondary/50 px-4 py-3">
         <View className="size-9 items-center justify-center rounded-full bg-primary/10">
-          <Bot size={20} color="#1974f7" />
+          <Bot size={20} color={colors.primary} />
         </View>
         <View className="flex-1">
           <Text className="text-sm font-bold leading-tight text-foreground">Trợ lý CareBot</Text>
           <View className="flex-row items-center gap-1">
-            <View className="size-1.5 rounded-full bg-green" />
-            <Text className="text-xs text-green">Đang hoạt động</Text>
+            <View className="size-1.5 rounded-full bg-success" />
+            <Text className="text-xs text-success">Đang hoạt động</Text>
           </View>
         </View>
-        <Sparkles size={16} color="#1974f7" />
+        <Sparkles size={16} color={colors.primary} />
       </View>
 
       <ScrollView ref={scrollRef} className="max-h-72 p-4">
@@ -113,13 +115,13 @@ export function AiChatbox() {
             onPress={() => send('Đây là ảnh sự cố [đã đính kèm ảnh]')}
             className="size-10 shrink-0 items-center justify-center rounded-full bg-secondary active:scale-90"
           >
-            <ImagePlus size={20} color="#64748b" />
+            <ImagePlus size={20} color={colors.mutedForeground} />
           </Pressable>
           <TextInput
             value={input}
             onChangeText={setInput}
             placeholder="Mô tả sự cố..."
-            placeholderTextColor="#94a3b8"
+            placeholderTextColor={colors.mutedForeground}
             className="min-w-0 flex-1 rounded-full border border-input bg-background px-4 py-2.5 text-sm text-foreground"
             onSubmitEditing={() => send(input)}
             returnKeyType="send"
@@ -129,7 +131,7 @@ export function AiChatbox() {
             onPress={() => send(input)}
             className="size-10 shrink-0 items-center justify-center rounded-full bg-primary active:scale-90"
           >
-            <Send size={16} color="#ffffff" />
+            <Send size={16} color={colors.primaryForeground} />
           </Pressable>
         </View>
       </KeyboardAvoidingView>

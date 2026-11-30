@@ -4,6 +4,7 @@ import { AlertTriangle, X } from 'lucide-react-native';
 import { ActionButton } from '@/components/ui/action-button';
 import { Field, FormTextInput } from '@/components/ui/form';
 import { cn } from '@/lib/utils';
+import { useThemeColors } from '@/contexts/theme-context';
 
 export const CANCEL_REASONS = [
   'Tôi có việc đột xuất',
@@ -24,6 +25,7 @@ export function CancelAppointmentModal({
   onClose: () => void;
   onConfirm: (reason: string) => void;
 }) {
+  const colors = useThemeColors();
   const [reason, setReason] = useState<string>('');
   const [customReason, setCustomReason] = useState<string>('');
   const [error, setError] = useState<string | null>(null);
@@ -65,7 +67,7 @@ export function CancelAppointmentModal({
           ]}
         >
           <View className="absolute right-3 top-3 z-10 size-9 items-center justify-center rounded-full bg-secondary">
-            <X size={16} color="#16202f" />
+            <X size={16} color={colors.foreground} />
           </View>
         </Pressable>
 
@@ -77,7 +79,7 @@ export function CancelAppointmentModal({
           <View className="gap-5">
             <View className="flex-row items-start gap-3">
               <View className="size-11 shrink-0 items-center justify-center rounded-2xl bg-destructive/10">
-                <AlertTriangle size={20} color="#ed3f3a" />
+                <AlertTriangle size={20} color={colors.destructive} />
               </View>
               <View className="min-w-0 flex-1 pr-8">
                 <Text className="text-base font-bold leading-tight text-foreground">
@@ -193,6 +195,7 @@ function ReasonOption({
   label: string;
   onPress: () => void;
 }) {
+  const colors = useThemeColors();
   return (
     <Pressable
       accessibilityRole="radio"
@@ -214,7 +217,7 @@ function ReasonOption({
           selected ? 'border-primary bg-primary' : 'border-input bg-background',
         )}
       >
-        {selected && <View className="size-1.5 rounded-full bg-white" />}
+        {selected && <View className="size-1.5 rounded-full bg-card" />}
       </View>
       <Text
         className={cn(

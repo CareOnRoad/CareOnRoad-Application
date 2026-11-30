@@ -25,6 +25,7 @@ import {
   LocationCaptureError,
   type CapturedLocation,
 } from '@/lib/location-service';
+import { useThemeColors } from '@/contexts/theme-context';
 
 /**
  * MechanicOffersScreen - danh sách offer dispatch cho thợ hiện tại.
@@ -38,6 +39,7 @@ const POLL_MS = 15000;
 const DEFAULT_ADDRESS = '124 Nguyễn Văn Cừ, Quận 5, TP.HCM';
 
 export default function MechanicOffersScreen() {
+  const colors = useThemeColors();
   const router = useRouter();
   const { isBackendConfigured } = useAuth();
   const [offers, setOffers] = useState<DispatchOffer[]>([]);
@@ -205,7 +207,7 @@ export default function MechanicOffersScreen() {
             className="size-9 items-center justify-center rounded-full bg-secondary active:opacity-70"
             disabled={loading}
           >
-            <RefreshCw size={16} color="#16202f" className={loading ? 'opacity-50' : ''} />
+            <RefreshCw size={16} color={colors.foreground} className={loading ? 'opacity-50' : ''} />
           </Pressable>
         }
       />
@@ -222,15 +224,15 @@ export default function MechanicOffersScreen() {
         <Card className="mb-4 p-4">
           <View className="flex-row items-start gap-3">
             <View className="size-10 items-center justify-center rounded-xl bg-primary/10">
-              <MapPin size={20} color="#1974f7" />
+              <MapPin size={20} color={colors.primary} />
             </View>
             <View className="flex-1">
               <View className="flex-row items-center justify-between">
                 <Text className="text-xs text-muted-foreground">Vị trí của tôi</Text>
                 {captured && (
-                  <View className="flex-row items-center gap-1 rounded-full bg-green/10 px-2 py-0.5">
-                    <Navigation size={10} color="#145413" />
-                    <Text className="text-[10px] font-semibold text-green">
+                  <View className="flex-row items-center gap-1 rounded-full bg-success/10 px-2 py-0.5">
+                    <Navigation size={10} color={colors.success} />
+                    <Text className="text-[10px] font-semibold text-success">
                       GPS · ±{Math.round(captured.accuracy ?? 0)}m
                     </Text>
                   </View>
@@ -257,9 +259,9 @@ export default function MechanicOffersScreen() {
               )}
             >
               {locationBusy ? (
-                <ActivityIndicator size="small" color="#1974f7" />
+                <ActivityIndicator size="small" color={colors.primary} />
               ) : (
-                <RefreshCcw size={14} color="#16202f" />
+                <RefreshCcw size={14} color={colors.foreground} />
               )}
             </Pressable>
           </View>
@@ -294,7 +296,7 @@ export default function MechanicOffersScreen() {
           />
         ) : loading && offers.length === 0 ? (
           <View className="items-center py-12">
-            <ActivityIndicator color="#1974f7" />
+            <ActivityIndicator color={colors.primary} />
           </View>
         ) : offers.length === 0 ? (
           <EmptyState
@@ -332,24 +334,25 @@ function OfferCard({
   onAccept: () => void;
   onDecline: () => void;
 }) {
+  const colors = useThemeColors();
   const expired = offer.expires_at ? new Date(offer.expires_at).getTime() < Date.now() : false;
   return (
     <Card className="overflow-hidden">
       <View className="flex-row items-center justify-between bg-primary px-4 py-3">
         <View className="flex-row items-center gap-2">
-          <Wrench size={16} color="#ffffff" />
-          <Text className="text-sm font-semibold text-white" numberOfLines={1}>
+          <Wrench size={16} color={colors.primaryForeground} />
+          <Text className="text-sm font-semibold text-primary-foreground" numberOfLines={1}>
             Yêu cầu {offer.request_id.slice(0, 8)}
           </Text>
         </View>
         <View className="rounded-full bg-white/15 px-2.5 py-1">
-          <Text className="text-xs font-semibold text-white">{offerStatusLabel(offer.status)}</Text>
+          <Text className="text-xs font-semibold text-foreground">{offerStatusLabel(offer.status)}</Text>
         </View>
       </View>
       <View className="gap-3 p-4">
         <View className="flex-row items-center gap-2">
           <View className="size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10">
-            <MapPin size={16} color="#1974f7" />
+            <MapPin size={16} color={colors.primary} />
           </View>
           <View className="min-w-0 flex-1">
             <Text className="text-xs text-muted-foreground">Khoảng cách</Text>
@@ -359,8 +362,8 @@ function OfferCard({
           </View>
         </View>
         <View className="flex-row items-center gap-2">
-          <View className="size-9 shrink-0 items-center justify-center rounded-xl bg-amber-500/15">
-            <Tag size={16} color="#d97706" />
+          <View className="size-9 shrink-0 items-center justify-center rounded-xl bg-warning/15">
+            <Tag size={16} color={colors.warning} />
           </View>
           <View className="min-w-0 flex-1">
             <Text className="text-xs text-muted-foreground">Hạng</Text>
@@ -372,10 +375,10 @@ function OfferCard({
             <View
               className={cn(
                 'size-9 shrink-0 items-center justify-center rounded-xl',
-                expired ? 'bg-destructive/10' : 'bg-green/10',
+                expired ? 'bg-destructive/10' : 'bg-success/10',
               )}
             >
-              <Clock size={16} color={expired ? '#ed3f3a' : '#145413'} />
+              <Clock size={16} color={expired ? colors.destructive : colors.success} />
             </View>
             <View className="min-w-0 flex-1">
               <Text className="text-xs text-muted-foreground">Hết hạn</Text>

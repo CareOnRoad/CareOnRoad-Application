@@ -1,0 +1,82 @@
+"use client";
+
+import { CommandForm } from "@/components/admin/command-form";
+
+import { sendTestNotificationAction } from "./actions";
+
+/**
+ * Form gửi thông báo thử nghiệm tới một người dùng.
+ *
+ * Dùng khi cần chứng minh đường gửi thật hoạt động (smoke test trên thiết
+ * bị thật) mà không muốn sinh sự kiện nghiệp vụ.
+ */
+export function TestNotificationForm({
+  defaultUserId
+}: {
+  defaultUserId?: string;
+}) {
+  return (
+    <CommandForm
+      action={sendTestNotificationAction}
+      label="Gửi thông báo thử nghiệm"
+      confirmText="Gửi thử"
+      description="Tạo một thông báo thật cho một người dùng để kiểm tra đường gửi tới thiết bị. Hệ thống giới hạn 1 lần mỗi người dùng mỗi 60 giây."
+    >
+      <div className="grid gap-3 md:grid-cols-2">
+        <label className="flex flex-col gap-1">
+          <span
+            className="text-[11px] font-semibold uppercase tracking-wider"
+            style={{ color: "#3d4d63" }}
+          >
+            Người nhận (UUID) <span style={{ color: "#b3131d" }}>*</span>
+          </span>
+          <input
+            type="text"
+            name="user_id"
+            required
+            defaultValue={defaultUserId ?? ""}
+            placeholder="00000000-0000-4000-8000-000000000000"
+            className="rounded-lg px-3 py-2 text-sm"
+            style={{ border: "1px solid #e5e9ef", color: "#162130" }}
+          />
+        </label>
+
+        <label className="flex flex-col gap-1">
+          <span
+            className="text-[11px] font-semibold uppercase tracking-wider"
+            style={{ color: "#3d4d63" }}
+          >
+            Tiêu đề <span style={{ color: "#b3131d" }}>*</span>
+          </span>
+          <input
+            type="text"
+            name="title"
+            required
+            maxLength={200}
+            defaultValue="Kiểm tra thông báo"
+            className="rounded-lg px-3 py-2 text-sm"
+            style={{ border: "1px solid #e5e9ef", color: "#162130" }}
+          />
+        </label>
+      </div>
+
+      <label className="flex flex-col gap-1">
+        <span
+          className="text-[11px] font-semibold uppercase tracking-wider"
+          style={{ color: "#3d4d63" }}
+        >
+          Nội dung <span style={{ color: "#b3131d" }}>*</span>
+        </span>
+        <textarea
+          name="body"
+          required
+          rows={2}
+          maxLength={1000}
+          defaultValue="Đây là thông báo thử nghiệm từ bảng quản trị."
+          className="rounded-lg px-3 py-2 text-sm"
+          style={{ border: "1px solid #e5e9ef", color: "#162130", resize: "vertical" }}
+        />
+      </label>
+    </CommandForm>
+  );
+}

@@ -55,7 +55,8 @@ const expectedMigrations = [
   "202606250048_maintenance_presets_and_plans.sql",
   "202606250049_plan_subscriptions.sql",
   "202606250050_reservation_overlap_guard_repair.sql",
-  "202606250051_web_traffic_and_app_store_stats.sql"
+  "202606250051_web_traffic_and_app_store_stats.sql",
+  "202606250052_expo_push_provider.sql"
 ] as const;
 
 const migrationSql = expectedMigrations

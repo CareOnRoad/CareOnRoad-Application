@@ -12,6 +12,7 @@ import {
   type RequestStatus,
 } from '@/lib/service-requests-service';
 import { cn } from '@/lib/utils';
+import { useThemeColors } from '@/contexts/theme-context';
 
 /**
  * Tab "Theo dõi" — hub để rider mở lại bất kỳ request nào đang chạy.
@@ -38,15 +39,15 @@ const ACTIVE_STATUSES: RequestStatus[] = [
 ];
 
 const statusTone: Record<string, string> = {
-  submitted: 'bg-slate-500/15 text-slate-600',
-  dispatching: 'bg-blue-500/15 text-blue-600',
-  offered: 'bg-blue-500/15 text-blue-600',
-  manual_escalation: 'bg-amber-500/15 text-amber-600',
-  assigned: 'bg-emerald-500/15 text-emerald-600',
-  mechanic_en_route: 'bg-emerald-500/15 text-emerald-600',
-  in_service: 'bg-emerald-500/15 text-emerald-600',
-  awaiting_quote_approval: 'bg-violet-500/15 text-violet-600',
-  awaiting_payment: 'bg-amber-500/15 text-amber-600',
+  submitted: 'bg-muted text-muted-foreground',
+  dispatching: 'bg-primary/15 text-primary',
+  offered: 'bg-primary/15 text-primary',
+  manual_escalation: 'bg-warning/15 text-warning',
+  assigned: 'bg-success/15 text-success',
+  mechanic_en_route: 'bg-success/15 text-success',
+  in_service: 'bg-success/15 text-success',
+  awaiting_quote_approval: 'bg-purple/15 text-purple',
+  awaiting_payment: 'bg-warning/15 text-warning',
 };
 
 const serviceLabel: Record<string, string> = {
@@ -57,6 +58,7 @@ const serviceLabel: Record<string, string> = {
 };
 
 export default function RiderTrackingScreen() {
+  const colors = useThemeColors();
   const router = useRouter();
   const { list, listLoading, listError, reloadList } = useServiceRequests();
 
@@ -92,20 +94,20 @@ export default function RiderTrackingScreen() {
           <RefreshControl
             refreshing={listLoading}
             onRefresh={() => void reloadList()}
-            tintColor="#94a3b8"
+            tintColor={colors.mutedForeground}
           />
         }
       >
         {listError ? (
           <Card className="mb-4 p-4">
-            <Text className="text-sm text-red-500">{listError}</Text>
+            <Text className="text-sm text-destructive">{listError}</Text>
           </Card>
         ) : null}
 
         {activeItems.length === 0 ? (
           <View className="items-center px-6 py-16">
             <View className="mb-4 size-16 items-center justify-center rounded-full bg-secondary">
-              <Wrench size={28} color="#94a3b8" />
+              <Wrench size={28} color={colors.mutedForeground} />
             </View>
             <Text className="text-base font-bold text-foreground">Chưa có yêu cầu đang chạy</Text>
             <Text className="mt-2 text-center text-sm text-muted-foreground">
@@ -116,13 +118,13 @@ export default function RiderTrackingScreen() {
               onPress={() => router.push('/rider/(tabs)/rescue' as never)}
               className="mt-6 flex-row items-center gap-2 rounded-full bg-primary px-5 py-3"
             >
-              <Siren size={16} color="#ffffff" />
-              <Text className="text-sm font-semibold text-white">Đặt cứu hộ</Text>
+              <Siren size={16} color={colors.primaryForeground} />
+              <Text className="text-sm font-semibold text-primary-foreground">Đặt cứu hộ</Text>
             </Pressable>
           </View>
         ) : (
           activeItems.map((item) => {
-            const tone = statusTone[item.status] ?? 'bg-slate-500/15 text-slate-600';
+            const tone = statusTone[item.status] ?? 'bg-muted text-muted-foreground';
             return (
               <Pressable
                 key={item.id}
@@ -148,7 +150,7 @@ export default function RiderTrackingScreen() {
                         {item.address_text ?? item.problem_description}
                       </Text>
                     </View>
-                    <ChevronRight size={18} color="#94a3b8" />
+                    <ChevronRight size={18} color={colors.mutedForeground} />
                   </View>
                 </Card>
               </Pressable>

@@ -11,16 +11,16 @@ const variantStyles: Record<Variant, string> = {
   destructive: 'bg-destructive text-destructive-foreground',
   ghost: 'bg-transparent text-foreground',
   outline: 'border border-border bg-transparent text-foreground',
-  mint: 'bg-mint text-green',
+  mint: 'bg-mint text-on-mint',
 };
 
 /**
- * Màu chữ theo variant.
+ * MÃ u chá»¯ theo variant.
  *
- * `variantStyles` đặt `text-*` trên container — nhưng React Native KHÔNG kế
- * thừa `color` từ View/Pressable xuống Text. Nên khi children là chuỗi,
- * `<Text>` phải tự mang class màu chữ, nếu không sẽ ra chữ màu mặc định
- * (đen) — dễ bị chìm hoặc mất tương phản trên nền trùng màu.
+ * `variantStyles` Ä‘áº·t `text-*` trÃªn container â€” nhÆ°ng React Native KHÃ”NG káº¿
+ * thá»«a `color` tá»« View/Pressable xuá»‘ng Text. NÃªn khi children lÃ  chuá»—i,
+ * `<Text>` pháº£i tá»± mang class mÃ u chá»¯, náº¿u khÃ´ng sáº½ ra chá»¯ mÃ u máº·c Ä‘á»‹nh
+ * (Ä‘en) â€” dá»… bá»‹ chÃ¬m hoáº·c máº¥t tÆ°Æ¡ng pháº£n trÃªn ná»n trÃ¹ng mÃ u.
  */
 const variantTextStyles: Record<Variant, string> = {
   primary: 'text-primary-foreground',
@@ -28,7 +28,7 @@ const variantTextStyles: Record<Variant, string> = {
   destructive: 'text-destructive-foreground',
   ghost: 'text-foreground',
   outline: 'text-foreground',
-  mint: 'text-green',
+  mint: 'text-on-mint',
 };
 
 const sizeStyles: Record<Size, string> = {
@@ -42,31 +42,31 @@ const sizeText: Record<Size, string> = {
 };
 
 /**
- * ActionButton - nút hành động chính với 6 variant và 2 size.
+ * ActionButton - nÃºt hÃ nh Ä‘á»™ng chÃ­nh vá»›i 6 variant vÃ  2 size.
  *
  * Variants:
- *  - `primary`: CTA chính (Submit, Save, Request Assistance...)
- *  - `destructive`: hành động phá huỷ (Delete, Cancel request...)
- *  - `outline`: CTA phụ / neutral action.
- *  - `mint`: CTA nhấn mạnh trên nền primary (CTA trên hero card).
- *  - `secondary`: hành động tạm (Filter, Sort...).
- *  - `ghost`: hành động cực nhẹ (Close icon, link).
+ *  - `primary`: CTA chÃ­nh (Submit, Save, Request Assistance...)
+ *  - `destructive`: hÃ nh Ä‘á»™ng phÃ¡ huá»· (Delete, Cancel request...)
+ *  - `outline`: CTA phá»¥ / neutral action.
+ *  - `mint`: CTA nháº¥n máº¡nh trÃªn ná»n primary (CTA trÃªn hero card).
+ *  - `secondary`: hÃ nh Ä‘á»™ng táº¡m (Filter, Sort...).
+ *  - `ghost`: hÃ nh Ä‘á»™ng cá»±c nháº¹ (Close icon, link).
  *
  * Sizes:
- *  - `md` (mặc định): padding đầy đủ `px-5 py-3`, dùng cho form / hero CTA.
- *  - `sm`: padding nhỏ `px-3 py-2`, dùng cho CTA inline (trong card, in-row button).
+ *  - `md` (máº·c Ä‘á»‹nh): padding Ä‘áº§y Ä‘á»§ `px-5 py-3`, dÃ¹ng cho form / hero CTA.
+ *  - `sm`: padding nhá» `px-3 py-2`, dÃ¹ng cho CTA inline (trong card, in-row button).
  *
- * ⚠️ Layout contract (sửa bug "nút chỉ hiện pill màu, không có chữ"):
- *  - `className` của caller phải áp lên `<Pressable>` GỐC — chính Pressable
- *    mới là flex item của container cha (ví dụ `flex-row gap-3`).
- *    Nếu bọc thêm một `<View>` bên trong và đặt `flex-1` lên View con,
- *    thì `flex-1` = `flexBasis: 0%` khiến **chiều cao content box = 0**
- *    (padding vẫn còn) → chữ bị clip hoàn toàn, chỉ còn một "pill" màu.
- *  - Không dùng `inline-flex`: React Native không hỗ trợ `display:inline-flex`,
- *    NativeWind bỏ qua class này (kèm cảnh báo) → phải dùng `flex-row` rõ ràng.
- *  - Không dùng `style={({ pressed }) => ...}` cùng lúc với `className`:
- *    NativeWind ghi đè `style` bằng style từ className. Dùng variant
- *    `active:` của Tailwind để có feedback cảm ứng.
+ * âš ï¸ Layout contract (sá»­a bug "nÃºt chá»‰ hiá»‡n pill mÃ u, khÃ´ng cÃ³ chá»¯"):
+ *  - `className` cá»§a caller pháº£i Ã¡p lÃªn `<Pressable>` Gá»C â€” chÃ­nh Pressable
+ *    má»›i lÃ  flex item cá»§a container cha (vÃ­ dá»¥ `flex-row gap-3`).
+ *    Náº¿u bá»c thÃªm má»™t `<View>` bÃªn trong vÃ  Ä‘áº·t `flex-1` lÃªn View con,
+ *    thÃ¬ `flex-1` = `flexBasis: 0%` khiáº¿n **chiá»u cao content box = 0**
+ *    (padding váº«n cÃ²n) â†’ chá»¯ bá»‹ clip hoÃ n toÃ n, chá»‰ cÃ²n má»™t "pill" mÃ u.
+ *  - KhÃ´ng dÃ¹ng `inline-flex`: React Native khÃ´ng há»— trá»£ `display:inline-flex`,
+ *    NativeWind bá» qua class nÃ y (kÃ¨m cáº£nh bÃ¡o) â†’ pháº£i dÃ¹ng `flex-row` rÃµ rÃ ng.
+ *  - KhÃ´ng dÃ¹ng `style={({ pressed }) => ...}` cÃ¹ng lÃºc vá»›i `className`:
+ *    NativeWind ghi Ä‘Ã¨ `style` báº±ng style tá»« className. DÃ¹ng variant
+ *    `active:` cá»§a Tailwind Ä‘á»ƒ cÃ³ feedback cáº£m á»©ng.
  */
 export function ActionButton({
   children,
@@ -87,8 +87,8 @@ export function ActionButton({
         'flex-row items-center justify-center gap-2 active:scale-[0.97] active:opacity-80',
         sizeStyles[size],
         variantStyles[variant],
-        // `w-full` cho chiều rộng; `shrink` để nhiều nút trong `flex-row`
-        // không tràn (RN mặc định flexShrink = 0).
+        // `w-full` cho chiá»u rá»™ng; `shrink` Ä‘á»ƒ nhiá»u nÃºt trong `flex-row`
+        // khÃ´ng trÃ n (RN máº·c Ä‘á»‹nh flexShrink = 0).
         fullWidth && 'w-full self-stretch shrink',
         isDisabled && 'opacity-50',
         className,

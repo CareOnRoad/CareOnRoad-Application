@@ -9,6 +9,7 @@ import type {
   AdminMechanicWorkHistoryPage,
   CreateMechanicProfile,
   GeoPoint,
+  MechanicLocationMarker,
   MechanicProfile,
   MechanicRepository,
   MechanicProfileStatus,
@@ -32,6 +33,19 @@ type MechanicProfileRow = {
   created_at: Date;
   updated_at: Date;
   has_active_assignment?: boolean;
+};
+
+type MechanicLocationMarkerRow = {
+  user_id: string;
+  display_name: string | null;
+  profile_status: MechanicProfileStatus;
+  is_available: boolean;
+  latitude: number;
+  longitude: number;
+  location_updated_at: Date | null;
+  rating_avg: string;
+  rating_count: number;
+  distance_m: number;
 };
 
 type AssignmentHistoryRow = {
@@ -374,6 +388,48 @@ export class PostgresMechanicRepository implements MechanicRepository {
           ratingCount: row.rating_count
         }
       : undefined;
+  }
+
+  async listLocationMarkers(input: {
+    center: GeoPoint;
+    radiusMeters: number;
+    limit: number;
+  }): Promise<MechanicLocationMarker[]> {
+    const rows = await this.sql<MechanicLocationMarkerRow[]>`
+      with origin as (
+        select ST_SetSRID(ST_MakePoint(${input.center.longitude}, ${input.center.latitude}), 4326)::geography as point
+      )
+      select
+        profile.user_id,
+        user_account.display_name,
+        profile.profile_status,
+        profile.is_available,
+        ST_Y(profile.latest_location::geometry) as latitude,
+        ST_X(profile.latest_location::geometry) as longitude,
+        profile.location_updated_at,
+        profile.rating_avg::text,
+        profile.rating_count,
+        round(ST_Distance(profile.latest_location, origin.point))::int as distance_m
+      from mechanic_profiles profile
+      join app_users user_account on user_account.id = profile.user_id
+      cross join origin
+      where profile.latest_location is not null
+        and profile.profile_status = 'active'
+        and ST_DWithin(profile.latest_location, origin.point, ${input.radiusMeters})
+      order by distance_m asc, profile.user_id asc
+      limit ${input.limit}
+    `;
+    return rows.map((row) => ({
+      userId: row.user_id,
+      ...(row.display_name ? { displayName: row.display_name } : {}),
+      profileStatus: row.profile_status,
+      isAvailable: row.is_available,
+      latestLocation: { latitude: row.latitude, longitude: row.longitude },
+      locationUpdatedAt: row.location_updated_at ?? undefined,
+      ratingAvg: Number(row.rating_avg),
+      ratingCount: row.rating_count,
+      distanceMeters: row.distance_m
+    }));
   }
 
   private async replaceSkills(userId: string, serviceTypes: ServiceType[]): Promise<void> {

@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -25,8 +25,14 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { ScreenScroll } from '@/components/ui/screen-scroll';
 import { cn } from '@/lib/utils';
 import { useNotifications } from '@/hooks/use-notifications';
-import { categoryIcon, type NotificationCategory, type NotificationItem } from '@/lib/notifications-service';
+import {
+  categoryIcon,
+  isVisibleForRider,
+  type NotificationCategory,
+  type NotificationItem,
+} from '@/lib/notifications-service';
 import { hrefForNotification } from '@/lib/notification-routing';
+import { useThemeColors } from '@/contexts/theme-context';
 
 const iconMap: Record<string, typeof Bell> = {
   Siren,
@@ -39,6 +45,7 @@ const iconMap: Record<string, typeof Bell> = {
 };
 
 export default function NotificationsScreen() {
+  const colors = useThemeColors();
   const {
     unreadCount,
     recent: items,
@@ -49,6 +56,10 @@ export default function NotificationsScreen() {
     markAllRead,
   } = useNotifications({ pollIntervalMs: 15_000 });
   const [refreshing, setRefreshing] = useState(false);
+
+  // Rider UI rút gọn: ẩn các nhóm nghiệp vụ không còn entry point
+  // (cứu hộ / assignment / báo giá / thanh toán) — xem mục 4.19 AGENTS.md.
+  const visibleItems = useMemo(() => items.filter((n) => isVisibleForRider(n.category)), [items]);
 
   const handleRefresh = useCallback(async () => {
     setRefreshing(true);
@@ -91,7 +102,7 @@ export default function NotificationsScreen() {
               className="rounded-full bg-primary/10 px-3 py-1.5 active:opacity-70"
             >
               <View className="flex-row items-center gap-1">
-                <CheckCheck size={14} color="#1974f7" />
+                <CheckCheck size={14} color={colors.primary} />
                 <Text className="text-xs font-semibold text-primary">Đọc tất cả</Text>
               </View>
             </Pressable>
@@ -107,15 +118,15 @@ export default function NotificationsScreen() {
 
       {loading ? (
         <View className="flex-1 items-center justify-center">
-          <ActivityIndicator color="#1974f7" />
+          <ActivityIndicator color={colors.primary} />
         </View>
-      ) : items.length === 0 ? (
+      ) : visibleItems.length === 0 ? (
         <View className="flex-1 items-center justify-center px-8">
           <EmptyState
             icon={Bell}
             tone="primary"
             title="Chưa có thông báo"
-            description="Các thông báo về yêu cầu, thợ, báo giá và thanh toán sẽ hiển thị tại đây."
+            description="Các thông báo về nhắc nhở bảo dưỡng, đánh giá và thông báo hệ thống sẽ hiển thị tại đây."
           />
         </View>
       ) : (
@@ -123,7 +134,7 @@ export default function NotificationsScreen() {
           contentContainerStyle={{ gap: 12 }}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} />}
         >
-          {items.map((n) => (
+          {visibleItems.map((n) => (
             <NotificationCard
               key={n.id}
               notification={n}
@@ -145,6 +156,7 @@ function NotificationCard({
   notification: NotificationItem;
   onPress: () => void;
 }) {
+  const colors = useThemeColors();
   const IconName = categoryIcon(notification.category);
   const Icon = iconMap[IconName] ?? Bell;
   const isUnread = !notification.read_at;
@@ -166,7 +178,7 @@ function NotificationCard({
             isUnread ? 'bg-primary' : 'bg-secondary',
           )}
         >
-          <Icon size={20} color={isUnread ? '#ffffff' : '#16202f'} />
+          <Icon size={20} color={isUnread ? colors.primaryForeground : colors.foreground} />
         </View>
         <View className="min-w-0 flex-1">
           <View className="flex-row items-center justify-between gap-2">
@@ -217,11 +229,11 @@ function categoryTone(c: NotificationCategory): { bg: string; text: string } {
     case 'service_request':
       return { bg: 'bg-destructive/10', text: 'text-destructive' };
     case 'payment':
-      return { bg: 'bg-amber-500/15', text: 'text-amber-700' };
+      return { bg: 'bg-warning/15', text: 'text-warning' };
     case 'quote':
       return { bg: 'bg-primary/10', text: 'text-primary' };
     case 'review':
-      return { bg: 'bg-green/15', text: 'text-green' };
+      return { bg: 'bg-success/15', text: 'text-success' };
     default:
       return { bg: 'bg-secondary', text: 'text-secondary-foreground' };
   }

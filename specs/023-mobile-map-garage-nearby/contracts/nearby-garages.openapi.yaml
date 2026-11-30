@@ -1,0 +1,337 @@
+openapi: 3.1.0
+info:
+  title: CareOnRoad — Nearby Repair Garages
+  version: 1.0.0
+  description: >-
+    Read-only discovery of nearby motorcycle repair shops and garages for the
+    CareOnRoad rider mobile app. The endpoint proxies Google Places API (New)
+    Nearby Search so the provider key never reaches the mobile bundle.
+
+    The response also carries the project's own available mechanics, read from
+    the existing mechanic records, so the rider sees the in-house CareOnRoad
+    network alongside third-party garages in a single round trip.
+
+    This operation is read-only. It creates no service request, assignment,
+    quote, or payment, and it persists nothing.
+  x-scope:
+    - apps/api
+    - apps/mobile
+    mobile-only: true
+    web-touched: false
+
+servers:
+  - url: /api/v1
+
+paths:
+  /places/nearby:
+    get:
+      operationId: getNearbyGarages
+      summary: Find nearby repair garages and CareOnRoad mechanics
+      description: >-
+        Returns repair shops and garages within the requested radius of the
+        given coordinate, plus the project's own available mechanics.
+
+        Provider failures do not fail the request. The response carries a
+        `provider_status` describing what happened and a rider-safe Vietnamese
+        `provider_message`. Only input-validation and authentication failures
+        return a non-2xx status.
+      tags:
+        - places
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: lat
+          in: query
+          required: true
+          description: Latitude of the search centre.
+          schema:
+            type: number
+            format: double
+            minimum: -90
+            maximum: 90
+          example: 10.8231
+        - name: lng
+          in: query
+          required: true
+          description: Longitude of the search centre.
+          schema:
+            type: number
+            format: double
+            minimum: -180
+            maximum: 180
+          example: 106.6297
+        - name: radius
+          in: query
+          required: false
+          description: >-
+            Search radius in metres. Snapped to the nearest supported bucket
+            (1000, 2000, 3000, 5000, 10000). Defaults to 3000.
+          schema:
+            type: integer
+            default: 3000
+            minimum: 1000
+            maximum: 10000
+          example: 3000
+      responses:
+        '200':
+          description: >-
+            Search completed. `provider_status` describes the provider outcome.
+            `garages` and `mechanics` may be empty.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NearbyGarageResult'
+              examples:
+                available:
+                  summary: Provider returned results
+                  value:
+                    center:
+                      latitude: 10.8231
+                      longitude: 106.6297
+                    radius_meters: 3000
+                    garages:
+                      - id: ChIJexample
+                        name: Tiệm sửa xe Minh Phát
+                        latitude: 10.8251
+                        longitude: 106.6311
+                        address: 123 Nguyễn Văn Cừ, Quận 5, TP. Hồ Chí Minh
+                        distance_meters: 245
+                        rating: 4.6
+                        rating_count: 128
+                        is_open: true
+                        phone_number: '+84901234567'
+                        google_maps_uri: https://maps.google.com/?cid=example
+                        primary_type: car_repair
+                    mechanics:
+                      - id: 8f0c1e2a-0000-4000-8000-000000000001
+                        name: An Nguyễn
+                        latitude: 10.8261
+                        longitude: 106.6333
+                        distance_meters: 410
+                        rating_avg: 4.8
+                        rating_count: 37
+                        is_available: true
+                        profile_status: active
+                    provider_status: available
+                    provider_message: null
+                    cached: false
+                    generated_at: '2026-11-28T03:40:00.000Z'
+                noResults:
+                  summary: Provider returned no places in the area
+                  value:
+                    center:
+                      latitude: 10.8231
+                      longitude: 106.6297
+                    radius_meters: 3000
+                    garages: []
+                    mechanics: []
+                    provider_status: available
+                    provider_message: null
+                    cached: false
+                    generated_at: '2026-11-28T03:40:00.000Z'
+                providerDisabled:
+                  summary: Provider is not configured on the backend
+                  value:
+                    center:
+                      latitude: 10.8231
+                      longitude: 106.6297
+                    radius_meters: 3000
+                    garages: []
+                    mechanics: []
+                    provider_status: disabled
+                    provider_message: >-
+                      Tính năng tìm tiệm sửa xe đang được cấu hình. Vui lòng thử lại sau.
+                    cached: false
+                    generated_at: '2026-11-28T03:40:00.000Z'
+                quotaExceeded:
+                  summary: Provider daily quota exhausted
+                  value:
+                    center:
+                      latitude: 10.8231
+                      longitude: 106.6297
+                    radius_meters: 3000
+                    garages: []
+                    mechanics: []
+                    provider_status: quota_exceeded
+                    provider_message: >-
+                      Đã vượt giới hạn tìm kiếm hôm nay. Vui lòng thử lại sau.
+                    cached: false
+                    generated_at: '2026-11-28T03:40:00.000Z'
+        '400':
+          description: Invalid coordinates or radius
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+              example:
+                error_code: INVALID_INPUT
+                message: Toa do lat/lng khong hop le hoac ban kinh nam ngoai pham vi cho phep.
+        '401':
+          description: Missing or invalid access token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '403':
+          description: Authenticated actor is not a rider
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Supabase access token.
+
+  schemas:
+    GeoPoint:
+      type: object
+      required: [latitude, longitude]
+      properties:
+        latitude:
+          type: number
+          format: double
+        longitude:
+          type: number
+          format: double
+
+    NearbyGarage:
+      type: object
+      required:
+        - id
+        - name
+        - latitude
+        - longitude
+        - distance_meters
+      properties:
+        id:
+          type: string
+          description: Provider place id. Stable deduplication key.
+        name:
+          type: string
+        latitude:
+          type: number
+          format: double
+        longitude:
+          type: number
+          format: double
+        address:
+          type: [string, 'null']
+          description: Null when the provider omits it. Never fabricated.
+        distance_meters:
+          type: number
+          description: Provider-reported distance when available, otherwise the computed straight-line distance.
+        rating:
+          type: [number, 'null']
+          minimum: 0
+          maximum: 5
+          description: Null when the provider omits it. Never defaulted to 0.
+        rating_count:
+          type: [integer, 'null']
+          minimum: 0
+        is_open:
+          type: [boolean, 'null']
+          description: Null when the open/closed state cannot be determined unambiguously.
+        phone_number:
+          type: [string, 'null']
+          description: Null when the provider omits it. The mobile call action is hidden in that case.
+        google_maps_uri:
+          type: [string, 'null']
+        primary_type:
+          type: [string, 'null']
+
+    CareOnRoadMechanicMarker:
+      type: object
+      required:
+        - id
+        - name
+        - latitude
+        - longitude
+        - distance_meters
+        - rating_count
+        - is_available
+        - profile_status
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        latitude:
+          type: number
+          format: double
+        longitude:
+          type: number
+          format: double
+        distance_meters:
+          type: number
+        rating_avg:
+          type: [number, 'null']
+          description: Null when the mechanic has no ratings yet.
+        rating_count:
+          type: integer
+        is_available:
+          type: boolean
+        profile_status:
+          type: string
+          enum: [pending, active, rejected, suspended, banned]
+
+    NearbyGarageResult:
+      type: object
+      required:
+        - center
+        - radius_meters
+        - garages
+        - mechanics
+        - provider_status
+        - cached
+        - generated_at
+      properties:
+        center:
+          $ref: '#/components/schemas/GeoPoint'
+        radius_meters:
+          type: integer
+        garages:
+          type: array
+          items:
+            $ref: '#/components/schemas/NearbyGarage'
+        mechanics:
+          type: array
+          items:
+            $ref: '#/components/schemas/CareOnRoadMechanicMarker'
+        provider_status:
+          type: string
+          enum:
+            - available
+            - disabled
+            - quota_exceeded
+            - rate_limited
+            - timeout
+            - unavailable
+            - invalid_response
+        provider_message:
+          type: [string, 'null']
+          description: Vietnamese, rider-safe. Null when provider_status is `available`.
+        cached:
+          type: boolean
+          description: True when the response was served from the backend cache without a provider request.
+        generated_at:
+          type: string
+          format: date-time
+
+    ErrorBody:
+      type: object
+      required: [error_code, message]
+      properties:
+        error_code:
+          type: string
+        message:
+          type: string
+        request_id:
+          type: string
+        details:
+          type: object
+          additionalProperties: true

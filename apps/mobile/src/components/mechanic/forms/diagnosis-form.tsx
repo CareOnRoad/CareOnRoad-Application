@@ -6,6 +6,7 @@ import { Banner } from '@/components/ui/banner';
 import { Field, FormTextInput } from '@/components/ui/form';
 import { formatDate } from '@/lib/format';
 import type { DiagnosisRecord } from '@/lib/mechanic-jobs-service';
+import { useThemeColors } from '@/contexts/theme-context';
 
 interface DiagnosisFormProps {
   /**
@@ -80,6 +81,7 @@ function HistoryView({
   errorMessage: string | null;
   onSubmit: DiagnosisFormProps['onSubmit'];
 }) {
+  const colors = useThemeColors();
   const [expanded, setExpanded] = useState(false);
   const [addingNew, setAddingNew] = useState(false);
   const latest = items[0]!; // items.length >= 1 ensured by parent
@@ -88,10 +90,10 @@ function HistoryView({
   return (
     <View className="gap-2">
       <View className="flex-row items-center gap-2">
-        <Stethoscope size={16} color="#1974f7" />
+        <Stethoscope size={16} color={colors.primary} />
         <Text className="text-sm font-semibold text-foreground">Chẩn đoán</Text>
-        <View className="ml-auto rounded-full bg-green/10 px-2 py-0.5">
-          <Text className="text-[10px] font-semibold text-green">Đã ghi nhận</Text>
+        <View className="ml-auto rounded-full bg-success/10 px-2 py-0.5">
+          <Text className="text-[10px] font-semibold text-success">Đã ghi nhận</Text>
         </View>
       </View>
 
@@ -121,14 +123,14 @@ function HistoryView({
             className="flex-row items-center gap-1.5 self-start rounded-full bg-primary/10 px-3 py-1.5"
             style={({ pressed }) => [{ opacity: pressed ? 0.7 : 1 }]}
           >
-            <History size={12} color="#1974f7" />
+            <History size={12} color={colors.primary} />
             <Text className="text-xs font-semibold text-primary">
               {expanded ? 'Ẩn các phiên trước' : 'Xem các phiên trước'} ({items.length - 1})
             </Text>
             {expanded ? (
-              <ChevronUp size={12} color="#1974f7" />
+              <ChevronUp size={12} color={colors.primary} />
             ) : (
-              <ChevronDown size={12} color="#1974f7" />
+              <ChevronDown size={12} color={colors.primary} />
             )}
           </Pressable>
 
@@ -195,6 +197,7 @@ function CreateView({
   onSubmit: DiagnosisFormProps['onSubmit'];
   onCancel?: () => void;
 }) {
+  const colors = useThemeColors();
   const [diagnosisText, setDiagnosisText] = useState('');
   const [safetyNotes, setSafetyNotes] = useState('');
   const [recommendedWorkText, setRecommendedWorkText] = useState('');
@@ -230,7 +233,7 @@ function CreateView({
   return (
     <View className="gap-3">
       <View className="flex-row items-center gap-2">
-        <Stethoscope size={16} color="#1974f7" />
+        <Stethoscope size={16} color={colors.primary} />
         <Text className="text-sm font-semibold text-foreground">Tạo chẩn đoán</Text>
       </View>
       <Text className="text-xs text-muted-foreground">
@@ -289,10 +292,10 @@ function CreateView({
           className="flex-1 mt-1"
         >
           {submitting ? (
-            <ActivityIndicator size="small" color="#ffffff" />
+            <ActivityIndicator size="small" color={colors.foreground} />
           ) : (
             <>
-              <Plus size={16} color="#ffffff" />
+              <Plus size={16} color={colors.foreground} />
               <Text className="ml-1 text-sm font-semibold text-primary-foreground">
                 Tạo chẩn đoán
               </Text>

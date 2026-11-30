@@ -25,6 +25,7 @@ import {
   type ServiceType,
 } from '@/lib/mechanics-service';
 import { ApiError } from '@/lib/api';
+import { useThemeColors } from '@/contexts/theme-context';
 
 interface NearMechanicsCardProps {
   /** Vĩ độ của service-request (nếu có). */
@@ -43,6 +44,7 @@ export function NearMechanicsCard({
   serviceType,
   radiusKm = 5,
 }: NearMechanicsCardProps) {
+  const colors = useThemeColors();
   const [loading, setLoading] = useState(false);
   const [items, setItems] = useState<AvailableMechanic[]>([]);
   const [total, setTotal] = useState(0);
@@ -89,7 +91,7 @@ export function NearMechanicsCard({
     return (
       <Card className="mt-5 border-primary/20 bg-primary/5 p-4">
         <View className="mb-2 flex-row items-center gap-2">
-          <Wrench size={16} color="#1974f7" />
+          <Wrench size={16} color={colors.primary} />
           <Text className="text-sm font-bold text-foreground">
             Danh sách thợ gần bạn:
           </Text>
@@ -106,13 +108,13 @@ export function NearMechanicsCard({
     return (
       <Card className="mt-5 border-primary/20 bg-primary/5 p-4">
         <View className="mb-2 flex-row items-center gap-2">
-          <Wrench size={16} color="#1974f7" />
+          <Wrench size={16} color={colors.primary} />
           <Text className="text-sm font-bold text-foreground">
             Danh sách thợ gần bạn:
           </Text>
         </View>
         <View className="items-center py-2">
-          <ActivityIndicator color="#1974f7" />
+          <ActivityIndicator color={colors.primary} />
           <Text className="mt-2 text-xs text-muted-foreground">
             Đang tìm thợ gần bạn...
           </Text>
@@ -128,20 +130,20 @@ export function NearMechanicsCard({
 
   if (total === 0) {
     return (
-      <Card className="mt-5 border-amber-500/30 bg-amber-500/10 p-4">
+      <Card className="mt-5 border-warning/30 bg-warning/10 p-4">
         <View className="mb-2 flex-row items-center gap-2">
-          <Wrench size={16} color="#d97706" />
-          <Text className="text-sm font-bold text-amber-700">
+          <Wrench size={16} color={colors.warning} />
+          <Text className="text-sm font-bold text-warning">
             Danh sách thợ gần bạn:
           </Text>
         </View>
         <View className="mb-2 flex-row items-center gap-2">
-          <Users size={14} color="#d97706" />
-          <Text className="text-xs font-semibold text-amber-700">
+          <Users size={14} color={colors.warning} />
+          <Text className="text-xs font-semibold text-warning">
             Chưa có thợ khả dụng
           </Text>
         </View>
-        <Text className="text-xs leading-relaxed text-amber-700/80">
+        <Text className="text-xs leading-relaxed text-warning/80">
           Hiện chưa có thợ sẵn sàng trong bán kính {radiusKm} km. Hệ thống sẽ
           tiếp tục tìm khi có thợ bật trạng thái nhận việc.
         </Text>
@@ -151,15 +153,15 @@ export function NearMechanicsCard({
 
   const top3 = items.slice(0, 3);
   return (
-    <Card className="mt-5 border-green/30 bg-green/10 p-4">
+    <Card className="mt-5 border-success/30 bg-success/10 p-4">
       <View className="mb-2 flex-row items-center gap-2">
-        <Wrench size={16} color="#145413" />
-        <Text className="text-sm font-bold text-green">
+        <Wrench size={16} color={colors.success} />
+        <Text className="text-sm font-bold text-success">
           Danh sách thợ gần bạn:
         </Text>
       </View>
       <View className="mb-3 flex-row items-center justify-between">
-        <Text className="text-xs font-semibold text-green">
+        <Text className="text-xs font-semibold text-success">
           {total} thợ sẵn sàng trong {radiusKm} km
         </Text>
         {items.length > 3 && (
@@ -169,7 +171,7 @@ export function NearMechanicsCard({
             onPress={() => setShowList((v) => !v)}
             hitSlop={8}
           >
-            <Text className="text-xs font-semibold text-green">
+            <Text className="text-xs font-semibold text-success">
               {showList ? 'Thu gọn' : `+${items.length - 3}`}
             </Text>
           </Pressable>
@@ -180,7 +182,7 @@ export function NearMechanicsCard({
           <MechanicRow key={m.mechanic_id} mechanic={m} />
         ))}
       </View>
-      <Text className="mt-3 text-[11px] leading-relaxed text-green/80">
+      <Text className="mt-3 text-[11px] leading-relaxed text-success/80">
         Hệ thống sẽ tự động gửi offer tới các thợ trên khi tới giờ hẹn. Thợ
         đầu tiên nhận sẽ xử lý yêu cầu của bạn.
       </Text>
@@ -189,8 +191,9 @@ export function NearMechanicsCard({
 }
 
 function MechanicRow({ mechanic }: { mechanic: AvailableMechanic }) {
+  const colors = useThemeColors();
   return (
-    <View className="flex-row items-center gap-3 rounded-xl bg-white/60 p-2.5">
+    <View className="flex-row items-center gap-3 rounded-xl bg-secondary p-2.5">
       <View className="size-9 items-center justify-center rounded-full bg-primary/15">
         <Text className="text-sm font-bold text-primary">
           {mechanic.display_name.charAt(0).toUpperCase() || 'T'}
@@ -202,7 +205,7 @@ function MechanicRow({ mechanic }: { mechanic: AvailableMechanic }) {
         </Text>
         <View className="mt-0.5 flex-row items-center gap-2">
           <View className="flex-row items-center gap-0.5">
-            <Star size={10} color="#d97706" fill="#d97706" />
+            <Star size={10} color={colors.warning} fill={colors.warning} />
             <Text className="text-[11px] font-semibold text-foreground">
               {mechanic.rating_avg.toFixed(1)}
             </Text>
@@ -214,7 +217,7 @@ function MechanicRow({ mechanic }: { mechanic: AvailableMechanic }) {
             className={cn(
               'rounded-full px-1.5 py-0.5 text-[10px] font-bold',
               mechanic.is_available
-                ? 'bg-green/20 text-green'
+                ? 'bg-success/20 text-success'
                 : 'bg-muted text-muted-foreground',
             )}
           >

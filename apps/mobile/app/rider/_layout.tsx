@@ -5,6 +5,7 @@ import { ActivityIndicator, View } from 'react-native';
 import { useAuth } from '@/contexts/auth-context';
 import { AppProvider } from '@/contexts/app-context';
 import { ActiveRequestProvider } from '@/contexts/active-request-context';
+import { useThemeColors } from '@/contexts/theme-context';
 
 /**
  * Layout cho nhóm Rider:
@@ -14,12 +15,13 @@ import { ActiveRequestProvider } from '@/contexts/active-request-context';
  *  - Mount AppProvider để các màn hình con dùng được state chung.
  */
 export default function RiderLayout() {
+  const colors = useThemeColors();
   const { status, role } = useAuth();
 
   if (status === 'loading') {
     return (
       <View className="flex-1 items-center justify-center bg-navy">
-        <ActivityIndicator color="#ffffff" />
+        <ActivityIndicator color={colors.onNavy} />
       </View>
     );
   }

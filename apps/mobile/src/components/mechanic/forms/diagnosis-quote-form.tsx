@@ -11,6 +11,7 @@ import type {
   RescueLaborPricingInput,
 } from '@/lib/mechanic-quotes-service';
 import { cn } from '@/lib/utils';
+import { useThemeColors } from '@/contexts/theme-context';
 
 interface DiagnosisQuoteFormProps {
   /** Kế hoạch báo giá hiện tại (quyết định form nào hiển thị). */
@@ -81,6 +82,7 @@ export function DiagnosisQuoteForm({
   existingDiagnosisText,
   onSubmit,
 }: DiagnosisQuoteFormProps) {
+  const colors = useThemeColors();
   const defaultLineType = plan.allowedLineTypes[0] ?? 'labor';
   const [lines, setLines] = useState<DraftLine[]>([newDraftLine(defaultLineType)]);
   const [diagnosisText, setDiagnosisText] = useState('');
@@ -185,7 +187,7 @@ export function DiagnosisQuoteForm({
   return (
     <View className="gap-3">
       <View className="flex-row items-center gap-2">
-        <Stethoscope size={16} color="#1974f7" />
+        <Stethoscope size={16} color={colors.primary} />
         <Text className="text-sm font-semibold text-foreground">
           Chẩn đoán &amp; Báo giá
         </Text>
@@ -259,7 +261,7 @@ export function DiagnosisQuoteForm({
                   accessibilityLabel="Xoá dòng"
                   className="rounded-full p-1 active:bg-destructive/10"
                 >
-                  <Trash2 size={14} color="#ed3f3a" />
+                  <Trash2 size={14} color={colors.destructive} />
                 </Pressable>
               ) : null}
             </View>
@@ -331,7 +333,7 @@ export function DiagnosisQuoteForm({
       </View>
 
       <ActionButton variant="secondary" fullWidth onPress={addLine} className="py-2">
-        <Plus size={14} color="#0f172a" />
+        <Plus size={14} color={colors.foreground} />
         <Text className="ml-1 text-xs font-semibold text-foreground">Thêm dòng</Text>
       </ActionButton>
 
@@ -386,10 +388,10 @@ export function DiagnosisQuoteForm({
 
       <ActionButton fullWidth onPress={() => void handleSubmit()} disabled={submitting}>
         {submitting ? (
-          <ActivityIndicator size="small" color="#ffffff" />
+          <ActivityIndicator size="small" color={colors.foreground} />
         ) : (
           <>
-            <FileText size={16} color="#ffffff" />
+            <FileText size={16} color={colors.foreground} />
             <Text className="ml-1 text-sm font-semibold text-primary-foreground">
               Gửi chẩn đoán &amp; báo giá
             </Text>

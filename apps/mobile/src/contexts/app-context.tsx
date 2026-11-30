@@ -93,9 +93,6 @@ interface AppState {
   selectedServiceId: string | null;
   selectService: (id: string | null) => void;
 
-  darkMode: boolean;
-  toggleDarkMode: () => void;
-
   user: { name: string; phone: string; email: string; avatar: string; address: string };
 
   // ---- Reminders aggregate (3.1) ----
@@ -256,7 +253,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const [selectedVehicleId, setSelectedVehicleId] = useState<string | null>(null);
   const [selectedServiceId, setSelectedServiceId] = useState<string | null>(null);
-  const [darkMode, setDarkMode] = useState(false);
 
   // ---- Reminders aggregate (3.1) ----
   const [reminders, setReminders] = useState<Reminder[]>([]);
@@ -561,8 +557,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [isBackendConfigured],
   );
 
-  const toggleDarkMode = useCallback(() => setDarkMode((d) => !d), []);
-
   // Ưu tiên user từ auth session, fallback empty string (KHÔNG mock data).
   const mergedUser = useMemo(
     () => ({
@@ -596,8 +590,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       selectVehicle: setSelectedVehicleId,
       selectedServiceId,
       selectService: setSelectedServiceId,
-      darkMode,
-      toggleDarkMode,
       user: mergedUser,
       reminders,
       remindersLoading,
@@ -626,8 +618,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       archiveVehicle,
       selectedVehicleId,
       selectedServiceId,
-      darkMode,
-      toggleDarkMode,
       mergedUser,
       reminders,
       remindersLoading,

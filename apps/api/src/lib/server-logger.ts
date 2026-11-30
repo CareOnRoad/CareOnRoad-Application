@@ -14,7 +14,12 @@ export const chatbotLogEvents = [
   "chatbot.fallback.used",
   "chatbot.diagnosis.completed",
   "chatbot.rate_limited",
-  "chatbot.off_topic.rejected"
+  "chatbot.off_topic.rejected",
+  // Provider failure for the nearby-garage lookup. Logged because a provider
+  // failure and a genuinely empty result look identical in the API response
+  // (`provider_status` + empty `garages`), so the log is the only place the
+  // real cause (auth / quota / timeout) is visible.
+  "places.provider.failed"
 ] as const;
 
 export type ChatbotLogEventName = (typeof chatbotLogEvents)[number];

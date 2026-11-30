@@ -93,13 +93,13 @@ export default function MechanicJobsScreen() {
               <View
                 className={cn(
                   'rounded-full px-1.5 py-0',
-                  filter === f.id ? 'bg-white/20' : 'bg-secondary',
+                  filter === f.id ? 'bg-primary-foreground/20' : 'bg-secondary',
                 )}
               >
                 <Text
                   className={cn(
                     'text-[10px] font-bold',
-                    filter === f.id ? 'text-white' : 'text-muted-foreground',
+                    filter === f.id ? 'text-primary-foreground' : 'text-muted-foreground',
                   )}
                 >
                   {counts[f.id]}

@@ -4,8 +4,10 @@ import { Phone, MapPin } from 'lucide-react-native';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import type { MechanicCustomer } from '@/lib/mechanic-types';
+import { useThemeColors } from '@/contexts/theme-context';
 
 export function CustomerCard({ customer }: { customer: MechanicCustomer }) {
+  const colors = useThemeColors();
   return (
     <Card className="p-4">
       <View className="flex-row items-center gap-3">
@@ -15,7 +17,7 @@ export function CustomerCard({ customer }: { customer: MechanicCustomer }) {
         <View className="min-w-0 flex-1">
           <Text className="truncate font-semibold text-foreground">{customer.name}</Text>
           <View className="mt-0.5 flex-row items-center gap-1">
-            <Phone size={14} color="#64748b" />
+            <Phone size={14} color={colors.mutedForeground} />
             <Text className="text-xs text-muted-foreground">{customer.phone}</Text>
           </View>
         </View>
@@ -23,14 +25,14 @@ export function CustomerCard({ customer }: { customer: MechanicCustomer }) {
           accessibilityLabel={`Gọi ${customer.name}`}
           className="size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 active:opacity-60"
         >
-          <Phone size={16} color="#1974f7" />
+          <Phone size={16} color={colors.primary} />
         </Pressable>
       </View>
       <View className="mt-3 flex-row items-center gap-2">
-        <MapPin size={14} color="#64748b" />
+        <MapPin size={14} color={colors.mutedForeground} />
         <Text className="text-xs text-muted-foreground">Khách hàng thân thiết</Text>
         <Badge tone="green" className="ml-auto">
-          <Text className="text-xs font-semibold text-green">Đã xác thực</Text>
+          <Text className="text-xs font-semibold text-success">Đã xác thực</Text>
         </Badge>
       </View>
     </Card>

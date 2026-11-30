@@ -3,15 +3,20 @@ import { Text, View } from 'react-native';
 import type { LucideIcon } from 'lucide-react-native';
 import { Card } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
+import { useThemeColors } from '@/contexts/theme-context';
 
 type Tone = 'blue' | 'green' | 'amber' | 'red' | 'neutral';
 
+/**
+ * `fg` là TÊN TOKEN (không phải hex) vì màu phải đổi theo theme.
+ * Xem `useThemeColors()` để lấy giá trị hex runtime.
+ */
 const toneStyles: Record<Tone, { bg: string; fg: string }> = {
-  blue: { bg: 'bg-primary/10', fg: '#1974f7' },
-  green: { bg: 'bg-green/10', fg: '#145413' },
-  amber: { bg: 'bg-amber-500/15', fg: '#d97706' },
-  red: { bg: 'bg-destructive/10', fg: '#ed3f3a' },
-  neutral: { bg: 'bg-secondary', fg: '#16202f' },
+  blue: { bg: 'bg-primary/10', fg: 'primary' },
+  green: { bg: 'bg-success/10', fg: 'success' },
+  amber: { bg: 'bg-warning/15', fg: 'warning' },
+  red: { bg: 'bg-destructive/10', fg: 'destructive' },
+  neutral: { bg: 'bg-secondary', fg: 'foreground' },
 };
 
 /**
@@ -47,11 +52,12 @@ export function StatTile({
   value: string | number;
   small?: boolean;
 }) {
+  const colors = useThemeColors();
   const t = toneStyles[tone];
   return (
     <Card className="flex-1 items-center p-4">
       <View className={cn('mb-2 size-10 items-center justify-center rounded-2xl', t.bg)}>
-        <Icon size={18} color={t.fg} />
+        <Icon size={18} color={colors[t.fg as keyof typeof colors]} />
       </View>
       <Text
         className={cn(

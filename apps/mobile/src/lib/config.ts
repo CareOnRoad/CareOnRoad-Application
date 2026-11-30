@@ -26,6 +26,12 @@ type EnvShape = {
   appVariant: string;
   /** Cho biết URL đang dùng có phải localhost không (emulator/simulator). */
   isLocalhost: boolean;
+  /**
+   * Google Maps SDK key cho `react-native-maps` (client-side, giới hạn package
+   * name + SHA-1). Rỗng nghĩa là bản đồ sẽ hiện lưới trắng -> UI phải hiện
+   * trạng thái "chưa cấu hình" thay vì bản đồ trống (FR-020).
+   */
+  googleMapsApiKey: string;
 };
 
 const DEFAULT_LOCAL_API_URL = 'http://localhost:3000';
@@ -86,6 +92,10 @@ function readEnv(): EnvShape {
         : '',
     appVariant: variant,
     isLocalhost: isLocalhostUrl(apiBaseUrl),
+    googleMapsApiKey:
+      typeof process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY === 'string'
+        ? process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY.trim()
+        : '',
   };
 }
 
@@ -107,4 +117,15 @@ export function getEnv(): EnvShape {
 export function isAuthConfigured(): boolean {
   const env = getEnv();
   return Boolean(env.supabaseUrl) && Boolean(env.supabaseAnonKey);
+}
+
+/**
+ * Trả về true nếu đã có Google Maps SDK key cho `react-native-maps`.
+ *
+ * Key này được nhúng vào `AndroidManifest.xml` lúc prebuild. Nếu rỗng, bản đồ
+ * hiện lưới trắng — UI nên hiện trạng thái "chưa cấu hình" thay vì bản đồ
+ * trống (FR-020).
+ */
+export function isMapConfigured(): boolean {
+  return getEnv().googleMapsApiKey.length > 0;
 }

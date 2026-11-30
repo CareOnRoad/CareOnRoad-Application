@@ -24,6 +24,16 @@ import {
 /** Kích thước mặc định (px) — khớp với `size-56` (224) đang dùng ở màn thanh toán. */
 const DEFAULT_SIZE = 224;
 
+/**
+ * Màu QR cố định (KHÔNG theo theme).
+ *
+ * QR là dữ liệu để máy quét đọc, không phải UI — nền phải sáng và module phải
+ * tối để tương phản đạt chuẩn quét. Nếu đổi theo dark mode, QR trên nền tối
+ * sẽ không quét được ở một số app ngân hàng.
+ */
+const QR_FOREGROUND = '#16202f';
+const QR_BACKGROUND = '#ffffff';
+
 export interface QrCodeProps {
   /** Payload QR (EMVCo/VietQR) hoặc URL ảnh. */
   value: string;
@@ -46,8 +56,8 @@ export interface QrCodeProps {
 export function QrCode({
   value,
   size = DEFAULT_SIZE,
-  color = '#16202f',
-  backgroundColor = '#ffffff',
+  color = QR_FOREGROUND,
+  backgroundColor = QR_BACKGROUND,
   accessibilityLabel = 'QR code thanh toán',
 }: QrCodeProps) {
   const trimmed = value.trim();

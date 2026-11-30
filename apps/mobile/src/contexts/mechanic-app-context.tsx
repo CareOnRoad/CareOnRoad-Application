@@ -143,8 +143,6 @@ interface MechanicState {
   loading: boolean;
   error: string | null;
   reload: () => Promise<void>;
-  darkMode: boolean;
-  toggleDarkMode: () => void;
   /** Tạo/sửa báo giá cho service request. Optimistic update `latestQuote`. */
   submitQuoteForRequest: (
     jobId: string,
@@ -403,7 +401,6 @@ export function MechanicAppProvider({ children }: { children: React.ReactNode })
   const [performanceLoading, setPerformanceLoading] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [darkMode, setDarkMode] = useState(false);
   // Live-sharing state - 1.2 + auto parity
   const [sharingAssignmentId, setSharingAssignmentId] = useState<string | null>(null);
   const [sharingError, setSharingError] = useState<string | null>(null);
@@ -1045,8 +1042,6 @@ export function MechanicAppProvider({ children }: { children: React.ReactNode })
       setError(e instanceof Error ? e.message : 'Không thể cập nhật trạng thái nhận việc');
     }
   }, [isBackendConfigured, dashboard, reload]);
-
-  const toggleDarkMode = useCallback(() => setDarkMode((d) => !d), []);
 
   /**
    * Bật / tắt auto-tracking. Khi tắt, provider sẽ stopAutoTracking() ngay;
@@ -1888,8 +1883,6 @@ export function MechanicAppProvider({ children }: { children: React.ReactNode })
       loading,
       error,
       reload,
-      darkMode,
-      toggleDarkMode,
       submitQuoteForRequest,
       submitDiagnosisAndQuote,
       submitDiagnosisForJob,
@@ -1937,8 +1930,6 @@ export function MechanicAppProvider({ children }: { children: React.ReactNode })
       loading,
       error,
       reload,
-      darkMode,
-      toggleDarkMode,
       submitDiagnosisAndQuote,
       submitQuoteForRequest,
       submitDiagnosisForJob,

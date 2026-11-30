@@ -7,6 +7,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { cn } from '@/lib/utils';
+import { useThemeColors } from '@/contexts/theme-context';
 
 /**
  * ScreenScroll - wrapper ScrollView với padding chuẩn cho mọi màn hình content.
@@ -34,6 +35,7 @@ export function ScreenScroll({
   contentContainerClassName?: string;
   children?: React.ReactNode;
 }) {
+  const colors = useThemeColors();
   const baseStyle: StyleProp<ViewStyle> = {
     paddingHorizontal: 20,
     paddingTop: 16,
@@ -46,7 +48,7 @@ export function ScreenScroll({
       contentContainerStyle={[baseStyle, contentContainerStyle]}
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
-      refreshControl={refreshControl ?? <RefreshControl refreshing={false} tintColor="#94a3b8" />}
+      refreshControl={refreshControl ?? <RefreshControl refreshing={false} tintColor={colors.mutedForeground} />}
       {...props}
     >
       {children}

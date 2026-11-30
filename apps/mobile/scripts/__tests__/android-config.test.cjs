@@ -7,7 +7,7 @@ const { checkAndroidPrebuild } = require('../check-android-prebuild.cjs');
 
 const projectRoot = path.resolve(__dirname, '../..');
 const fixtureBase = path.join(projectRoot, '.expo', 'native-config-fixture-');
-const files = ['package.json', 'android/gradle.properties', 'android/build.gradle', 'android/settings.gradle', 'android/app/build.gradle', 'android/app/src/main/AndroidManifest.xml', 'android/app/src/main/java/com/careonroad/app/MainActivity.kt'];
+const files = ['package.json', 'android/gradle.properties', 'android/build.gradle', 'android/settings.gradle', 'android/app/build.gradle', 'android/app/src/main/AndroidManifest.xml', 'android/app/src/main/java/com/careonroad/app/MainActivity.kt', 'plugins/with-android-maps-key-placeholder.js'];
 
 function fixture(run) {
   const dir = fs.mkdtempSync(fixtureBase);

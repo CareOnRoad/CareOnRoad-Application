@@ -2,6 +2,100 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ==========================================================================
+   DESIGN TOKENS — CareOnRoad mobile
+   ==========================================================================
+   Mọi màu semantic của app đều khai báo ở đây dưới dạng CSS variable.
+   Giá trị là chuỗi "r g b" (không phải hex) để Tailwind/NativeWind có thể
+   ghép opacity modifier: `rgb(var(--color-primary) / <alpha-value>)`.
+
+   - `:root`        → giá trị LIGHT (mặc định)
+   - `.dark:root`   → giá trị DARK
+
+   `react-native-css-interop` đọc `:root` / `.dark:root` thành hai bảng biến
+   và tự chọn theo color scheme hiệu lực, đồng thời re-render khi hệ điều
+   hành (hoặc app) đổi sáng/tối.
+
+   ⚠️ File `src/lib/theme-tokens.ts` chứa BẢNG HEX RUNTIME cho icon lucide.
+   Hai nơi phải luôn khớp nhau — sửa một chỗ thì sửa cả hai.
+   ========================================================================== */
+
+:root {
+  /* --- Nền & chữ --- */
+  --color-background: 255 255 255;
+  --color-foreground: 22 32 47;
+  --color-card: 255 255 255;
+  --color-card-foreground: 22 32 47;
+  --color-secondary: 241 245 249;
+  --color-secondary-foreground: 22 32 47;
+  --color-muted: 241 245 249;
+  --color-muted-foreground: 100 116 139;
+  --color-border: 226 232 240;
+  --color-input: 226 232 240;
+  --color-ring: 25 116 247;
+
+  /* --- Trạng thái --- */
+  --color-primary: 25 116 247;
+  --color-primary-foreground: 255 255 255;
+  --color-destructive: 237 63 58;
+  --color-destructive-foreground: 255 255 255;
+  --color-success: 20 84 19;
+  --color-success-foreground: 255 255 255;
+  --color-warning: 180 83 9;
+  --color-warning-foreground: 255 255 255;
+
+  /* --- Brand cố định (không đổi theo theme) --- */
+  --color-navy: 22 32 47;
+  --color-on-navy: 255 255 255;
+  --color-on-brand: 255 255 255;
+  --color-mint: 169 255 173;
+  --color-on-mint: 20 84 19;
+
+  /* --- Màu trang trí cố định --- */
+  --color-star: 251 191 36;
+  --color-star-empty: 203 213 225;
+  --color-accent: 245 158 11;
+  --color-purple: 124 58 237;
+}
+
+.dark:root {
+  /* --- Nền & chữ --- */
+  --color-background: 11 18 32;
+  --color-foreground: 226 232 240;
+  --color-card: 19 29 48;
+  --color-card-foreground: 226 232 240;
+  --color-secondary: 30 41 59;
+  --color-secondary-foreground: 226 232 240;
+  --color-muted: 26 36 54;
+  --color-muted-foreground: 148 163 184;
+  --color-border: 39 52 74;
+  --color-input: 51 65 85;
+  --color-ring: 96 165 250;
+
+  /* --- Trạng thái --- */
+  --color-primary: 96 165 250;
+  --color-primary-foreground: 11 18 32;
+  --color-destructive: 248 113 113;
+  --color-destructive-foreground: 69 10 10;
+  --color-success: 74 222 128;
+  --color-success-foreground: 5 46 22;
+  --color-warning: 251 191 36;
+  --color-warning-foreground: 67 26 3;
+
+  /* --- Brand cố định (không đổi theo theme) --- */
+  --color-navy: 22 32 47;
+  --color-on-navy: 255 255 255;
+  --color-on-brand: 255 255 255;
+  --color-mint: 169 255 173;
+  --color-on-mint: 20 84 19;
+
+  /* --- Màu trang trí cố định --- */
+  --color-star: 251 191 36;
+  --color-star-empty: 71 85 105;
+  --color-accent: 251 191 36;
+  --color-purple: 167 139 250;
+}
+
 /* Brand tokens (kept for reference parity with old web demo) */
 :root {
   --navy: #16202f;

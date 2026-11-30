@@ -5,15 +5,15 @@ import type {
   AdminMechanicWorkHistoryPage,
   CreateMechanicProfile,
   GeoPoint,
+  MechanicLocationMarker,
   MechanicProfile,
   MechanicProfileStatus,
   MechanicRepository,
   UpdateMechanicProfileSettings
 } from "../contracts/mechanic.repository";
-import {
-  ACTIVE_ASSIGNMENT_STATUSES,
-  type Assignment
-} from "../contracts/assignment.repository";
+import { ACTIVE_ASSIGNMENT_STATUSES } from "../contracts/assignment.repository";
+import type { Assignment } from "../contracts/assignment.repository";
+import { distanceMeters } from "@/features/dispatch/dispatch-ranking";
 
 export class InMemoryMechanicRepository implements MechanicRepository {
   constructor(
@@ -229,6 +229,32 @@ export class InMemoryMechanicRepository implements MechanicRepository {
       (assignment) =>
         assignment.mechanicId === mechanicId && isActiveStatus(assignment.status) && (!assignment.scheduledStartAt || Boolean(assignment.activatedAt))
     );
+  }
+  async listLocationMarkers(input: {
+    center: GeoPoint;
+    radiusMeters: number;
+    limit: number;
+  }): Promise<MechanicLocationMarker[]> {
+    return this.profiles
+      .filter(
+        (profile) =>
+          profile.latestLocation && profile.profileStatus === "active"
+      )
+      .map((profile) => ({
+        userId: profile.userId,
+        profileStatus: profile.profileStatus,
+        isAvailable: profile.isAvailable,
+        latestLocation: { ...profile.latestLocation! },
+        locationUpdatedAt: profile.locationUpdatedAt
+          ? new Date(profile.locationUpdatedAt)
+          : undefined,
+        ratingAvg: profile.ratingAvg,
+        ratingCount: profile.ratingCount,
+        distanceMeters: distanceMeters(input.center, profile.latestLocation!)
+      }))
+      .filter((marker) => marker.distanceMeters <= input.radiusMeters)
+      .sort((left, right) => left.distanceMeters - right.distanceMeters)
+      .slice(0, input.limit);
   }
 }
 

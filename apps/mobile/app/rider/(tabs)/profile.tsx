@@ -11,7 +11,6 @@ import {
   LucideIcon,
   Mail,
   MapPin,
-  Moon,
   Pencil,
   Phone,
   User,
@@ -28,9 +27,11 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { EditProfileSheet } from '@/components/ui/edit-profile-sheet';
 import { HeroCard } from '@/components/ui/hero-card';
 import { PlanBadge } from '@/components/ui/plan-badge';
-import { NavRow, RowIcon, ToggleRow } from '@/components/ui/toggle-row';
+import { NavRow, RowIcon } from '@/components/ui/toggle-row';
+import { ThemeModeRow } from '@/components/ui/theme-mode-row';
 import { loadProfile, type LocalProfile } from '@/lib/profile-service';
 import { formatPlanExpiry, planLabel } from '@/lib/subscriptions-service';
+import { useThemeColors } from '@/contexts/theme-context';
 
 /**
  * ProfileScreen - hồ sơ cá nhân + cài đặt của rider.
@@ -45,13 +46,15 @@ import { formatPlanExpiry, planLabel } from '@/lib/subscriptions-service';
  *  7. Logout button.
  */
 export default function ProfileScreen() {
-  const { vehicles, services, darkMode, toggleDarkMode, user: appUser } = useApp();
+  const colors = useThemeColors();
+  const { vehicles, services, user: appUser } = useApp();
   const {
     user: authUser,
     refreshActor,
     logout,
   } = useAuth();
-  const [language, setLanguage] = useState<'EN' | 'VI'>('VI');
+  // Ngôn ngữ hiện chưa hỗ trợ chuyển đổi (row disabled + badge "Sắp có").
+  const language: 'EN' | 'VI' = 'VI';
   const [logoutDialogOpen, setLogoutDialogOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState<string | null>(null);
@@ -149,17 +152,17 @@ export default function ProfileScreen() {
                   />
                 ) : (
                   <View className="size-full items-center justify-center bg-white/15">
-                    <Text className="text-xl font-bold text-white">
+                    <Text className="text-xl font-bold text-on-navy">
                       {user.name.charAt(0).toUpperCase()}
                     </Text>
                   </View>
                 )}
               </View>
               <View className="flex-1">
-                <Text className="text-lg font-bold text-white">{user.name}</Text>
+                <Text className="text-lg font-bold text-on-navy">{user.name}</Text>
                 <View className="mt-0.5 flex-row items-center gap-1">
-                  <Phone size={12} color="#ffffff" className="opacity-70" />
-                  <Text className="text-xs text-white/70">{user.phone}</Text>
+                  <Phone size={12} color={colors.onNavy} className="opacity-70" />
+                  <Text className="text-xs text-on-navy/70">{user.phone}</Text>
                 </View>
                 <View className="mt-1.5 flex-row items-center gap-1.5">
                   <Badge tone="blue">
@@ -173,7 +176,7 @@ export default function ProfileScreen() {
                 accessibilityRole="button"
                 className="size-9 items-center justify-center rounded-full bg-white/10 active:scale-95"
               >
-                <Pencil size={14} color="#ffffff" />
+                <Pencil size={14} color={colors.onNavy} />
               </Pressable>
             </View>
             <Pressable
@@ -182,13 +185,13 @@ export default function ProfileScreen() {
               accessibilityLabel="Xem và nâng cấp gói của bạn"
               className="mt-4 flex-row items-center gap-2 rounded-2xl bg-white/10 px-3 py-2 active:bg-white/20"
             >
-              <Crown size={16} color="#a9ffad" />
-              <Text className="flex-1 text-xs text-white">
+              <Crown size={16} color={colors.mint} />
+              <Text className="flex-1 text-xs text-on-navy">
                 {currentPlanExpiryText
                   ? `Gói ${planLabel(authUser?.planCode)} · hết hạn ${currentPlanExpiryText}`
                   : `Gói ${planLabel(authUser?.planCode)} · Nâng cấp để mở nhắc bảo dưỡng & chi tiết xe VIP`}
               </Text>
-              <ChevronRight size={16} color="#a9ffad" />
+              <ChevronRight size={16} color={colors.mint} />
             </Pressable>
         </HeroCard>
 
@@ -199,7 +202,7 @@ export default function ProfileScreen() {
             <Text className="mt-0.5 text-xs text-muted-foreground">Xe đã đăng ký</Text>
           </Card>
           <Card className="flex-1 items-center p-4">
-            <Text className="text-2xl font-bold text-green">{services.length}</Text>
+            <Text className="text-2xl font-bold text-success">{services.length}</Text>
             <Text className="mt-0.5 text-xs text-muted-foreground">Dịch vụ đã dùng</Text>
           </Card>
         </View>
@@ -222,7 +225,7 @@ export default function ProfileScreen() {
               </View>
               <View className="flex-row items-center gap-2">
                 <PlanBadge plan={currentPlan} />
-                <ChevronRight size={20} color="#64748b" />
+                <ChevronRight size={20} color={colors.mutedForeground} />
               </View>
             </Pressable>
 
@@ -243,7 +246,7 @@ export default function ProfileScreen() {
               icon={Crown}
               label="Quản lý gói"
               description="Xem tất cả gói và thanh toán"
-              right={<ChevronRight size={20} color="#64748b" />}
+              right={<ChevronRight size={20} color={colors.mutedForeground} />}
               onPress={openPlans}
             />
           </Card>
@@ -278,19 +281,13 @@ export default function ProfileScreen() {
             <NavRow
               icon={Bell}
               label="Thông báo"
-              description="Nhắc lịch, cập nhật thợ và khuyến mãi"
-              right={<ChevronRight size={20} color="#64748b" />}
+              description="Nhắc nhở bảo dưỡng, đánh giá và thông báo hệ thống"
+              right={<ChevronRight size={20} color={colors.mutedForeground} />}
               onPress={() => router.push('/rider/notifications')}
             />
-            <LanguageRow language={language} onPress={() => setLanguage((l) => (l === 'EN' ? 'VI' : 'EN'))} />
-            <ToggleRow
-              icon={Moon}
-              label="Chế độ tối"
-              description="Giao diện dịu mắt cho buổi tối"
-              checked={darkMode}
-              onChange={toggleDarkMode}
-            />
-            <NavRow icon={LifeBuoy} label="Trung tâm hỗ trợ" right={<ChevronRight size={20} color="#64748b" />} />
+            <LanguageRow language={language} />
+            <ThemeModeRow />
+            <NavRow icon={LifeBuoy} label="Trung tâm hỗ trợ" disabled />
           </Card>
         </View>
 
@@ -301,7 +298,7 @@ export default function ProfileScreen() {
           onPress={openLogoutDialog}
           accessibilityLabel="Đăng xuất"
         >
-          <LogOut size={16} color="#ed3f3a" />
+          <LogOut size={16} color={colors.destructive} />
           <Text className="text-sm font-semibold text-destructive">Đăng xuất</Text>
         </ActionButton>
 
@@ -340,20 +337,13 @@ export default function ProfileScreen() {
   );
 }
 
-function LanguageRow({ language, onPress }: { language: 'EN' | 'VI'; onPress: () => void }) {
+function LanguageRow({ language }: { language: 'EN' | 'VI' }) {
   return (
     <NavRow
       icon={Languages}
       label="Ngôn ngữ"
       description={language === 'VI' ? 'Tiếng Việt' : 'English'}
-      onPress={onPress}
-      right={
-        <Badge tone="blue">
-          <Text className="text-xs font-semibold text-primary">
-            {language === 'EN' ? 'EN' : 'VI'}
-          </Text>
-        </Badge>
-      }
+      disabled
     />
   );
 }
@@ -387,6 +377,7 @@ function AddressRow({
   value: string;
   empty?: boolean;
 }) {
+  const colors = useThemeColors();
   return (
     <View className="flex-row items-center gap-3 p-4">
       <RowIcon icon={MapPin} />
@@ -402,7 +393,7 @@ function AddressRow({
           {value}
         </Text>
       </View>
-      <ChevronRight size={20} color="#64748b" />
+      <ChevronRight size={20} color={colors.mutedForeground} />
     </View>
   );
 }

@@ -2,6 +2,7 @@ import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Bell } from 'lucide-react-native';
 import { cn } from '@/lib/utils';
+import { useThemeColors } from '@/contexts/theme-context';
 
 /**
  * NotificationBell - bell icon với badge đếm unread.
@@ -32,6 +33,7 @@ export function NotificationBell({
   onPress?: () => void;
   accessibilityLabel?: string;
 }) {
+  const colors = useThemeColors();
   const isDark = tone === 'navy' || tone === 'brand';
   return (
     <Pressable
@@ -50,7 +52,7 @@ export function NotificationBell({
           isDark ? 'bg-white/10' : 'bg-secondary',
         )}
       >
-        <Bell size={16} color={isDark ? '#ffffff' : '#16202f'} />
+        <Bell size={16} color={tone === 'brand' ? colors.primaryForeground : tone === 'navy' ? colors.onNavy : colors.foreground} />
         {count > 0 && (
           <View className="absolute -right-0.5 -top-0.5 min-w-[18px] items-center justify-center rounded-full bg-destructive px-1 py-0.5">
             <Text className="text-[10px] font-bold text-destructive-foreground">

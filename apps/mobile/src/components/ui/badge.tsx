@@ -8,9 +8,9 @@ export type BadgeTone = 'neutral' | 'blue' | 'green' | 'red' | 'amber';
 const toneStyles: Record<BadgeTone, { bg: string; text: string }> = {
   neutral: { bg: 'bg-secondary', text: 'text-secondary-foreground' },
   blue: { bg: 'bg-primary/10', text: 'text-primary' },
-  green: { bg: 'bg-green/10', text: 'text-green' },
+  green: { bg: 'bg-success/10', text: 'text-success' },
   red: { bg: 'bg-destructive/10', text: 'text-destructive' },
-  amber: { bg: 'bg-amber-500/15', text: 'text-amber-600' },
+  amber: { bg: 'bg-warning/15', text: 'text-warning' },
 };
 
 /**

@@ -427,6 +427,40 @@
   `GET /api/v1/admin/operations/worker-runs`
   - Admin-only cursor-paginated, redacted operational monitoring queues; they
     are read-only and never expose event payloads or raw worker errors.
+- `GET /api/v1/places/nearby`
+  - Rider-only read-only lookup of nearby third-party motorbike repair shops
+    (Google Places API New) merged with in-house CareOnRoad mechanic markers.
+    Query: `lat`, `lng`, `radius` (default 3000m, snapped to buckets
+    1000/2000/3000/5000/10000, max 10000m).
+  - Read-only: it never creates a service request, assignment, quote, or
+    payment, and never persists the rider's coordinates.
+  - The response carries `provider_status` (`available`, `disabled`,
+    `quota_exceeded`, `rate_limited`, `timeout`, `unavailable`,
+    `invalid_response`) plus `provider_message`, so the client can degrade
+    gracefully instead of rendering an empty list as if nothing were found.
+  - Backend caches results for 10 minutes with quantized coordinates and
+    single-flight deduplication; the response has `cached`.
+  - **A provider FAILURE is never cached** (only a successful `available`
+    snapshot is). A cached failure would keep returning "no garages" for the
+    whole 10-minute window, so fixing a wrong API key would appear to have
+    no effect until the TTL expired. See `isCacheablePlacesSnapshot` in
+    `src/features/places/places.service.ts`.
+  - Provider failures are logged as structured records
+    (`event: "places.provider.failed"`) carrying `error_code`
+    (`provider_auth` / `provider_quota` / `provider_timeout` /
+    `provider_unavailable` / `provider_invalid_response` / `provider_error`)
+    and `api_http_status`. The Google error body is never logged verbatim
+    because it can name the project.
+  - **`provider_auth` (HTTP 401/403) means the API KEY is not permitted**, not
+    that the API is switched off. Google distinguishes the two: an API that
+    is not enabled on the project returns a long message naming the project,
+    while a restricted key returns a short `"The caller does not have
+    permission"`. Fixing this means editing the key's **API restrictions** in
+    the Google Cloud console (allow "Places API (New)"), which is separate
+    from enabling the API on the project.
+  - `GOOGLE_PLACES_API_KEY` is **backend-only**. The mobile client never sees it;
+    the mobile app only needs the separately restricted Maps SDK key
+    (`EXPO_PUBLIC_GOOGLE_MAPS_API_KEY`) to render the map surface.
 - `GET /api/v1/public/stats`
   - Unauthenticated, aggregate-only landing-page payload: total/today/week
     web visits plus the published Google Play rating.
@@ -535,7 +569,25 @@
   so mobile must encode it client-side. `apps/mobile/src/components/ui/qr-code.tsx`
   renders it with `toqr` + `react-native-svg` (one SVG path, 4-module quiet zone).
   - `toqr` is a declared mobile dependency; do not rely on the global
-  `TextEncoder` (not guaranteed on Hermes) — use `utf8Bytes`.
+    `TextEncoder` (not guaranteed on Hermes) — use `utf8Bytes`.
+- `apps/mobile/src/lib/wav-codec.ts` (mobile-only)
+  - Pure WAV encoder for the chatbot ASR upload: `buildWavBytes(pcm, sampleRate,
+    channels, format)` and `concatPcmChunks(chunks)`.
+  - The backend WAV parser is **strict** (`RIFF` + `WAVE` + `fmt ` + `data`),
+    so the client MUST send a real RIFF container. Android's native
+    `MediaRecorder` has no WAV output format and iOS `AVAudioRecorder`
+    `LINEARPCM` produces headerless PCM — neither can be uploaded directly.
+  - Mobile captures raw PCM 16-bit mono 16 kHz with `expo-audio`'s
+    `useAudioStream`, then prepends the 44-byte RIFF header in TypeScript
+    (`apps/mobile/src/lib/voice-recorder.ts`).
+- `apps/mobile/src/lib/push-service.ts` (mobile-only)
+  - Expo Push registration (`push_provider = "expo"`), token read
+    (`getExpoPushToken()` returns `token?.data ?? null` — SDK 57 returns an
+    `ExpoPushToken` object, not a raw string), and cold-start tap read
+    (`getLastNotificationTap()`).
+  - The backend includes `notification_type` in the push payload data so the
+    mobile deep link can resolve the exact screen
+    (`apps/mobile/src/lib/notification-routing.ts`).
 - `src/features/chatbot/chat-page-draft.ts`
   - Text draft helpers and recording status labels.
 - `src/features/chatbot/chat-page-view-model.ts`
@@ -766,6 +818,8 @@
 - `PAYOS_CANCEL_URL`
 - `PAYOS_SUBSCRIPTION_RETURN_URL` (optional; falls back to `PAYOS_RETURN_URL`)
 - `PAYOS_SUBSCRIPTION_CANCEL_URL` (optional; falls back to `PAYOS_CANCEL_URL`)
+- `GOOGLE_PLACES_API_KEY` (backend-only; Google Places API New for
+  `GET /api/v1/places/nearby` — never expose it to the mobile client)
 - ASR model variables are handled in `src/features/asr/sherpa-onnx.client.ts`; keep local model files under `models/`.
 
 Never expose `GEMINI_API_KEY`,

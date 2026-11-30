@@ -50,6 +50,7 @@ import {
   type CompletionChecklistResponse,
 } from '@/lib/assignments-service';
 import { getPaymentSummary, type PaymentSummary } from '@/lib/payments-service';
+import { useThemeColors } from '@/contexts/theme-context';
 
 /**
  * RiderRescueDetailScreen - chi tiết 1 yêu cầu cứu hộ / bảo dưỡng.
@@ -112,31 +113,36 @@ function pillToneBg(tone: 'blue' | 'amber' | 'green' | 'red'): string {
     case 'blue':
       return 'bg-primary/10';
     case 'amber':
-      return 'bg-amber-500/15';
+      return 'bg-warning/15';
     case 'green':
-      return 'bg-green/10';
+      return 'bg-success/10';
     case 'red':
       return 'bg-destructive/10';
     default:
       return 'bg-secondary';
   }
 }
+/**
+ * TÊN TOKEN màu chữ của pill (không phải hex) — resolve runtime bằng
+ * `useThemeColors()` để đổi theo theme.
+ */
 function pillToneFg(tone: 'blue' | 'amber' | 'green' | 'red'): string {
   switch (tone) {
     case 'blue':
-      return '#1974f7';
+      return 'primary';
     case 'amber':
-      return '#d97706';
+      return 'warning';
     case 'green':
-      return '#145413';
+      return 'success';
     case 'red':
-      return '#ed3f3a';
+      return 'destructive';
     default:
-      return '#64748b';
+      return 'mutedForeground';
   }
 }
 
 export default function RiderRescueDetailScreen() {
+  const colors = useThemeColors();
   const { requestId } = useLocalSearchParams<{ requestId: string }>();
   const sr = useServiceRequests();
 
@@ -378,7 +384,7 @@ export default function RiderRescueDetailScreen() {
       <SafeAreaView edges={['bottom']} className="flex-1 bg-background">
         <AppHeader title="Chi tiết yêu cầu" onBack={() => router.back()} />
         <View className="flex-1 items-center justify-center">
-          <ActivityIndicator color="#1974f7" />
+          <ActivityIndicator color={colors.primary} />
         </View>
       </SafeAreaView>
     );
@@ -425,9 +431,9 @@ export default function RiderRescueDetailScreen() {
             onPress={() => void load('refresh')}
           >
             {refreshing ? (
-              <ActivityIndicator size="small" color="#1974f7" />
+              <ActivityIndicator size="small" color={colors.primary} />
             ) : (
-              <RefreshCw size={16} color="#1974f7" />
+              <RefreshCw size={16} color={colors.primary} />
             )}
           </ActionButton>
         }
@@ -444,7 +450,13 @@ export default function RiderRescueDetailScreen() {
         <View className="mb-4 flex-row flex-wrap gap-2">
           {phase ? (
             <View className={cn('rounded-full px-2.5 py-1', pillToneBg(phase.tone))}>
-              <Text className="text-xs font-semibold" style={{ color: pillToneFg(phase.tone) }}>
+              <Text
+                className="text-xs font-semibold"
+                style={{
+                  color:
+                    colors[pillToneFg(phase.tone) as keyof typeof colors],
+                }}
+              >
                 {phase.label}
               </Text>
             </View>
@@ -470,19 +482,19 @@ export default function RiderRescueDetailScreen() {
             </View>
           ) : null}
           {completionChecklist ? (
-            <View className="rounded-full bg-green/10 px-2.5 py-1">
-              <Text className="text-xs font-semibold text-green">Đã gửi checklist</Text>
+            <View className="rounded-full bg-success/10 px-2.5 py-1">
+              <Text className="text-xs font-semibold text-success">Đã gửi checklist</Text>
             </View>
           ) : null}
           {quote ? (
-            <View className="rounded-full bg-amber-500/15 px-2.5 py-1">
-              <Text className="text-xs font-semibold text-amber-700">
+            <View className="rounded-full bg-warning/15 px-2.5 py-1">
+              <Text className="text-xs font-semibold text-warning">
                 Có báo giá chờ duyệt
               </Text>
             </View>
           ) : approvedQuote ? (
-            <View className="rounded-full bg-green/10 px-2.5 py-1">
-              <Text className="text-xs font-semibold text-green">
+            <View className="rounded-full bg-success/10 px-2.5 py-1">
+              <Text className="text-xs font-semibold text-success">
                 Đã duyệt báo giá
               </Text>
             </View>
@@ -494,7 +506,7 @@ export default function RiderRescueDetailScreen() {
           <View className="flex-row items-center justify-between">
             <View className="flex-row items-center gap-3">
               <View className="size-11 items-center justify-center rounded-2xl bg-primary/10">
-                <Wrench size={20} color="#1974f7" />
+                <Wrench size={20} color={colors.primary} />
               </View>
               <View>
                 <Text className="text-sm font-bold text-foreground">
@@ -528,7 +540,7 @@ export default function RiderRescueDetailScreen() {
             </Text>
             <View className="flex-row items-center gap-3">
               <View className="size-10 items-center justify-center rounded-xl bg-primary/10">
-                <Navigation size={18} color="#1974f7" />
+                <Navigation size={18} color={colors.primary} />
               </View>
               <View className="flex-1">
                 <Text className="text-sm font-semibold text-foreground">
@@ -541,7 +553,7 @@ export default function RiderRescueDetailScreen() {
             </View>
             {liveLocation ? (
               <View className="mt-3 flex-row items-start gap-2 rounded-xl bg-secondary px-3 py-2">
-                <MapPin size={14} color="#1974f7" className="mt-0.5" />
+                <MapPin size={14} color={colors.primary} className="mt-0.5" />
                 <Text className="flex-1 text-xs text-muted-foreground">
                   Vị trí thợ: {liveLocation.latitude.toFixed(4)}, {liveLocation.longitude.toFixed(4)} ·{' '}
                   {liveLocation.ageSeconds}s trước
@@ -556,7 +568,7 @@ export default function RiderRescueDetailScreen() {
             )}
             {request.address_text ? (
               <View className="mt-3 flex-row items-start gap-2 border-t border-border pt-3">
-                <MapPin size={14} color="#64748b" className="mt-0.5" />
+                <MapPin size={14} color={colors.mutedForeground} className="mt-0.5" />
                 <Text className="flex-1 text-xs text-muted-foreground">{request.address_text}</Text>
               </View>
             ) : null}
@@ -593,7 +605,7 @@ export default function RiderRescueDetailScreen() {
                 >
                   {idx === 0 ? (
                     <View className="mb-1.5 flex-row items-center gap-1.5">
-                      <Stethoscope size={12} color="#1974f7" />
+                      <Stethoscope size={12} color={colors.primary} />
                       <Text className="text-[10px] font-bold uppercase text-primary">
                         Mới nhất
                       </Text>
@@ -637,8 +649,8 @@ export default function RiderRescueDetailScreen() {
               <Text className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                 Checklist hoàn tất
               </Text>
-              <View className="rounded-full bg-green/10 px-2 py-0.5">
-                <Text className="text-[10px] font-semibold text-green">
+              <View className="rounded-full bg-success/10 px-2 py-0.5">
+                <Text className="text-[10px] font-semibold text-success">
                   v{completionChecklist.revision}
                 </Text>
               </View>
@@ -658,9 +670,9 @@ export default function RiderRescueDetailScreen() {
                 return (
                   <View key={key} className="flex-row items-center gap-2">
                     {value ? (
-                      <CheckCircle2 size={14} color="#145413" />
+                      <CheckCircle2 size={14} color={colors.success} />
                     ) : (
-                      <XCircle size={14} color="#ed3f3a" />
+                      <XCircle size={14} color={colors.destructive} />
                     )}
                     <Text
                       className={
@@ -691,11 +703,11 @@ export default function RiderRescueDetailScreen() {
           <Card className="mt-4 p-4">
             <View className="mb-3 flex-row items-center justify-between">
               <Text className="flex-row items-center gap-2 text-sm font-bold text-foreground">
-                <Receipt size={16} color="#d97706" />
+                <Receipt size={16} color={colors.warning} />
                 Báo giá v{quote.version}
               </Text>
               <Badge tone="amber">
-                <Text className="text-xs font-semibold text-amber-700">Chờ duyệt</Text>
+                <Text className="text-xs font-semibold text-warning">Chờ duyệt</Text>
               </Badge>
             </View>
             <View className="gap-1.5">
@@ -734,7 +746,7 @@ export default function RiderRescueDetailScreen() {
                   <Text className="text-sm font-semibold text-foreground">Từ chối</Text>
                 </ActionButton>
                 <ActionButton fullWidth disabled={actionBusy} onPress={handleApprovePress}>
-                  <Text className="text-sm font-semibold text-white">Duyệt & thanh toán</Text>
+                  <Text className="text-sm font-semibold text-foreground">Duyệt & thanh toán</Text>
                 </ActionButton>
               </View>
             ) : null}
@@ -748,11 +760,11 @@ export default function RiderRescueDetailScreen() {
           <Card className="mt-4 p-4">
             <View className="mb-3 flex-row items-center justify-between">
               <Text className="flex-row items-center gap-2 text-sm font-bold text-foreground">
-                <Receipt size={16} color="#145413" />
+                <Receipt size={16} color={colors.success} />
                 Báo giá đã duyệt v{approvedQuote.version}
               </Text>
               <Badge tone="green">
-                <Text className="text-xs font-semibold text-green">Đã duyệt</Text>
+                <Text className="text-xs font-semibold text-success">Đã duyệt</Text>
               </Badge>
             </View>
             <View className="gap-1.5">
@@ -793,7 +805,7 @@ export default function RiderRescueDetailScreen() {
                 <View className="mt-2 rounded-2xl bg-secondary px-3 py-2">
                   <View className="flex-row items-center justify-between">
                     <Text className="text-xs text-muted-foreground">Đã thanh toán</Text>
-                    <Text className="text-xs font-semibold text-green">
+                    <Text className="text-xs font-semibold text-success">
                       {formatVnd(paymentSummary.paid_amount)}
                     </Text>
                   </View>
@@ -819,7 +831,7 @@ export default function RiderRescueDetailScreen() {
             onPress={() => void handleCancel()}
             accessibilityLabel="Huỷ yêu cầu"
           >
-            <Text className="text-sm font-semibold text-white">Huỷ yêu cầu</Text>
+            <Text className="text-sm font-semibold text-foreground">Huỷ yêu cầu</Text>
           </ActionButton>
         ) : null}
 
@@ -831,7 +843,7 @@ export default function RiderRescueDetailScreen() {
               onPress={() => router.push(`/rider/payments/${approvedQuote.id}`)}
               accessibilityLabel="Thanh toán"
             >
-              <Text className="text-sm font-semibold text-white">Thanh toán ngay</Text>
+              <Text className="text-sm font-semibold text-foreground">Thanh toán ngay</Text>
             </ActionButton>
           ) : (
             <Banner
@@ -855,7 +867,7 @@ export default function RiderRescueDetailScreen() {
             onPress={() => router.push(`/rider/payments/${approvedQuote.id}`)}
             accessibilityLabel="Thanh toán tiền công cứu hộ"
           >
-            <Text className="text-sm font-semibold text-white">
+            <Text className="text-sm font-semibold text-foreground">
               Thanh toán tiền công ({formatVnd(paymentSummary.remaining_amount)})
             </Text>
           </ActionButton>
@@ -870,7 +882,7 @@ export default function RiderRescueDetailScreen() {
             accessibilityLabel="Đánh giá"
           >
             <Text className="flex-row items-center gap-2 text-sm font-semibold text-foreground">
-              <CheckCircle2 size={16} color="#145413" />
+              <CheckCircle2 size={16} color={colors.success} />
               Đánh giá thợ
             </Text>
           </ActionButton>

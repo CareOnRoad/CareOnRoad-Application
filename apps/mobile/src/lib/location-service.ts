@@ -36,12 +36,12 @@ export type LocationErrorCode =
   | 'UNKNOWN';
 
 export class LocationCaptureError extends Error {
-  constructor(
-    public readonly code: LocationErrorCode,
-    message: string,
-  ) {
+  readonly code: LocationErrorCode;
+
+  constructor(code: LocationErrorCode, message: string) {
     super(message);
     this.name = 'LocationCaptureError';
+    this.code = code;
   }
 }
 

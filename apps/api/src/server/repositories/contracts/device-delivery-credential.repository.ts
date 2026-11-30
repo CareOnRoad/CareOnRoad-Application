@@ -1,10 +1,11 @@
-export const pushProviders = ["fcm", "apns", "webpush"] as const;
+export const pushProviders = ["fcm", "apns", "webpush", "expo"] as const;
 export type PushProvider = (typeof pushProviders)[number];
 
 export const pushCredentialDisabledReasons = [
   "rotated",
   "user_revoked",
   "provider_invalid",
+  "provider_invalid_expo",
   "device_limit",
   "admin_revoked"
 ] as const;
@@ -64,7 +65,16 @@ export interface DeviceDeliveryCredentialRepository {
   disableIfCurrent(input: {
     id: string;
     expectedVersion: number;
-    reason: "provider_invalid";
+    reason: ProviderInvalidDisabledReason;
     disabledAt: Date;
   }): Promise<DeviceDeliveryCredential | undefined>;
 }
+
+/**
+ * Lý do vô hiệu hoá chỉ dành cho credential bị provider từ chối.
+ * `provider_invalid` dùng cho FCM/APNS/WebPush, `provider_invalid_expo` cho Expo Push.
+ */
+export type ProviderInvalidDisabledReason = Extract<
+  PushCredentialDisabledReason,
+  "provider_invalid" | "provider_invalid_expo"
+>;

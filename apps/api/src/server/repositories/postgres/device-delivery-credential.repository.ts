@@ -4,6 +4,7 @@ import type {
   CreateDeviceDeliveryCredential,
   DeviceDeliveryCredential,
   DeviceDeliveryCredentialRepository,
+  ProviderInvalidDisabledReason,
   PushCredentialDisabledReason,
   PushProvider
 } from "../contracts/device-delivery-credential.repository";
@@ -126,7 +127,7 @@ export class PostgresDeviceDeliveryCredentialRepository
   async disableIfCurrent(input: {
     id: string;
     expectedVersion: number;
-    reason: "provider_invalid";
+    reason: ProviderInvalidDisabledReason;
     disabledAt: Date;
   }) {
     const rows = await this.sql<CredentialRow[]>`

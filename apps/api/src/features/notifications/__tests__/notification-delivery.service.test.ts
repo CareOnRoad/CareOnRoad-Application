@@ -3,6 +3,7 @@ import { Buffer } from "node:buffer";
 import { describe, expect, it, vi } from "vitest";
 
 import { createPushTokenCipher } from "@/features/auth/push-token.crypto";
+import type { UserRole } from "@careonroad/api-contract/enums";
 import type { DeviceDeliveryCredential } from "@/server/repositories/contracts/device-delivery-credential.repository";
 import type { Notification } from "@/server/repositories/contracts/notification.repository";
 import { InMemoryUnitOfWork } from "@/server/repositories/testing/in-memory-unit-of-work";
@@ -139,17 +140,160 @@ describe("NotificationDeliveryService", () => {
       ])
     );
   });
+
+  it("disables an expo credential with the expo-specific reason", async () => {
+    const unitOfWork = createUnitOfWork([
+      credential("credential-expo", "device-expo", "token-expo", "expo")
+    ]);
+    const send = vi.fn(async () => ({
+      kind: "invalid_credential" as const,
+      errorCode: "EXPO_DEVICE_NOT_REGISTERED"
+    }));
+    const service = new NotificationDeliveryService(unitOfWork, { send }, cipher, {
+      now: () => now,
+      createId: sequenceIds()
+    });
+
+    await expect(service.deliver(notificationId)).resolves.toEqual({
+      status: "failed",
+      errorCode: "EXPO_DEVICE_NOT_REGISTERED"
+    });
+    expect(unitOfWork.snapshot().deviceDeliveryCredentials.find((item) => item.id === "credential-expo"))
+      .toMatchObject({
+        enabled: false,
+        disabledReason: "provider_invalid_expo"
+      });
+    const receipt = unitOfWork.snapshot().notificationDeliveryReceipts[0]!;
+    expect(receipt).toMatchObject({
+      provider: "expo",
+      status: "invalid",
+      lastErrorCode: "EXPO_DEVICE_NOT_REGISTERED"
+    });
+  });
+
+  it("marks an expo temporary failure as retryable without sending again", async () => {
+    const unitOfWork = createUnitOfWork([
+      credential("credential-expo", "device-expo", "token-expo", "expo")
+    ]);
+    const send = vi.fn(async () => ({
+      kind: "temporary_failure" as const,
+      errorCode: "EXPO_UNAVAILABLE"
+    }));
+    const service = new NotificationDeliveryService(unitOfWork, { send }, cipher, {
+      now: () => now,
+      createId: sequenceIds()
+    });
+
+    await expect(service.deliver(notificationId)).rejects.toMatchObject({
+      errorCode: "EXPO_UNAVAILABLE"
+    });
+    const receipt = unitOfWork.snapshot().notificationDeliveryReceipts[0]!;
+    expect(receipt.status).toBe("retryable_failed");
+    expect(receipt.provider).toBe("expo");
+  });
+
+  it("does not resend to an expo device after a terminal success", async () => {
+    const unitOfWork = createUnitOfWork([
+      credential("credential-expo", "device-expo", "token-expo", "expo")
+    ]);
+    const send = vi.fn(async () => ({
+      kind: "success" as const,
+      providerMessageId: "expo-message-1"
+    }));
+    const service = new NotificationDeliveryService(unitOfWork, { send }, cipher, {
+      now: () => now,
+      createId: sequenceIds()
+    });
+
+    await expect(service.deliver(notificationId)).resolves.toEqual({ status: "sent" });
+    await expect(service.deliver(notificationId)).resolves.toEqual({ status: "sent" });
+    expect(send).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not send a hidden business notification to a rider", async () => {
+    const unitOfWork = createUnitOfWork(
+      [credential("credential-a", "device-a", "token-a")],
+      "rider",
+      "quote.created"
+    );
+    const send = vi.fn(async () => ({ kind: "success" as const }));
+    const service = new NotificationDeliveryService(unitOfWork, { send }, cipher, {
+      now: () => now,
+      createId: sequenceIds()
+    });
+
+    await expect(service.deliver(notificationId)).resolves.toEqual({
+      status: "failed",
+      errorCode: "PUSH_NOT_ELIGIBLE"
+    });
+    expect(send).not.toHaveBeenCalled();
+    expect(unitOfWork.snapshot().notificationDeliveryReceipts).toHaveLength(0);
+  });
+
+  it("still sends a hidden business notification to a mechanic", async () => {
+    const unitOfWork = createUnitOfWork(
+      [credential("credential-a", "device-a", "token-a")],
+      "mechanic",
+      "quote.created"
+    );
+    const send = vi.fn(async () => ({
+      kind: "success" as const,
+      providerMessageId: "message-1"
+    }));
+    const service = new NotificationDeliveryService(unitOfWork, { send }, cipher, {
+      now: () => now,
+      createId: sequenceIds()
+    });
+
+    await expect(service.deliver(notificationId)).resolves.toEqual({ status: "sent" });
+    expect(send).toHaveBeenCalledTimes(1);
+  });
+
+  it("sends a visible reminder notification to a rider", async () => {
+    const unitOfWork = createUnitOfWork(
+      [credential("credential-a", "device-a", "token-a")],
+      "rider",
+      "maintenance.reminder"
+    );
+    const send = vi.fn(async () => ({
+      kind: "success" as const,
+      providerMessageId: "message-1"
+    }));
+    const service = new NotificationDeliveryService(unitOfWork, { send }, cipher, {
+      now: () => now,
+      createId: sequenceIds()
+    });
+
+    await expect(service.deliver(notificationId)).resolves.toEqual({ status: "sent" });
+    expect(send).toHaveBeenCalledTimes(1);
+  });
 });
 
-function createUnitOfWork(credentials: DeviceDeliveryCredential[]) {
-  return new InMemoryUnitOfWork({ notifications: [notification()], deviceDeliveryCredentials: credentials });
+function createUnitOfWork(
+  credentials: DeviceDeliveryCredential[],
+  role: UserRole = "rider",
+  notificationType = "assignment_update"
+) {
+  return new InMemoryUnitOfWork({
+    notifications: [notification(notificationType)],
+    deviceDeliveryCredentials: credentials,
+    users: [
+      {
+        id: userId,
+        status: "active",
+        createdAt: now,
+        updatedAt: now
+      }
+    ],
+    userRoles: [{ userId, role }]
+  });
 }
 
-function notification(): Notification {
+function notification(type = "assignment_update"): Notification {
   return {
     id: notificationId,
     userId,
-    type: "assignment_update",
+    type,
     title: "Cập nhật cứu hộ",
     body: "Mở ứng dụng để xem chi tiết.",
     data: { request_id: "request-1" },
@@ -159,13 +303,18 @@ function notification(): Notification {
   };
 }
 
-function credential(id: string, deviceId: string, rawToken: string): DeviceDeliveryCredential {
+function credential(
+  id: string,
+  deviceId: string,
+  rawToken: string,
+  provider: DeviceDeliveryCredential["provider"] = "fcm"
+): DeviceDeliveryCredential {
   const encrypted = cipher.encrypt(rawToken);
   return {
     id,
     deviceId,
     userId,
-    provider: "fcm",
+    provider,
     credentialFingerprint: encrypted.fingerprint,
     credentialCiphertext: encrypted.ciphertext,
     credentialIv: encrypted.iv,

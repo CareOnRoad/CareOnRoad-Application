@@ -3,6 +3,7 @@ import { Text, View } from 'react-native';
 import { LucideIcon } from 'lucide-react-native';
 import { Card } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
+import { useThemeColors } from '@/contexts/theme-context';
 
 /**
  * EmptyState - hiển thị placeholder thân thiện khi danh sách rỗng.
@@ -28,19 +29,21 @@ export function EmptyState({
   /** Màu tone của icon container. */
   tone?: 'neutral' | 'primary' | 'success' | 'warning' | 'destructive';
 }) {
+  /** `fg` là TÊN TOKEN (không phải hex) — màu phải đổi theo theme. */
   const toneStyles: Record<string, { bg: string; fg: string }> = {
-    neutral: { bg: 'bg-secondary', fg: '#64748b' },
-    primary: { bg: 'bg-primary/10', fg: '#1974f7' },
-    success: { bg: 'bg-green/10', fg: '#145413' },
-    warning: { bg: 'bg-amber-500/15', fg: '#d97706' },
-    destructive: { bg: 'bg-destructive/10', fg: '#ed3f3a' },
+    neutral: { bg: 'bg-secondary', fg: 'mutedForeground' },
+    primary: { bg: 'bg-primary/10', fg: 'primary' },
+    success: { bg: 'bg-success/10', fg: 'success' },
+    warning: { bg: 'bg-warning/15', fg: 'warning' },
+    destructive: { bg: 'bg-destructive/10', fg: 'destructive' },
   };
+  const colors = useThemeColors();
   const s = toneStyles[tone] ?? toneStyles.neutral;
   return (
     <Card className={cn('items-center gap-3 px-6 py-10', className)}>
       {Icon && (
         <View className={cn('size-14 items-center justify-center rounded-2xl', s.bg)}>
-          <Icon size={28} color={s.fg} />
+          <Icon size={28} color={colors[s.fg as keyof typeof colors]} />
         </View>
       )}
       <Text className="text-center font-semibold text-foreground">{title}</Text>

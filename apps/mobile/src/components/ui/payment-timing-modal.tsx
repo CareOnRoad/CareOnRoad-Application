@@ -6,6 +6,7 @@ import { ActionButton } from '@/components/ui/action-button';
 import { Banner } from '@/components/ui/banner';
 import type { PaymentTiming } from '@/lib/quotes-service';
 import { cn } from '@/lib/utils';
+import { useThemeColors } from '@/contexts/theme-context';
 
 /**
  * PaymentTimingModal - modal chọn thời điểm thanh toán khi rider duyệt báo giá
@@ -26,6 +27,7 @@ export function PaymentTimingModal({
   onConfirm,
   onCancel,
 }: PaymentTimingModalProps) {
+  const colors = useThemeColors();
   const [timing, setTiming] = useState<PaymentTiming>('labor_upfront');
 
   return (
@@ -97,7 +99,7 @@ export function PaymentTimingModal({
                 disabled={loading}
                 accessibilityLabel="Xác nhận thanh toán"
               >
-                {loading ? <ActivityIndicator color="#ffffff" /> : 'Xác nhận'}
+                {loading ? <ActivityIndicator color={colors.foreground} /> : 'Xác nhận'}
               </ActionButton>
             </View>
           </View>
@@ -114,6 +116,7 @@ function TimingOption({
   description,
   onSelect,
 }: TimingOptionProps) {
+  const colors = useThemeColors();
   return (
     <Pressable
       onPress={() => onSelect(value)}
@@ -131,7 +134,7 @@ function TimingOption({
           selected ? 'border-primary bg-primary' : 'border-border bg-card',
         )}
       >
-        {selected ? <Check size={12} color="#ffffff" /> : null}
+        {selected ? <Check size={12} color={colors.primaryForeground} /> : null}
       </View>
       <View className="flex-1">
         <Text className="text-sm font-semibold text-foreground">{title}</Text>

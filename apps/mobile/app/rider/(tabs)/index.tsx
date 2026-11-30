@@ -4,27 +4,20 @@ import { router, useFocusEffect } from 'expo-router';
 import {
   ArrowRight,
   Bike,
-  Bell,
+  Bot,
   CalendarPlus,
   ChevronRight,
-  History,
   LucideIcon,
   ShieldCheck,
-  Siren,
-  Activity,
   Wrench,
 } from 'lucide-react-native';
 
 import { useApp } from '@/contexts/app-context';
 import { useAuth } from '@/contexts/auth-context';
-import { useServiceRequests } from '@/hooks/use-service-requests';
-import { ActionButton } from '@/components/ui/action-button';
 import { AppHeader } from '@/components/ui/app-header';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
-import { EmptyState } from '@/components/ui/empty-state';
 import { HeroCard } from '@/components/ui/hero-card';
-import { MaintenanceCard } from '@/components/maintenance-card';
 import { NotificationBell } from '@/components/ui/notification-bell';
 import { ScreenScroll } from '@/components/ui/screen-scroll';
 import { SectionHeader } from '@/components/ui/form';
@@ -32,37 +25,23 @@ import { StatTile } from '@/components/ui/stat-tile';
 import { formatDdMmYyyyHHmm } from '@/lib/format';
 import { deriveStatus } from '@/lib/reminders-service';
 import { planLabel } from '@/lib/subscriptions-service';
+import { useThemeColors } from '@/contexts/theme-context';
 
 type QuickAction = {
   id: string;
   label: string;
   icon: LucideIcon;
-  tone: 'destructive' | 'primary' | 'success' | 'warning';
+  tone: 'primary' | 'success' | 'warning';
   href: string;
 };
 
+/**
+ * Quick actions của Home (UI rút gọn — mục 4.19 trong `apps/mobile/AGENTS.md`).
+ *
+ * Cứu hộ / theo dõi / đặt lịch KHÔNG còn entry point trong UI rider → chỉ còn
+ * 4 ô: Xe của tôi · Chat AI · Nhắc nhở · Gói của tôi.
+ */
 const quickActions: QuickAction[] = [
-  {
-    id: 'rescue',
-    label: 'Cứu hộ khẩn cấp',
-    icon: Siren,
-    tone: 'destructive',
-    href: '/rider/(tabs)/rescue',
-  },
-  {
-    id: 'tracking',
-    label: 'Yêu cầu đang chạy',
-    icon: Activity,
-    tone: 'primary',
-    href: '/rider/(tabs)/tracking',
-  },
-  {
-    id: 'schedule',
-    label: 'Đặt lịch bảo dưỡng',
-    icon: CalendarPlus,
-    tone: 'primary',
-    href: '/rider/(tabs)/schedule',
-  },
   {
     id: 'vehicles',
     label: 'Xe của tôi',
@@ -71,40 +50,49 @@ const quickActions: QuickAction[] = [
     href: '/rider/(tabs)/vehicles',
   },
   {
-    id: 'notifications',
-    label: 'Thông báo',
-    icon: Bell,
+    id: 'chat',
+    label: 'Chat AI',
+    icon: Bot,
     tone: 'primary',
-    href: '/rider/notifications',
+    href: '/rider/(tabs)/chat',
   },
   {
-    id: 'history',
-    label: 'Lịch sử dịch vụ',
-    icon: History,
+    id: 'reminders',
+    label: 'Nhắc nhở',
+    icon: CalendarPlus,
     tone: 'warning',
-    href: '/rider/history',
+    href: '/rider/(tabs)/reminders',
+  },
+  {
+    id: 'plans',
+    label: 'Gói của tôi',
+    icon: ShieldCheck,
+    tone: 'primary',
+    href: '/rider/plans',
   },
 ];
 
+/** `fg` là TÊN TOKEN — giá trị hex lấy runtime từ `useThemeColors()`. */
 const toneStyles: Record<QuickAction['tone'], { bg: string; fg: string }> = {
-  destructive: { bg: 'bg-destructive/10', fg: '#ed3f3a' },
-  primary: { bg: 'bg-primary/10', fg: '#1974f7' },
-  success: { bg: 'bg-green/10', fg: '#145413' },
-  warning: { bg: 'bg-amber-500/15', fg: '#d97706' },
+  primary: { bg: 'bg-primary/10', fg: 'primary' },
+  success: { bg: 'bg-success/10', fg: 'success' },
+  warning: { bg: 'bg-warning/15', fg: 'warning' },
 };
 
 /**
- * HomeScreen - dashboard cho rider.
+ * HomeScreen - dashboard cho rider (UI rút gọn).
  *
  * Layout:
  *  1. AppHeader: "Trang chủ" + greeting theo giờ.
- *  2. Stats cards tổng quan: tổng xe, dịch vụ đã làm, chi tiêu.
- *  3. Quick actions grid 2x2 - 4 chức năng chính.
- *  4. Maintenance reminder card - lấy xe sắp đến hạn bảo dưỡng gần nhất.
- *  5. Recent services - 2 dịch vụ gần nhất.
- *  6. Promo card (limited offer).
+ *  2. Hero card: lời chào + CTA nâng cấp gói.
+ *  3. Stats cards tổng quan: tổng xe, dịch vụ đã làm, nhắc nhở bật.
+ *  4. Quick actions grid 2x2 - 4 chức năng chính.
+ *  5. Maintenance reminder card - lấy xe sắp đến hạn bảo dưỡng gần nhất.
+ *
+ * KHÔNG có: banner "yêu cầu đang chạy", section "Dịch vụ gần đây", promo CARE30.
  */
 export default function HomeScreen() {
+  const colors = useThemeColors();
   const {
     user: appUser,
     vehicles,
@@ -116,24 +104,7 @@ export default function HomeScreen() {
   } = useApp();
   const { user: authUser, refreshActor } = useAuth();
 
-  // Request đang chạy — hiện banner ở đầu Home để rider không bị mất đường
-  // vào màn hình theo dõi sau khi rời tab Rescue hoặc restart app.
-  const { list: activeRequestList, reloadList: reloadActiveRequestList } = useServiceRequests();
-  const runningRequest = activeRequestList.find((r) =>
-    [
-      'submitted',
-      'dispatching',
-      'offered',
-      'manual_escalation',
-      'assigned',
-      'mechanic_en_route',
-      'in_service',
-      'awaiting_quote_approval',
-      'awaiting_payment',
-    ].includes(r.status),
-  );
-
-  // Khi Home được focus lại (sau khi đọc notification, tạo request, v.v.) → reload.
+  // Khi Home được focus lại (sau khi đọc notification, đổi gói, v.v.) → reload.
   useFocusEffect(
     React.useCallback(() => {
       void reloadNotifications();
@@ -141,11 +112,7 @@ export default function HomeScreen() {
       // Gói có thể đổi ở màn "Gói của tôi" (thanh toán) → đồng bộ lại
       // để badge ở hero card hiện đúng gói hiện tại.
       void refreshActor();
-      // Danh sách request đang chạy → banner "Yêu cầu đang chạy" luôn đúng.
-      // Provider đã hydrate 1 lần lúc mount; reload khi focus để bắt thay
-      // đổi (huỷ / duyệt báo giá / thanh toán) ở màn khác.
-      void reloadActiveRequestList();
-    }, [reloadNotifications, reloadReminders, refreshActor, reloadActiveRequestList]),
+    }, [reloadNotifications, reloadReminders, refreshActor]),
   );
 
   // Ưu tiên tên từ auth session, fallback empty.
@@ -164,7 +131,6 @@ export default function HomeScreen() {
   const upcomingVehicle = upcomingReminder
     ? vehicles.find((v) => v.id === upcomingReminder.motorcycle_id)
     : null;
-  const recent = services.filter((s) => s.status === 'completed').slice(0, 2);
 
   return (
     <View className="flex-1 bg-background">
@@ -200,12 +166,12 @@ export default function HomeScreen() {
         <HeroCard>
           <View className="flex-row items-center justify-between">
             <View className="flex-1">
-              <Text className="text-sm text-white/70">Xin chào,</Text>
-              <Text className="mt-0.5 text-2xl font-bold text-white">{displayName}</Text>
-              <Text className="mt-1 text-xs text-white/60">Sẵn sàng cho hành trình hôm nay?</Text>
+              <Text className="text-sm text-on-navy/70">Xin chào,</Text>
+              <Text className="mt-0.5 text-2xl font-bold text-on-navy">{displayName}</Text>
+              <Text className="mt-1 text-xs text-on-navy/60">Sẵn sàng cho hành trình hôm nay?</Text>
             </View>
             <View className="size-14 items-center justify-center rounded-2xl bg-brand-blue">
-              <Bike size={28} color="#ffffff" />
+              <Bike size={28} color={colors.primaryForeground} />
             </View>
           </View>
           <Pressable
@@ -214,46 +180,16 @@ export default function HomeScreen() {
             accessibilityLabel="Xem và nâng cấp gói của bạn"
             className="mt-4 flex-row items-center gap-2 rounded-2xl bg-white/10 px-3 py-2.5 active:bg-white/20"
           >
-            <ShieldCheck size={16} color="#a9ffad" />
-            <Text className="flex-1 text-xs font-medium text-white">
+            <ShieldCheck size={16} color={colors.mint} />
+            <Text className="flex-1 text-xs font-medium text-on-navy">
               CareOnRoad Plus · hỗ trợ 24/7
             </Text>
-            <Text className="text-xs font-semibold text-white">
+            <Text className="text-xs font-semibold text-on-navy">
               {currentPlan === 'free' ? 'Nâng cấp' : planLabel(currentPlan)}
             </Text>
-            <ChevronRight size={14} color="#a9ffad" />
+            <ChevronRight size={14} color={colors.mint} />
           </Pressable>
         </HeroCard>
-
-        {/* Active request banner — luôn dẫn tới màn hình chi tiết nếu đang có
-            yêu cầu chạy (thợ đã nhận / chờ báo giá / chờ thanh toán). */}
-        {runningRequest ? (
-          <Pressable
-            onPress={() => router.push(`/rider/rescue/${runningRequest.id}` as never)}
-            accessibilityRole="button"
-            accessibilityLabel="Xem yêu cầu đang chạy"
-            className="mt-5 active:scale-[0.98]"
-          >
-            <Card className="border-primary/30 bg-primary/5 p-4">
-              <View className="flex-row items-center gap-3">
-                <View className="size-11 shrink-0 items-center justify-center rounded-2xl bg-primary/15">
-                  <Wrench size={20} color="#1974f7" />
-                </View>
-                <View className="min-w-0 flex-1">
-                  <Text className="text-xs font-semibold uppercase tracking-wide text-primary">
-                    Yêu cầu đang chạy
-                  </Text>
-                  <Text className="mt-0.5 text-sm font-bold text-foreground">
-                    {runningRequest.request_code
-                      ? `#${runningRequest.request_code}`
-                      : runningRequest.service_type}
-                  </Text>
-                </View>
-                <ArrowRight size={18} color="#1974f7" />
-              </View>
-            </Card>
-          </Pressable>
-        ) : null}
 
         {/* Quick stats */}
         <View className="mt-5">
@@ -287,6 +223,7 @@ export default function HomeScreen() {
             {quickActions.map((a) => {
               const Icon = a.icon;
               const tone = toneStyles[a.tone];
+              const toneColor = colors[tone.fg as keyof typeof colors];
               return (
                 <Pressable
                   key={a.id}
@@ -298,18 +235,18 @@ export default function HomeScreen() {
                   <Card className="p-4">
                     <View
                       className="mb-3 size-12 items-center justify-center rounded-2xl"
-                      style={{ backgroundColor: `${tone.fg}1a` }}
+                      style={{ backgroundColor: `${toneColor}1a` }}
                     >
-                      <Icon size={22} color={tone.fg} />
+                      <Icon size={22} color={toneColor} />
                     </View>
                     <Text className="text-sm font-semibold leading-tight text-foreground">
                       {a.label}
                     </Text>
                     <View className="mt-2 flex-row items-center gap-1">
-                      <Text className="text-xs font-medium" style={{ color: tone.fg }}>
+                      <Text className="text-xs font-medium" style={{ color: toneColor }}>
                         Mở
                       </Text>
-                      <ArrowRight size={12} color={tone.fg} />
+                      <ArrowRight size={12} color={toneColor} />
                     </View>
                   </Card>
                 </Pressable>
@@ -324,12 +261,12 @@ export default function HomeScreen() {
             <SectionHeader
               title="Nhắc bảo dưỡng"
               action="Quản lý"
-              onAction={() => router.push('/rider/(tabs)/schedule')}
+              onAction={() => router.push('/rider/(tabs)/reminders')}
             />
             <Card>
               <View className="flex-row items-center gap-3 p-4">
-                <View className="size-12 shrink-0 items-center justify-center rounded-2xl bg-amber-500/15">
-                  <Wrench size={24} color="#d97706" />
+                <View className="size-12 shrink-0 items-center justify-center rounded-2xl bg-warning/15">
+                  <Wrench size={24} color={colors.warning} />
                 </View>
                 <View className="min-w-0 flex-1">
                   <Text className="font-semibold leading-tight text-foreground">
@@ -341,61 +278,12 @@ export default function HomeScreen() {
                   </Text>
                 </View>
                 <Badge tone="amber">
-                  <Text className="text-xs font-semibold text-amber-600">Sắp đến</Text>
+                  <Text className="text-xs font-semibold text-warning">Sắp đến</Text>
                 </Badge>
               </View>
             </Card>
           </View>
         )}
-
-        {/* Recent services */}
-        <View className="mt-6">
-          <SectionHeader
-            title="Dịch vụ gần đây"
-            action="Xem tất cả"
-            onAction={() => router.push('/rider/history')}
-          />
-          {recent.length === 0 ? (
-            <EmptyState
-              icon={History}
-              title="Chưa có dịch vụ nào"
-              description="Các dịch vụ bạn đã hoàn thành sẽ hiển thị tại đây."
-            />
-          ) : (
-            <View className="gap-3">
-              {recent.map((r) => (
-                <MaintenanceCard key={r.id} record={r} />
-              ))}
-            </View>
-          )}
-        </View>
-
-        {/* Promo card */}
-        <Card className="mt-6 overflow-hidden border-0 bg-green">
-          <View className="flex-row items-center justify-between gap-3 p-5">
-            <View className="flex-1">
-              <View className="mb-2 self-start rounded-full bg-white/20 px-2.5 py-1">
-                <Text className="text-xs font-semibold text-white">Ưu đãi có hạn</Text>
-              </View>
-              <Text className="text-balance text-lg font-bold leading-tight text-white">
-                Giảm 30% lần thay nhớt đầu tiên
-              </Text>
-              <Text className="mt-1 text-sm text-white/85">
-                Sử dụng mã CARE30 khi thanh toán.
-              </Text>
-              <ActionButton
-                variant="mint"
-                size="sm"
-                className="mt-3 self-start"
-                onPress={() => router.push('/rider/(tabs)/schedule')}
-              >
-                <Text className="text-xs font-semibold text-green">Đặt lịch ngay</Text>
-                <ArrowRight size={16} color="#145413" />
-              </ActionButton>
-            </View>
-            <Siren size={48} color="#ffffff" className="opacity-30" />
-          </View>
-        </Card>
       </ScreenScroll>
     </View>
   );

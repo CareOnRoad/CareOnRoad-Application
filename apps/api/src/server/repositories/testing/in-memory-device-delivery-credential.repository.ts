@@ -2,6 +2,7 @@ import type {
   CreateDeviceDeliveryCredential,
   DeviceDeliveryCredential,
   DeviceDeliveryCredentialRepository,
+  ProviderInvalidDisabledReason,
   PushCredentialDisabledReason
 } from "../contracts/device-delivery-credential.repository";
 
@@ -89,7 +90,7 @@ export class InMemoryDeviceDeliveryCredentialRepository
   async disableIfCurrent(input: {
     id: string;
     expectedVersion: number;
-    reason: "provider_invalid";
+    reason: ProviderInvalidDisabledReason;
     disabledAt: Date;
   }) {
     const credential = this.credentials.find(

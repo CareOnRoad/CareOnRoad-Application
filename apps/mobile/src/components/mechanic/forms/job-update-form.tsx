@@ -13,6 +13,7 @@ import {
   submitEta,
   type AssignmentStatus,
 } from '@/lib/mechanic-jobs-service';
+import { useThemeColors } from '@/contexts/theme-context';
 
 /**
  * Nút hành động theo trạng thái BE hiện tại của assignment.
@@ -109,6 +110,7 @@ export function JobUpdateForm({
   /** Đã có quote cuối (`rescue_final` / `maintenance_work`) được rider duyệt. */
   hasApprovedFinalQuote?: boolean;
 }) {
+  const colors = useThemeColors();
   const [notes, setNotes] = useState(job.notes ?? '');
   const [price, setPrice] = useState(job.price.toString());
   const [parts, setParts] = useState<string[]>(job.partsReplaced ?? []);
@@ -317,7 +319,7 @@ export function JobUpdateForm({
                     'border-primary bg-primary',
                   )}
                 >
-                  <Wrench size={14} color="#ffffff" />
+                  <Wrench size={14} color={colors.foreground} />
                   <Text className="text-sm font-medium text-primary-foreground">
                     {statusLabel(target)}
                   </Text>
@@ -371,21 +373,21 @@ export function JobUpdateForm({
                   accessibilityLabel="Thêm phụ tùng"
                   className="size-12 shrink-0 items-center justify-center rounded-2xl bg-primary active:opacity-60"
                 >
-                  <Plus size={20} color="#ffffff" />
+                  <Plus size={20} color={colors.primaryForeground} />
                 </Pressable>
               </View>
               {parts.length > 0 && (
                 <View className="mt-3 gap-2">
                   {parts.map((p, i) => (
                     <View key={i} className="flex-row items-center gap-2 rounded-2xl bg-secondary px-3 py-2">
-                      <ClipboardList size={16} color="#64748b" />
+                      <ClipboardList size={16} color={colors.mutedForeground} />
                       <Text className="flex-1 truncate text-sm text-foreground">{p}</Text>
                       <Pressable
                         onPress={() => removePart(i)}
                         accessibilityLabel={`Xoá ${p}`}
                         className="size-7 items-center justify-center rounded-full active:bg-background"
                       >
-                        <X size={16} color="#64748b" />
+                        <X size={16} color={colors.mutedForeground} />
                       </Pressable>
                     </View>
                   ))}
@@ -409,7 +411,7 @@ export function JobUpdateForm({
               })
             }
           >
-            <Text className="text-sm font-semibold text-green">
+            <Text className="text-sm font-semibold text-success">
               Gửi checklist & chờ thanh toán
             </Text>
           </ActionButton>

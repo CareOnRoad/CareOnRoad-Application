@@ -40,6 +40,7 @@ import {
   LocationCaptureError,
   type CapturedLocation,
 } from '@/lib/location-service';
+import { useThemeColors } from '@/contexts/theme-context';
 
 const serviceIcons: Record<string, LucideIcon> = {
   oil: Droplet,
@@ -85,6 +86,7 @@ type Mode = 'maintenance' | 'reminder';
  *      reminder   → POST /api/v1/reminders.
  */
 export default function BookingScreen() {
+  const colors = useThemeColors();
   const { vehicles } = useApp();
   const [mode, setMode] = useState<Mode>('maintenance');
   const [submitting, setSubmitting] = useState(false);
@@ -418,9 +420,9 @@ export default function BookingScreen() {
           accessibilityLabel="Xác nhận"
         >
           {submitting ? (
-            <ActivityIndicator color="#ffffff" />
+            <ActivityIndicator color={colors.foreground} />
           ) : (
-            <CalendarCheck size={20} color="#ffffff" />
+            <CalendarCheck size={20} color={colors.foreground} />
           )}
           <Text className="text-base font-semibold text-primary-foreground">
             {submitting
@@ -450,6 +452,7 @@ function ModeTab({
   active: boolean;
   onPress: () => void;
 }) {
+  const colors = useThemeColors();
   return (
     <Pressable
       accessibilityRole="button"
@@ -461,7 +464,7 @@ function ModeTab({
         active && 'bg-card shadow-sm',
       )}
     >
-      <Icon size={16} color={active ? '#1974f7' : '#64748b'} />
+      <Icon size={16} color={active ? colors.primary : colors.mutedForeground} />
       <Text
         className={cn(
           'text-sm font-semibold',
@@ -511,6 +514,7 @@ function MaintenanceForm({
   locationError: string | null;
   onRefreshLocation: () => void;
 }) {
+  const colors = useThemeColors();
   return (
     <>
       <SectionHeader title="Bước 1 · Chọn xe" />
@@ -542,7 +546,7 @@ function MaintenanceForm({
                     selected ? 'bg-primary' : 'bg-secondary',
                   )}
                 >
-                  <Wrench size={16} color={selected ? '#ffffff' : '#16202f'} />
+                  <Wrench size={16} color={selected ? colors.primaryForeground : colors.foreground} />
                 </View>
                 <View className="flex-1">
                   <Text className="text-sm font-semibold text-foreground">{v.name}</Text>
@@ -552,7 +556,7 @@ function MaintenanceForm({
                 </View>
                 {selected && (
                   <View className="size-5 items-center justify-center rounded-full bg-primary">
-                    <Text className="text-[10px] font-bold text-white">✓</Text>
+                    <Text className="text-[10px] font-bold text-primary-foreground">✓</Text>
                   </View>
                 )}
               </Pressable>
@@ -584,7 +588,7 @@ function MaintenanceForm({
                   selected ? 'bg-primary' : 'bg-secondary',
                 )}
               >
-                <Icon size={20} color={selected ? '#ffffff' : '#16202f'} />
+                <Icon size={20} color={selected ? colors.primaryForeground : colors.foreground} />
               </View>
               <Text className="text-sm font-semibold leading-tight text-foreground">
                 {s.label}
@@ -679,7 +683,7 @@ function MaintenanceForm({
           error={locationError ?? undefined}
         >
           <View className="flex-row items-center gap-2 rounded-xl border border-border bg-card px-3 py-3">
-            <MapPin size={18} color="#16202f" />
+            <MapPin size={18} color={colors.foreground} />
             <View className="flex-1">
               {captured ? (
                 <>
@@ -720,7 +724,7 @@ function MaintenanceForm({
               {locationBusy ? (
                 <ActivityIndicator size="small" />
               ) : (
-                <RefreshCcw size={16} color="#16202f" />
+                <RefreshCcw size={16} color={colors.foreground} />
               )}
             </Pressable>
           </View>

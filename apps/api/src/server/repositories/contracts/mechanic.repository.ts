@@ -105,6 +105,24 @@ export type AdminMechanicPerformance = {
   ratingCount: number;
 };
 
+/**
+ * A CareOnRoad mechanic marker for the nearby-garage read model.
+ *
+ * Only mechanics whose `profileStatus` is `active` are returned — a
+ * suspended/banned mechanic must not appear on the rider's map.
+ */
+export type MechanicLocationMarker = {
+  userId: string;
+  displayName?: string;
+  profileStatus: MechanicProfileStatus;
+  isAvailable: boolean;
+  latestLocation: GeoPoint;
+  locationUpdatedAt?: Date;
+  ratingAvg: number;
+  ratingCount: number;
+  distanceMeters: number;
+};
+
 export interface MechanicRepository {
   createProfile(input: CreateMechanicProfile): Promise<MechanicProfile>;
   findProfileByUserId(userId: string): Promise<MechanicProfile | undefined>;
@@ -134,4 +152,15 @@ export interface MechanicRepository {
   getAdminPerformance(
     mechanicId: string
   ): Promise<AdminMechanicPerformance | undefined>;
+  /**
+   * Read-only listing of mechanics whose latest stored position falls inside
+   * the given radius. Used by the mobile map to show the CareOnRoad network
+   * next to third-party garages. Mechanics without a stored position are
+   * excluded; a stale position is still returned so the client can label it.
+   */
+  listLocationMarkers(input: {
+    center: GeoPoint;
+    radiusMeters: number;
+    limit: number;
+  }): Promise<MechanicLocationMarker[]>;
 }

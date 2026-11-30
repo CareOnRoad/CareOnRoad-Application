@@ -30,6 +30,7 @@ import {
   type SubscriptionOrder,
 } from '@/lib/subscriptions-service';
 import { cn } from '@/lib/utils';
+import { useThemeColors } from '@/contexts/theme-context';
 
 /**
  * PlansScreen - trang quản lý gói của rider.
@@ -40,6 +41,7 @@ import { cn } from '@/lib/utils';
  * QR thanh toán.
  */
 export default function PlansScreen() {
+  const colors = useThemeColors();
   const [catalog, setCatalog] = useState<PlanCatalogResponse | null>(null);
   const [subscription, setSubscription] = useState<MySubscription | null>(null);
   const [loading, setLoading] = useState(true);
@@ -135,7 +137,7 @@ export default function PlansScreen() {
       <SafeAreaView edges={['bottom']} className="flex-1 bg-background">
         <AppHeader title="Gói của tôi" onBack={() => router.back()} />
         <View className="flex-1 items-center justify-center">
-          <ActivityIndicator color="#1974f7" size="large" />
+          <ActivityIndicator color={colors.primary} size="large" />
         </View>
       </SafeAreaView>
     );
@@ -261,6 +263,7 @@ function PlanCard({
   currentPlan: PlanCode;
   onSelect: () => void;
 }) {
+  const colors = useThemeColors();
   const isFree = plan.code === 'free';
   const highlighted = plan.code === 'vip';
   const isCurrent = plan.code === currentPlan;
@@ -280,7 +283,7 @@ function PlanCard({
       className={cn(
         'overflow-hidden',
         isCurrent && 'border-primary',
-        highlighted && !isCurrent && 'border-amber-500/60',
+        highlighted && !isCurrent && 'border-warning/60',
       )}
     >
       <View className="flex-row items-start justify-between p-4">
@@ -289,9 +292,9 @@ function PlanCard({
             <Text className="text-base font-bold text-foreground">{plan.name}</Text>
             {isCurrent ? <PlanBadge plan={plan.code} /> : null}
             {highlighted && !isCurrent ? (
-              <View className="flex-row items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5">
-                <Sparkles size={11} color="#d97706" />
-                <Text className="text-[10px] font-semibold text-amber-600">Nâng cấp</Text>
+              <View className="flex-row items-center gap-1 rounded-full bg-warning/15 px-2 py-0.5">
+                <Sparkles size={11} color={colors.warning} />
+                <Text className="text-[10px] font-semibold text-warning">Nâng cấp</Text>
               </View>
             ) : null}
           </View>
@@ -308,7 +311,7 @@ function PlanCard({
       <View className="border-t border-border px-4 py-3">
         {plan.features.map((feature) => (
           <View key={feature} className="mt-1.5 flex-row items-start gap-2">
-            <Check size={14} color="#22c55e" className="mt-0.5 shrink-0" />
+            <Check size={14} color={colors.success} className="mt-0.5 shrink-0" />
             <Text className="flex-1 text-xs text-foreground">{feature}</Text>
           </View>
         ))}

@@ -25,6 +25,7 @@ import { ApiError } from '@/lib/api';
 import { formatDate, formatVND } from '@/lib/format';
 import { hasVipPlan } from '@/lib/plan-gate';
 import { VEHICLE_DETAIL_FIELDS } from '@/lib/vehicle-details';
+import { useThemeColors } from '@/contexts/theme-context';
 
 /**
  * VehicleDetailScreen - chi tiết một xe đã đăng ký.
@@ -39,6 +40,7 @@ import { VEHICLE_DETAIL_FIELDS } from '@/lib/vehicle-details';
  *  - Ghi giá trị mới cần gói VIP; xoá (gửi `null`) luôn được phép (D14).
  */
 export default function VehicleDetailScreen() {
+  const colors = useThemeColors();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { vehicles, archiveVehicle, reloadVehicles } = useApp();
   const { user } = useAuth();
@@ -237,7 +239,7 @@ export default function VehicleDetailScreen() {
                 }
                 accessibilityLabel="Chỉnh sửa hồ sơ xe"
               >
-                <Sparkles size={16} color="#16202f" />
+                <Sparkles size={16} color={colors.foreground} />
                 <Text className="text-sm font-semibold text-foreground">
                   Chỉnh sửa hồ sơ xe
                 </Text>
@@ -248,7 +250,7 @@ export default function VehicleDetailScreen() {
                 onPress={() => router.push('/rider/plans')}
                 accessibilityLabel="Nâng cấp lên gói VIP"
               >
-                <Sparkles size={16} color="#ffffff" />
+                <Sparkles size={16} color={colors.foreground} />
                 <Text className="text-sm font-semibold text-primary-foreground">
                   Nâng cấp lên VIP
                 </Text>
@@ -266,7 +268,7 @@ export default function VehicleDetailScreen() {
             }
             accessibilityLabel="Chỉnh sửa xe"
           >
-            <Pencil size={16} color="#ffffff" />
+            <Pencil size={16} color={colors.foreground} />
             <Text className="text-sm font-semibold text-primary-foreground">Chỉnh sửa</Text>
           </ActionButton>
           <ActionButton
@@ -277,9 +279,9 @@ export default function VehicleDetailScreen() {
             accessibilityLabel="Lưu trữ xe"
           >
             {archiving ? (
-              <ActivityIndicator color="#ed3f3a" />
+              <ActivityIndicator color={colors.destructive} />
             ) : (
-              <Trash2 size={16} color="#ed3f3a" />
+              <Trash2 size={16} color={colors.destructive} />
             )}
             <Text className="text-sm font-semibold text-destructive">
               {archiving ? 'Đang lưu trữ...' : 'Lưu trữ xe'}
@@ -304,9 +306,10 @@ function SectionTitle({
   title: string;
   badge?: string;
 }) {
+  const colors = useThemeColors();
   return (
     <View className="mb-2 flex-row items-center gap-2">
-      <Icon size={18} color="#1974f7" />
+      <Icon size={18} color={colors.primary} />
       <Text className="text-base font-bold text-foreground">{title}</Text>
       {badge ? <Badge tone="amber">{badge}</Badge> : null}
     </View>
@@ -324,18 +327,21 @@ function StatTile({
   label: string;
   value: string;
 }) {
+  const colors = useThemeColors();
+  /** `fg` là TÊN TOKEN — giá trị hex lấy runtime từ `useThemeColors()`. */
   const toneStyles = {
-    blue: { bg: 'bg-primary/10', fg: '#1974f7' },
-    green: { bg: 'bg-green/10', fg: '#145413' },
-    amber: { bg: 'bg-amber-500/15', fg: '#d97706' },
-    neutral: { bg: 'bg-secondary', fg: '#64748b' },
+    blue: { bg: 'bg-primary/10', fg: 'primary' },
+    green: { bg: 'bg-success/10', fg: 'success' },
+    amber: { bg: 'bg-warning/15', fg: 'warning' },
+    neutral: { bg: 'bg-secondary', fg: 'mutedForeground' },
   } as const;
   const s = toneStyles[tone];
+  const toneColor = colors[s.fg as keyof typeof colors];
   return (
     <Card className="w-[48%] p-4">
       <View className="flex-row items-center gap-2">
-        <View className="size-8 items-center justify-center rounded-lg" style={{ backgroundColor: `${s.fg}1a` }}>
-          <Icon size={14} color={s.fg} />
+        <View className="size-8 items-center justify-center rounded-lg" style={{ backgroundColor: `${toneColor}1a` }}>
+          <Icon size={14} color={toneColor} />
         </View>
         <Text className="text-xs font-medium text-muted-foreground">{label}</Text>
       </View>

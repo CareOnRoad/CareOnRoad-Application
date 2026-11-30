@@ -9,6 +9,7 @@ import {
   JOB_STATUS_TONE_COLOR,
   type MechanicJob,
 } from '@/lib/mechanic-types';
+import { useThemeColors } from '@/contexts/theme-context';
 
 /**
  * JobCard - card hiển thị job của mechanic trong list/dashboard.
@@ -18,14 +19,17 @@ import {
  * header) render cùng 1 vocabulary.
  */
 export function JobCard({ job, onPress }: { job: MechanicJob; onPress?: () => void }) {
+  const colors = useThemeColors();
   const tone = JOB_STATUS_TONE[job.status];
   const label = JOB_STATUS_LABELS[job.status];
-  const toneColor = JOB_STATUS_TONE_COLOR[tone];
+  const toneColor = colors[
+    JOB_STATUS_TONE_COLOR[tone] as keyof typeof colors
+  ];
   return (
     <Card onPress={onPress} className="p-4">
       <View className="flex-row items-start gap-3">
         <View className="size-11 shrink-0 items-center justify-center rounded-2xl bg-secondary">
-          <Wrench size={20} color="#16202f" />
+          <Wrench size={20} color={colors.foreground} />
         </View>
         <View className="min-w-0 flex-1">
           <View className="flex-row items-start justify-between gap-2">
@@ -46,7 +50,7 @@ export function JobCard({ job, onPress }: { job: MechanicJob; onPress?: () => vo
           </View>
           <View className="mt-3 flex-row items-center justify-between gap-2">
             <View className="flex-row items-center gap-1">
-              <Clock size={14} color="#64748b" />
+              <Clock size={14} color={colors.mutedForeground} />
               <Text className="text-xs text-muted-foreground">
                 {job.scheduledTime} · {job.durationMin} phút
               </Text>
@@ -55,14 +59,14 @@ export function JobCard({ job, onPress }: { job: MechanicJob; onPress?: () => vo
           </View>
           <View className="mt-3 flex-row items-center gap-2">
             <View className="flex-row items-center gap-1 rounded-full bg-secondary px-2.5 py-1">
-              <Phone size={12} color="#16202f" />
+              <Phone size={12} color={colors.foreground} />
               <Text className="text-xs font-medium text-foreground">{job.customer.phone}</Text>
             </View>
             <View className="flex-row items-center gap-1 rounded-full bg-secondary px-2.5 py-1">
-              <Bike size={12} color="#64748b" />
+              <Bike size={12} color={colors.mutedForeground} />
               <Text className="text-xs font-medium text-muted-foreground">{job.vehicle.name}</Text>
             </View>
-            <ChevronRight size={20} color="#64748b" className="ml-auto" />
+            <ChevronRight size={20} color={colors.mutedForeground} className="ml-auto" />
           </View>
         </View>
       </View>

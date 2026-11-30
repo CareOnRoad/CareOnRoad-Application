@@ -2,6 +2,7 @@ import React from 'react';
 import type { ColorValue } from 'react-native';
 import { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useThemeColors } from '@/contexts/theme-context';
 import {
   Briefcase,
   CalendarCheck,
@@ -41,16 +42,17 @@ function makeTabBarIcon(iconName: keyof typeof tabIcons) {
 export default function MechanicTabsLayout() {
   const insets = useSafeAreaInsets();
   const bottomInset = Math.max(insets.bottom, 0);
+  const colors = useThemeColors();
 
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: '#1974f7',
-        tabBarInactiveTintColor: '#64748b',
+        tabBarActiveTintColor: colors.primary,
+        tabBarInactiveTintColor: colors.mutedForeground,
         tabBarStyle: {
-          borderTopColor: '#e2e8f0',
-          backgroundColor: '#ffffff',
+          borderTopColor: colors.border,
+          backgroundColor: colors.background,
           paddingTop: 6,
           paddingBottom: 6 + bottomInset,
           height: 60 + bottomInset,

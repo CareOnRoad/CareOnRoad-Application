@@ -44,6 +44,7 @@ import {
   type Reminder,
   type ReminderRecurrence,
 } from '@/lib/reminders-service';
+import { useThemeColors } from '@/contexts/theme-context';
 
 type HistoryTab = 'maintenance' | 'reminders' | 'emergency';
 type MaintenanceFilter = 'upcoming';
@@ -100,6 +101,7 @@ function requestToAppointment(
  * Mỗi filter có EmptyState riêng để hướng dẫn user.
  */
 export default function ScheduleScreen() {
+  const colors = useThemeColors();
   const { vehicles, reminders, remindersLoading, remindersError, reloadReminders } = useApp();
   const sr = useServiceRequests();
   const { status: authStatus, isBackendConfigured, user } = useAuth();
@@ -227,7 +229,7 @@ export default function ScheduleScreen() {
               onPress={() => router.push('/rider/schedule/booking')}
               accessibilityLabel="Đặt lịch bảo dưỡng mới"
             >
-              <CalendarCheck size={18} color="#ffffff" />
+              <CalendarCheck size={18} color={colors.foreground} />
               <Text className="text-base font-semibold text-primary-foreground">Đặt lịch bảo dưỡng mới</Text>
             </ActionButton>
 
@@ -243,7 +245,7 @@ export default function ScheduleScreen() {
 
             {sr.listLoading && (
               <View className="items-center py-4">
-                <ActivityIndicator color="#1974f7" />
+                <ActivityIndicator color={colors.primary} />
               </View>
             )}
 
@@ -299,7 +301,7 @@ export default function ScheduleScreen() {
                     description="Đặt lịch bảo dưỡng và nó sẽ hiển thị tại đây."
                     action={
                       <ActionButton onPress={() => router.push('/rider/schedule/booking')}>
-                        <CalendarCheck size={16} color="#ffffff" />
+                        <CalendarCheck size={16} color={colors.foreground} />
                         <Text className="text-sm font-semibold text-primary-foreground">Đặt lịch ngay</Text>
                       </ActionButton>
                     }
@@ -330,7 +332,7 @@ export default function ScheduleScreen() {
             {advanceActive ? (
               <Card className="border-primary/30 bg-primary/5 p-4">
                 <View className="flex-row items-center gap-2">
-                  <Sparkles size={18} color="#1974f7" />
+                  <Sparkles size={18} color={colors.primary} />
                   <Text className="flex-1 text-sm font-bold text-foreground">
                     Mẫu nhắc bảo dưỡng
                   </Text>
@@ -345,7 +347,7 @@ export default function ScheduleScreen() {
                   onPress={() => setPresetSheetOpen(true)}
                   accessibilityLabel="Bật mẫu nhắc bảo dưỡng"
                 >
-                  <Sparkles size={16} color="#ffffff" />
+                  <Sparkles size={16} color={colors.primaryForeground} />
                   <Text className="text-sm font-semibold text-primary-foreground">
                     Bật mẫu nhắc
                   </Text>
@@ -364,7 +366,7 @@ export default function ScheduleScreen() {
                   onPress={() => router.push('/rider/plans')}
                   accessibilityLabel="Nâng cấp lên gói Advance"
                 >
-                  <Sparkles size={16} color="#16202f" />
+                  <Sparkles size={16} color={colors.foreground} />
                   <Text className="text-sm font-semibold text-foreground">
                     Nâng cấp lên Advance
                   </Text>
@@ -378,7 +380,7 @@ export default function ScheduleScreen() {
               onPress={() => router.push('/rider/schedule/booking')}
               accessibilityLabel="Tạo nhắc nhở mới"
             >
-              <Plus size={18} color="#ffffff" />
+              <Plus size={18} color={colors.foreground} />
               <Text className="text-base font-semibold text-primary-foreground">Tạo nhắc nhở mới</Text>
             </ActionButton>
 
@@ -388,7 +390,7 @@ export default function ScheduleScreen() {
 
             {remindersLoading ? (
               <View className="items-center py-8">
-                <ActivityIndicator color="#1974f7" />
+                <ActivityIndicator color={colors.primary} />
               </View>
             ) : reminders.length === 0 ? (
               <EmptyState
@@ -398,7 +400,7 @@ export default function ScheduleScreen() {
                 description="Tạo nhắc nhở để được thông báo khi đến hạn thay nhớt, kiểm tra lốp, bảo dưỡng định kỳ…"
                 action={
                   <ActionButton onPress={() => router.push('/rider/schedule/booking')}>
-                    <Plus size={16} color="#ffffff" />
+                    <Plus size={16} color={colors.foreground} />
                     <Text className="text-sm font-semibold text-primary-foreground">Tạo nhắc nhở</Text>
                   </ActionButton>
                 }
@@ -425,7 +427,7 @@ export default function ScheduleScreen() {
                     onPress={() => router.push('/rider/(tabs)/rescue')}
                     accessibilityLabel="Yêu cầu cứu hộ ngay"
                   >
-                    <Wrench size={16} color="#ffffff" />
+                    <Wrench size={16} color={colors.foreground} />
                     <Text className="text-sm font-semibold text-destructive-foreground">Yêu cầu cứu hộ</Text>
                   </ActionButton>
                 }
@@ -495,8 +497,9 @@ function TabButton({
   tone: 'primary' | 'destructive';
   onPress: () => void;
 }) {
-  const activeColor = tone === 'primary' ? '#1974f7' : '#ed3f3a';
-  const inactiveColor = '#64748b';
+  const colors = useThemeColors();
+  const activeColor = tone === 'primary' ? colors.primary : colors.destructive;
+  const inactiveColor = colors.mutedForeground;
   return (
     <Pressable
       onPress={onPress}
@@ -546,16 +549,17 @@ function UpcomingMaintenanceCard({
   appointment: Appointment;
   onCancel: () => void;
 }) {
+  const colors = useThemeColors();
   const isUpcomingSoon = isWithinDays(appointment.date, 14);
   return (
     <Card className="overflow-hidden">
       <View className="flex-row items-center justify-between bg-navy px-4 py-3">
         <View className="flex-row items-center gap-2">
-          <CalendarClock size={16} color="#ffffff" />
-          <Text className="text-sm font-semibold text-white">{appointment.service}</Text>
+          <CalendarClock size={16} color={colors.onNavy} />
+          <Text className="text-sm font-semibold text-on-navy">{appointment.service}</Text>
         </View>
         <View className="rounded-full bg-white/15 px-2.5 py-1">
-          <Text className="text-xs font-semibold text-white">
+          <Text className="text-xs font-semibold text-on-navy">
             {appointment.status === 'confirmed' ? 'Đã đặt' : 'Chờ xác nhận'}
           </Text>
         </View>
@@ -563,7 +567,7 @@ function UpcomingMaintenanceCard({
       <View className="flex-row gap-2 p-4">
         <View className="flex-1 gap-1">
           <View className="flex-row items-center gap-1">
-            <Bike size={14} color="#64748b" />
+            <Bike size={14} color={colors.mutedForeground} />
             <Text className="text-xs text-muted-foreground">Xe</Text>
           </View>
           <Text className="text-sm font-semibold leading-tight text-foreground" numberOfLines={1}>
@@ -572,7 +576,7 @@ function UpcomingMaintenanceCard({
         </View>
         <View className="flex-1 gap-1">
           <View className="flex-row items-center gap-1">
-            <CalendarClock size={14} color="#64748b" />
+            <CalendarClock size={14} color={colors.mutedForeground} />
             <Text className="text-xs text-muted-foreground">Ngày</Text>
           </View>
           <Text className="text-sm font-semibold text-foreground">
@@ -581,13 +585,13 @@ function UpcomingMaintenanceCard({
         </View>
         <View className="flex-1 gap-1">
           <View className="flex-row items-center gap-1">
-            <FileText size={14} color="#64748b" />
+            <FileText size={14} color={colors.mutedForeground} />
             <Text className="text-xs text-muted-foreground">Trạng thái</Text>
           </View>
           <Text
             className={cn(
               'text-xs font-semibold',
-              isUpcomingSoon ? 'text-amber-600' : 'text-foreground',
+              isUpcomingSoon ? 'text-warning' : 'text-foreground',
             )}
           >
             {isUpcomingSoon ? 'Sắp đến hạn' : 'Đang chờ'}
@@ -601,7 +605,7 @@ function UpcomingMaintenanceCard({
           onPress={onCancel}
           accessibilityLabel="Huỷ lịch bảo dưỡng"
         >
-          <XCircle size={16} color="#ffffff" />
+          <XCircle size={16} color={colors.foreground} />
           <Text className="text-xs font-semibold text-destructive-foreground">Huỷ lịch</Text>
         </ActionButton>
       </View>
@@ -635,6 +639,7 @@ function EmergencyHistoryCard({
   request: ServiceRequestResponse;
   vehicleName: string;
 }) {
+  const colors = useThemeColors();
   const dt = request.scheduled_start_at
     ? new Date(request.scheduled_start_at)
     : new Date(request.created_at);
@@ -644,16 +649,16 @@ function EmergencyHistoryCard({
     <Card className="p-4">
       <View className="flex-row items-center gap-3">
         <View className="size-11 shrink-0 items-center justify-center rounded-2xl bg-destructive/10">
-          <Wrench size={20} color="#ed3f3a" />
+          <Wrench size={20} color={colors.destructive} />
         </View>
         <View className="min-w-0 flex-1">
           <View className="flex-row items-center justify-between gap-2">
             <Text className="flex-1 truncate font-semibold leading-tight text-foreground">
               {request.request_code}
             </Text>
-            <View className="flex-row items-center gap-1 rounded-full bg-green/10 px-2.5 py-1">
-              <Check size={12} color="#145413" />
-              <Text className="text-xs font-semibold text-green">Hoàn tất</Text>
+            <View className="flex-row items-center gap-1 rounded-full bg-success/10 px-2.5 py-1">
+              <Check size={12} color={colors.success} />
+              <Text className="text-xs font-semibold text-success">Hoàn tất</Text>
             </View>
           </View>
           <Text className="truncate text-xs text-muted-foreground">
@@ -661,7 +666,7 @@ function EmergencyHistoryCard({
           </Text>
           <View className="mt-1.5 flex-row items-center gap-2">
             <View className="flex-row items-center gap-1 rounded-full bg-secondary px-2.5 py-1">
-              <CalendarClock size={12} color="#64748b" />
+              <CalendarClock size={12} color={colors.mutedForeground} />
               <Text className="text-xs font-semibold text-secondary-foreground">
                 {date} · {time}
               </Text>
@@ -687,6 +692,7 @@ function ReminderCard({
   reminder: Reminder;
   onChanged: () => Promise<void>;
 }) {
+  const colors = useThemeColors();
   const [busy, setBusy] = useState(false);
   const status = deriveStatus(reminder);
   const togglePause = async () => {
@@ -786,7 +792,7 @@ function ReminderCard({
       </View>
       <View className="mt-2 flex-row items-center gap-2">
         <View className="flex-row items-center gap-1 rounded-full bg-secondary px-2.5 py-1">
-          <CalendarClock size={12} color="#64748b" />
+          <CalendarClock size={12} color={colors.mutedForeground} />
           <Text className="text-xs font-semibold text-secondary-foreground">
             {formatDdMmYyyyHHmm(fireDate)}
           </Text>
@@ -797,9 +803,9 @@ function ReminderCard({
           </Text>
         </View>
         {reminder.last_done_on ? (
-          <View className="flex-row items-center gap-1 rounded-full bg-green/10 px-2.5 py-1">
-            <Check size={12} color="#145413" />
-            <Text className="text-xs font-semibold text-green">
+          <View className="flex-row items-center gap-1 rounded-full bg-success/10 px-2.5 py-1">
+            <Check size={12} color={colors.success} />
+            <Text className="text-xs font-semibold text-success">
               Đã làm {formatDdMmYyyy(`${reminder.last_done_on}T00:00:00`)}
             </Text>
           </View>
@@ -822,7 +828,7 @@ function ReminderCard({
             disabled={busy}
             accessibilityLabel="Đánh dấu đã làm"
           >
-            <Check size={14} color="#ffffff" />
+            <Check size={14} color={colors.foreground} />
             <Text className="text-sm font-semibold text-primary-foreground">Đã làm</Text>
           </ActionButton>
         ) : null}
@@ -834,7 +840,7 @@ function ReminderCard({
             disabled={busy}
             accessibilityLabel="Tạm hoãn nhắc nhở"
           >
-            <Bell size={14} color="#16202f" />
+            <Bell size={14} color={colors.foreground} />
             <Text className="text-sm font-semibold text-foreground">Snooze</Text>
           </ActionButton>
         )}
@@ -847,12 +853,12 @@ function ReminderCard({
         >
           {status === 'disabled' ? (
             <>
-              <Play size={14} color="#16202f" />
+              <Play size={14} color={colors.foreground} />
               <Text className="text-sm font-semibold text-foreground">Bật</Text>
             </>
           ) : (
             <>
-              <Pause size={14} color="#16202f" />
+              <Pause size={14} color={colors.foreground} />
               <Text className="text-sm font-semibold text-foreground">Tắt</Text>
             </>
           )}
@@ -873,7 +879,7 @@ function ReminderCard({
         />
         <View className="w-full max-w-sm rounded-3xl bg-card p-5">
           <View className="mb-1 flex-row items-center gap-2">
-            <Check size={18} color="#22c55e" />
+            <Check size={18} color={colors.success} />
             <Text className="text-base font-bold text-foreground">
               Đánh dấu đã làm
             </Text>
@@ -931,7 +937,7 @@ function ReminderCard({
         />
         <View className="w-full max-w-sm rounded-3xl bg-card p-5">
           <View className="mb-1 flex-row items-center gap-2">
-            <Bell size={18} color="#1974f7" />
+            <Bell size={18} color={colors.primary} />
             <Text className="text-base font-bold text-foreground">
               Tạm hoãn nhắc nhở
             </Text>

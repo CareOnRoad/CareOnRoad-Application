@@ -48,6 +48,7 @@ import {
   type PaymentSummary,
 } from '@/lib/payments-service';
 import { ApiError } from '@/lib/api';
+import { useThemeColors } from '@/contexts/theme-context';
 
 const POLL_INTERVAL_MS = 4000;
 const MAX_POLL_DURATION_MS = 5 * 60 * 1000;
@@ -100,6 +101,7 @@ function buildPaidOrderFromSummary(quoteId: string, s: PaymentSummary): PaymentO
  * Idempotency: cùng quoteId có thể tạo nhiều order do retry; BE xử lý.
  */
 export default function PaymentScreen() {
+  const colors = useThemeColors();
   const { quoteId, requestId } = useLocalSearchParams<{ quoteId?: string; requestId?: string }>();
   const [order, setOrder] = useState<PaymentOrder | null>(null);
   // `quoteId` thiếu → lỗi hiển thị ngay, không cần setState trong effect.
@@ -368,11 +370,11 @@ export default function PaymentScreen() {
         <View className="flex-1 items-center justify-center">
           {creating ? (
             <>
-              <ActivityIndicator color="#1974f7" size="large" />
+              <ActivityIndicator color={colors.primary} size="large" />
               <Text className="mt-3 text-sm text-muted-foreground">Đang tạo đơn thanh toán…</Text>
             </>
           ) : (
-            <ActivityIndicator color="#1974f7" />
+            <ActivityIndicator color={colors.primary} />
           )}
         </View>
       </SafeAreaView>
@@ -446,7 +448,7 @@ export default function PaymentScreen() {
                 disabled={retrying}
                 accessibilityLabel="Huỷ đơn và tạo lại"
               >
-                <RefreshCw size={16} color="#ffffff" />
+                <RefreshCw size={16} color={colors.foreground} />
                 <Text className="text-sm font-semibold text-primary-foreground">
                   {retrying ? 'Đang tạo lại…' : 'Huỷ đơn & tạo lại'}
                 </Text>
@@ -495,7 +497,7 @@ export default function PaymentScreen() {
           onPress={handleCancel}
           accessibilityLabel="Huỷ đơn thanh toán"
         >
-          <XCircle size={16} color="#ed3f3a" />
+          <XCircle size={16} color={colors.destructive} />
           <Text className="text-sm font-semibold text-destructive">Huỷ đơn thanh toán</Text>
         </ActionButton>
       </ScreenScroll>
@@ -514,6 +516,7 @@ function PendingPaymentCard({
   timeLeft: number;
   onOpenCheckout: () => void;
 }) {
+  const colors = useThemeColors();
   const minutes = Math.floor(timeLeft / 60000);
   const seconds = Math.floor((timeLeft % 60000) / 1000);
   const [copied, setCopied] = useState(false);
@@ -533,8 +536,8 @@ function PendingPaymentCard({
   return (
     <Card className="overflow-hidden p-0">
       <View className="bg-primary px-5 py-4">
-        <Text className="text-xs text-white/80">Số tiền thanh toán</Text>
-        <Text className="mt-1 text-3xl font-bold text-white">
+        <Text className="text-xs text-primary-foreground/80">Số tiền thanh toán</Text>
+        <Text className="mt-1 text-3xl font-bold text-primary-foreground">
           {new Intl.NumberFormat('vi-VN').format(order.amount)}₫
         </Text>
       </View>
@@ -547,7 +550,7 @@ function PendingPaymentCard({
           />
         ) : order.checkout_url ? (
           <View className="size-56 items-center justify-center rounded-2xl bg-secondary">
-            <ShieldCheck size={64} color="#1974f7" />
+            <ShieldCheck size={64} color={colors.primary} />
           </View>
         ) : (
           <View className="size-56 items-center justify-center rounded-2xl bg-secondary px-4">
@@ -557,9 +560,9 @@ function PendingPaymentCard({
             </Text>
           </View>
         )}
-        <View className="mt-4 flex-row items-center gap-2 rounded-full bg-amber-500/10 px-3 py-1.5">
-          <Hourglass size={12} color="#a16207" />
-          <Text className="text-xs font-semibold text-amber-700">
+        <View className="mt-4 flex-row items-center gap-2 rounded-full bg-warning/10 px-3 py-1.5">
+          <Hourglass size={12} color={colors.warning} />
+          <Text className="text-xs font-semibold text-warning">
             Tự động cập nhật trong {minutes}:{seconds.toString().padStart(2, '0')}
           </Text>
         </View>
@@ -572,7 +575,7 @@ function PendingPaymentCard({
           <View className="mt-3 w-full rounded-2xl bg-secondary px-4 py-3">
             <View className="flex-row items-center justify-between">
               <Text className="text-xs text-muted-foreground">Đã thanh toán</Text>
-              <Text className="text-xs font-semibold text-green">
+              <Text className="text-xs font-semibold text-success">
                 {new Intl.NumberFormat('vi-VN').format(summary.paid_amount)}₫
               </Text>
             </View>
@@ -596,7 +599,7 @@ function PendingPaymentCard({
             accessibilityLabel="Mở trang thanh toán"
             className="mt-4 flex-row items-center gap-1.5 rounded-full bg-primary/10 px-4 py-2 active:opacity-70"
           >
-            <ExternalLink size={14} color="#1974f7" />
+            <ExternalLink size={14} color={colors.primary} />
             <Text className="text-xs font-semibold text-primary">Mở trang thanh toán</Text>
           </Pressable>
         )}
@@ -606,7 +609,7 @@ function PendingPaymentCard({
             accessibilityLabel="Sao chép liên kết thanh toán"
             className="mt-2 flex-row items-center gap-1.5 active:opacity-70"
           >
-            <Copy size={12} color="#64748b" />
+            <Copy size={12} color={colors.mutedForeground} />
             <Text className="text-xs text-muted-foreground">
               {copied ? 'Đã sao chép' : 'Sao chép liên kết'}
             </Text>
@@ -626,6 +629,7 @@ function PaymentSuccess({
   requestId?: string;
   summary?: PaymentSummary | null;
 }) {
+  const colors = useThemeColors();
   useEffect(() => {
     const t = setTimeout(() => router.replace('/rider/(tabs)/rescue'), 2000);
     return () => clearTimeout(t);
@@ -636,10 +640,10 @@ function PaymentSuccess({
       <AppHeader title="Thanh toán" />
       <View className="flex-1 items-center justify-center px-8">
         <View className="size-24 items-center justify-center">
-          <View className="absolute inset-0 rounded-full bg-green/15" />
-          <View className="absolute inset-2 rounded-full bg-green/25" />
-          <View className="relative size-16 items-center justify-center rounded-full bg-green">
-            <CheckCircle2 size={32} color="#ffffff" strokeWidth={3} />
+          <View className="absolute inset-0 rounded-full bg-success/15" />
+          <View className="absolute inset-2 rounded-full bg-success/25" />
+          <View className="relative size-16 items-center justify-center rounded-full bg-success">
+            <CheckCircle2 size={32} color={colors.successForeground} strokeWidth={3} />
           </View>
         </View>
         <Text className="mt-5 text-2xl font-bold text-foreground">Thanh toán thành công!</Text>

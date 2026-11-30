@@ -21,6 +21,7 @@
       "extends": "base",
       "developmentClient": true,
       "distribution": "internal",
+      "environment": "production",
       "ios": {
         "simulator": true
       },
@@ -32,6 +33,7 @@
     "preview": {
       "extends": "base",
       "distribution": "internal",
+      "environment": "production",
       "env": {
         "APP_VARIANT": "preview",
         "EXPO_PUBLIC_API_BASE_URL": "http://localhost:3000"
@@ -40,6 +42,7 @@
     "demo": {
       "extends": "base",
       "distribution": "internal",
+      "environment": "production",
       "android": {
         "buildType": "apk"
       },
@@ -51,6 +54,7 @@
     "staging": {
       "extends": "base",
       "distribution": "internal",
+      "environment": "production",
       "env": {
         "APP_VARIANT": "staging",
         "EXPO_PUBLIC_API_BASE_URL": "https://careonroad.dpdns.org"
@@ -59,6 +63,7 @@
     "production": {
       "extends": "base",
       "autoIncrement": false,
+      "environment": "production",
       "env": {
         "APP_VARIANT": "production",
         "EXPO_PUBLIC_API_BASE_URL": "https://careonroad.dpdns.org",
@@ -72,6 +77,7 @@
     "production-apk": {
       "extends": "base",
       "autoIncrement": false,
+      "environment": "production",
       "env": {
         "APP_VARIANT": "production",
         "EXPO_PUBLIC_API_BASE_URL": "https://careonroad.dpdns.org",

@@ -17,6 +17,7 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { ScreenScroll } from '@/components/ui/screen-scroll';
 import { StatTile } from '@/components/ui/stat-tile';
 import { cn } from '@/lib/utils';
+import { useThemeColors } from '@/contexts/theme-context';
 
 type Filter = '7d' | '30d' | 'all';
 
@@ -59,6 +60,7 @@ function formatSeconds(s: number): string {
  * `reloadPerformance(date_from)` tương ứng).
  */
 export default function MechanicPerformanceScreen() {
+  const colors = useThemeColors();
   const { performance, performanceLoading, reloadPerformance } = useMechanicApp();
   const [filter, setFilter] = useState<Filter>('all');
 
@@ -106,7 +108,7 @@ export default function MechanicPerformanceScreen() {
       <ScreenScroll>
         {performanceLoading && !performance ? (
           <View className="items-center py-12">
-            <ActivityIndicator color="#1974f7" />
+            <ActivityIndicator color={colors.primary} />
           </View>
         ) : !performance ? (
           <EmptyState
@@ -120,8 +122,8 @@ export default function MechanicPerformanceScreen() {
             {/* Hero card: rating + total jobs */}
             <Card className="p-5">
               <View className="flex-row items-center gap-4">
-                <View className="size-16 shrink-0 items-center justify-center rounded-2xl bg-amber-500/15">
-                  <Award size={32} color="#d97706" />
+                <View className="size-16 shrink-0 items-center justify-center rounded-2xl bg-warning/15">
+                  <Award size={32} color={colors.warning} />
                 </View>
                 <View className="flex-1">
                   <View className="flex-row items-baseline gap-1">
@@ -138,8 +140,8 @@ export default function MechanicPerformanceScreen() {
                       <Star
                         key={s}
                         size={12}
-                        color={s <= Math.round(performance.rating.average) ? '#d97706' : '#cbd5e1'}
-                        fill={s <= Math.round(performance.rating.average) ? '#d97706' : 'transparent'}
+                        color={s <= Math.round(performance.rating.average) ? colors.warning : colors.starEmpty}
+                        fill={s <= Math.round(performance.rating.average) ? colors.warning : 'transparent'}
                       />
                     ))}
                   </View>
@@ -205,7 +207,7 @@ export default function MechanicPerformanceScreen() {
                   {performance.average_accept_time_seconds !== undefined && (
                     <View className="flex-1 rounded-2xl bg-secondary p-3">
                       <View className="mb-1 flex-row items-center gap-1.5">
-                        <Calendar size={12} color="#64748b" />
+                        <Calendar size={12} color={colors.mutedForeground} />
                         <Text className="text-[11px] uppercase text-muted-foreground">
                           Phản hồi offer
                         </Text>
@@ -218,7 +220,7 @@ export default function MechanicPerformanceScreen() {
                   {performance.average_workflow_duration_seconds !== undefined && (
                     <View className="flex-1 rounded-2xl bg-secondary p-3">
                       <View className="mb-1 flex-row items-center gap-1.5">
-                        <TrendingUp size={12} color="#64748b" />
+                        <TrendingUp size={12} color={colors.mutedForeground} />
                         <Text className="text-[11px] uppercase text-muted-foreground">
                           Hoàn thành job
                         </Text>
