@@ -69,3 +69,13 @@ Thumbs.db
 *.bak
 *.tmp
 *.orig
+
+# Local Android machine config (Windows) — KHÔNG BAO GIỜ upload lên EAS Cloud.
+# `local.properties` chứa `sdk.dir`/`cmake.dir` là đường dẫn máy local
+# (VD `C:\Strawberry\c`) → AGP trên Linux fail với [CXX1301]
+# "Could not get version from cmake.dir path".
+apps/mobile/android/local.properties
+apps/mobile/android/.gradle/
+apps/mobile/android/.cxx/
+apps/mobile/android/app/.cxx/
+apps/mobile/android/app/release/
