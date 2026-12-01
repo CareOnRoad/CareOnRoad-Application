@@ -17,6 +17,7 @@
     "test:full": "node scripts/run-tests.mjs full",
     "test:http": "node scripts/run-tests.mjs http",
     "test:audit": "node scripts/run-tests.mjs unit --config audit-role-flows.config.ts",
+    "test:live:goong": "vitest run --config vitest.live.config.ts",
     "preflight:schema": "node scripts/check-backend-schema.mjs",
     "preflight:test-db": "node scripts/check-backend-schema.mjs --test",
     "asr:smoke": "node scripts/asr-smoke.mjs",

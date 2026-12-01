@@ -195,7 +195,7 @@ export class PlacesService {
     return {
       center,
       radius_meters: radiusBucket,
-      garages: this.toGarages(cached.value.places, center),
+      garages: this.toGarages(cached.value.places, center, radiusBucket),
       mechanics,
       provider_status: cached.value.status,
       provider_message:
@@ -213,10 +213,18 @@ export class PlacesService {
    *
    * Field provider KHÔNG cung cấp thì KHÔNG có trong object (không phải
    * `null`, không phải `0`). `fields` liệt kê đúng những gì có mặt.
+   *
+   * Bán kính được áp ở ĐÂY, không phải ở provider: Goong's Autocomplete
+   * `radius` KHÔNG lọc kết quả khi có `origin` (đã đo với API thật ngày
+   * 2026-12-01: `radius=5000` và `radius=10000` trả về cùng một tập kết
+   * quả). Nếu không lọc ở tầng service thì rider có thể thấy tiệm 30 km
+   * dù đã yêu cầu bán kính 3 km — vi phạm contract OpenAPI ("garages within
+   * the requested radius").
    */
   private toGarages(
     places: readonly PlacesProviderPlace[],
-    center: GeoPoint
+    center: GeoPoint,
+    radiusMeters: number
   ): NearbyGarage[] {
     const seen = new Set<string>();
     const garages: NearbyGarage[] = [];
@@ -227,6 +235,18 @@ export class PlacesService {
       seen.add(place.id);
 
       const fields: NearbyGarageOptionalField[] = [];
+
+      // Khoảng cách THẲNG quyết định "có nằm trong bán kính không": nó là
+      // tiêu chí nhất quán với mọi provider, kể cả provider không báo khoảng
+      // cách. Khoảng cách provider có thể là đường bộ (dài hơn đường thẳng).
+      const straightLineDistance = distanceMeters(center, {
+        latitude: place.latitude,
+        longitude: place.longitude
+      });
+      if (straightLineDistance > radiusMeters) {
+        continue;
+      }
+
       const garage: NearbyGarage = {
         id: place.id,
         name: place.name,
@@ -236,12 +256,10 @@ export class PlacesService {
           typeof place.distanceMeters === "number" &&
           Number.isFinite(place.distanceMeters)
             ? Math.round(place.distanceMeters)
-            : distanceMeters(center, {
-                latitude: place.latitude,
-                longitude: place.longitude
-              }),
+            : straightLineDistance,
         fields
       };
+
       fields.push("distance_meters");
 
       if (typeof place.address === "string" && place.address.trim()) {

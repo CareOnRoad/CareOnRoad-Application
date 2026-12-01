@@ -249,25 +249,59 @@ pnpm.cmd --dir apps/mobile run android
 
 ---
 
-## Section D — Hiệu chỉnh `radius` của Goong Autocomplete
+## Section D — Hiệu chỉnh `radius` của Goong Autocomplete ✅ ĐÃ XÁC MINH
 
-Tài liệu Goong mâu thuẫn: Autocomplete ghi `radius` có **đơn vị km** ("Mặc định là 50") nhưng ví dụ lại dùng `2000`. Hằng số trong backend là:
+Tài liệu Goong mâu thuẫn: Autocomplete ghi `radius` có **đơn vị km** ("Mặc định là 50") nhưng ví dụ lại dùng `2000`.
 
+**Đã đo với key thật ngày 2026-12-01** (tâm tìm kiếm: Quận 1, TP.HCM):
+
+| `radius` | `distance_meters` của các kết quả |
+|---|---|
+| `3` | 3412, 3715, 926, 2000, 1377 |
+| `5000` | 3412, 3489, 6179, 8519, 10409 |
+| `10000` | 3412, 3489, 6179, 8519, 10409 |
+
+**Kết luận:**
+
+1. Đơn vị là **MÉT**. `radius=3` không phải 3 km mà là 3 mét (provider vẫn trả kết quả cách 3.4 km).
+2. `radius` **KHÔNG lọc** kết quả khi có `origin`: `5000` và `10000` trả về cùng một tập. Nó là tham số chuyển sau cho API, không phải bộ lọc. Khoảng cách thật do `PLACES_MAX_RADIUS_METERS` và bộ lọc của service quyết định.
+
+**Hành động đã áp dụng:**
+
+- Đổi tên hằng số `GOONG_AUTOCOMPLETE_RADIUS_KM` → `GOONG_AUTOCOMPLETE_RADIUS_METERS`.
+- Đổi giá trị mặc định `3` → `5000` (mét).
+- Đổi biến môi trường `GOONG_AUTOCOMPLETE_RADIUS_KM` → `GOONG_AUTOCOMPLETE_RADIUS_METERS`.
+- `boundedInteger` của biến này: min `100`, max `50_000` (giá trị cũ max `50` sẽ clamp `5000` về `50`).
+
+---
+
+## Section D2 — Profile phương tiện của Goong Directions ✅ ĐÃ XÁC MINH
+
+Goong **không** chấp nhận `vehicle=motorcycle`. Probe với key thật ngày 2026-12-01:
+
+| `vehicle` | HTTP | Body |
+|---|---|---|
+| `motorcycle` | 400 | `unknown variant \`motorcycle\`, expected one of \`car\`, \`bike\`, \`truck\`, \`taxi\`, \`hd\`` |
+| `motorbike` | 400 | `unknown variant \`motorbike\`` |
+| `bicycle` | 400 | `unknown variant \`bicycle\`` |
+| `car` | 200 | OK |
+| **`bike`** | **200** | **OK** |
+
+**Hệ quả nếu gửi `motorcycle`:** provider trả 400 → adapter thử lại với `car` → **mỗi lượt chỉ đường tốn 2 REST request thay vì 1**, và tuyến trả về là ước tính của xe ô tô chứ không phải xe máy.
+
+**Hành động đã áp dụng:** bảng ánh xạ `PROVIDER_VEHICLE_TOKEN` trong `goong-directions.provider.ts` (`motorcycle` → `bike`, `car` → `car`). Contract phía client **giữ nguyên** `PlaceDirectionsVehicle = "motorcycle" | "car"` — đó là ngôn ngữ nghiệp vụ của sản phẩm; chỉ token gửi lên provider đổi.
+
+---
+
+## Section D3 — Smoke test live (opt-in, tốn quota)
+
+`apps/api/src/features/places/__tests__/goong-live-smoke.test.ts` là test **gọi mạng thật**, bị **loại khỏi** `vitest.config.ts` để `pnpm.cmd test` không bao giờ đốt quota của người vận hành. Chạy tường minh:
+
+```powershell
+pnpm.cmd --filter @careonroad/api exec vitest run --config vitest.live.config.ts
 ```
-apps/api/src/features/places/goong-places.provider.ts
-  → GOONG_AUTOCOMPLETE_RADIUS_KM
-```
 
-Hiệu chỉnh bằng key thật:
-
-1. Tạm đặt `GOONG_AUTOCOMPLETE_RADIUS_KM = 3` (nghĩa là 3 km nếu đơn vị là km).
-2. Gọi endpoint với `radius=3000` từ tâm TP. HCM.
-3. So sánh `distance_meters` của các kết quả xa nhất:
-   - Nếu mọi kết quả nằm trong ~3 km → **đơn vị là km**, giữ nguyên `3`.
-   - Nếu không có kết quả nào trong 3 km nhưng có kết quả ở 20-50 km → **đơn vị là mét**, đặt `GOONG_AUTOCOMPLETE_RADIUS_KM = 3000` và đổi tên hằng số thành `GOONG_AUTOCOMPLETE_RADIUS_METERS`.
-4. Cập nhật lại comment của hằng số để nói rõ đơn vị đã xác minh.
-
-> Cho tới khi hiệu chỉnh xong, hằng số **phải** kèm comment nêu rõ chưa xác minh và giá trị đang dùng (FR-026).
+Ngân sách quota: **tối đa 3 request** mỗi lần chạy (1 Autocomplete + 1 Place Detail + 1 Directions).
 
 ---
 

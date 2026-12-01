@@ -4,6 +4,7 @@ import type { LogEvent } from "@/lib/server-logger";
 
 import {
   GOONG_AUTOCOMPLETE_LIMIT,
+  GOONG_AUTOCOMPLETE_RADIUS_METERS,
   GOONG_PLACE_DETAIL_TOP_N,
   GoongPlacesProvider
 } from "../goong-places.provider";
@@ -142,6 +143,25 @@ describe("GoongPlacesProvider", () => {
     expect(first.searchParams.get("origin")).toBe("10.8231,106.6297");
     expect(first.searchParams.get("limit")).toBe(String(GOONG_AUTOCOMPLETE_LIMIT));
     expect(first.searchParams.get("api_key")).toBe("server-secret");
+  });
+
+  it("sends the autocomplete radius in METRES, not kilometres", async () => {
+    // Đã đo với API thật (2026-12-01): `radius=3` trả kết quả cách 3.4 km,
+    // `radius=5000` trả kết quả cách 10.4 km. Đơn vị là MÉT.
+    const calls: string[] = [];
+    const provider = buildProvider({
+      fetchFn: fakeFetch((url) => calls.push(url))
+    });
+
+    await provider.searchNearby(input);
+
+    const autocompleteCall = calls.find((url) =>
+      url.includes("/v2/place/autocomplete")
+    )!;
+    expect(new URL(autocompleteCall).searchParams.get("radius")).toBe(
+      String(GOONG_AUTOCOMPLETE_RADIUS_METERS)
+    );
+    expect(GOONG_AUTOCOMPLETE_RADIUS_METERS).toBe(5000);
   });
 
   it("calls Place Detail for at most the top N places", async () => {

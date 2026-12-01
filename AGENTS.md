@@ -32,6 +32,12 @@
 - **Test PostgreSQL integration:** `pnpm.cmd run test:db`
 - **Test full API suite:** `pnpm.cmd run test:full`
 - **ASR smoke:** `pnpm.cmd run asr:smoke`
+- **Goong live smoke (opt-in, consumes real Goong quota):**
+  `pnpm.cmd run test:live:goong` — runs
+  `apps/api/src/features/places/__tests__/goong-live-smoke.test.ts` against
+  the REAL Goong REST API (max 3 provider requests: 1 Autocomplete + 1 Place
+  Detail + 1 Directions). This file is EXCLUDED from `vitest.config.ts`, so
+  `pnpm.cmd test` never spends the operator's quota.
 - **Seed hosted/dev mock data:** `pnpm.cmd run seed:mock`
 - **Verify hosted/dev mock data:** `pnpm.cmd run seed:mock:verify`
 - Use `pnpm.cmd` on Windows because `pnpm.ps1` may be blocked by execution policy.
@@ -713,8 +719,16 @@
   - `goong-places.provider.ts` — Goong Autocomplete + Place Detail adapter
     (keyword querying, deduplication, top-N Place Detail capping, distance
     selection, key-leak protection).
-  - `goong-directions.provider.ts` — Goong Direction adapter with an automatic
-    retry on `vehicle = "car"` when Goong rejects `motorcycle`.
+    `GOONG_AUTOCOMPLETE_RADIUS_METERS` (default `5000`) is the Autocomplete
+    radius in METRES — verified against the live API on 2026-12-01. `radius`
+    does NOT filter results when `origin` is present; the real distance gate
+    is `PLACES_MAX_RADIUS_METERS` plus the service filter.
+  - `goong-directions.provider.ts` — Goong Direction adapter.
+    `PROVIDER_VEHICLE_TOKEN` maps the contract profile to the token Goong
+    actually accepts: `motorcycle` -> **`bike`** (Goong rejects
+    `vehicle=motorcycle` with HTTP 400). The client contract keeps
+    `PlaceDirectionsVehicle = "motorcycle" | "car"`. The `car` retry stays as
+    a safety net for a provider that rejects the two-wheeler profile.
   - `goong-places.mock.provider.ts` — synthetic garages around the rider
     coordinates, flagged with `mock: true` in the response.
   - `polyline.ts` — `decodeEncodedPolyline`, the standard 5-bit encoded polyline
@@ -894,8 +908,9 @@
   without any outbound network call)
 - `GOONG_SEARCH_KEYWORDS` (optional; comma-separated search keywords, e.g.
   `sửa xe máy,tiệm sửa xe,garage xe máy`)
-- `GOONG_AUTOCOMPLETE_RADIUS_KM` (optional; the Goong Autocomplete radius unit —
-  the value in use has NOT been verified against a real key yet, see FR-026)
+- `GOONG_AUTOCOMPLETE_RADIUS_METERS` (optional; the Goong Autocomplete radius in
+  METRES — verified against the live API on 2026-12-01; it does not filter
+  results when `origin` is present)
 - `GOONG_DIRECTIONS_ENABLED`, `GOONG_DIRECTIONS_VEHICLE`,
   `GOONG_DIRECTIONS_CACHE_TTL_SECONDS`, `GOONG_DIRECTIONS_RATE_LIMIT_PER_MINUTE`
 - `GOOGLE_PLACES_API_KEY` (backend-only; legacy Google Places adapter kept for

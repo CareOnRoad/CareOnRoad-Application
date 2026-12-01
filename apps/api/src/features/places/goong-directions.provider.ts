@@ -44,9 +44,29 @@ export type GoongDirectionsProviderOptions = {
 /**
  * HTTP status that means "provider did not like this request shape".
  *
- * A 400 with the motorcycle profile is the signal to retry with `car`.
+ * A 400 with the two-wheeler profile is the signal to retry with `car`.
  */
 const VEHICLE_REJECTED_STATUS = 400;
+
+/**
+ * Ánh xạ profile phương tiện của contract sang token mà Goong thực sự chấp nhận.
+ *
+ * ⚠️ ĐÃ XÁC MINH với API thật (2026-12-01). Goong trả HTTP 400 với body
+ * `unknown variant \`motorcycle\`, expected one of \`car\`, \`bike\`, \`truck\`,
+ * \`taxi\`, \`hd\`` cho mọi token ngoài danh sách đó.
+ *
+ * Hệ quả nếu gửi `motorcycle`:
+ *   1. Provider từ chối (400) -> adapter phải thử lại với `car`.
+ *   2. Mỗi lượt chỉ đường tốn **2** REST request thay vì 1 -> quota bị đốt
+ *      gấp đôi, và tuyến trả về là ước tính của xe ô tô chứ không phải xe máy.
+ *
+ * Contract phía client (`PlaceDirectionsVehicle`) giữ nguyên `motorcycle`:
+ * đó là ngôn ngữ nghiệp vụ của sản phẩm. Chỉ token gửi lên provider đổi.
+ */
+const PROVIDER_VEHICLE_TOKEN: Record<PlaceDirectionsVehicle, string> = {
+  motorcycle: "bike",
+  car: "car"
+};
 
 export class GoongDirectionsProvider {
   readonly source = "goong" as const;
@@ -102,7 +122,7 @@ export class GoongDirectionsProvider {
     const url = new URL("/v2/direction", this.options.baseUrl.replace(/\/$/, ""));
     url.searchParams.set("origin", coordinatePair(origin));
     url.searchParams.set("destination", coordinatePair(destination));
-    url.searchParams.set("vehicle", routeVehicle);
+    url.searchParams.set("vehicle", PROVIDER_VEHICLE_TOKEN[routeVehicle]);
     url.searchParams.set("api_key", this.options.apiKey);
 
     const payload = await this.requestJson(url);

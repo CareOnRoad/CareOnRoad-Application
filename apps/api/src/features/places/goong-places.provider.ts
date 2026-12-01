@@ -38,25 +38,26 @@ export const GOONG_PLACE_DETAIL_TOP_N = 5;
 export const GOONG_MAX_KEYWORDS = 3;
 
 /**
- * Bán kính tìm kiếm của Goong Autocomplete.
+ * ✅ ĐÃ XÁC MINH với API thật (2026-12-01). Đo cùng một tâm tìm kiếm
+ * (Quận 1, TP.HCM) với 3 giá trị `radius`, đọc `distance_meters` của kết
+ * quả xa nhất:
  *
- * ⚠️ CHƯA XÁC MINH — đơn vị của tham số `radius` còn mâu thuẫn trong tài
- * liệu Goong: phần mô tả ghi "đơn vị km. Mặc định là 50" trong khi ví dụ
- * lại dùng `2000`.
+ *   radius=3     -> 3412, 3715, 926, 2000, 1377  (mét)
+ *   radius=5000  -> 3412, 3489, 6179, 8519, 10409 (mét)
+ *   radius=10000 -> 3412, 3489, 6179, 8519, 10409 (mét)
  *
- * Giá trị đang dùng: `3` — được hiểu là **3 km**.
+ * Kết luận 1 — đơn vị là **MÉT**, không phải km. `radius=3` không phải
+ * 3 km mà là 3 mét (provider vẫn trả kết quả cách 3.4 km).
  *
- * Cách hiệu chỉnh (xem `quickstart.md` Section D): gọi Autocomplete với
- * `radius` này từ tâm TP. HCM rồi so sánh `distance_meters` của các kết
- * quả xa nhất.
- *   - Mọi kết quả nằm trong ~3 km  -> đơn vị là KM, giữ nguyên `3`.
- *   - Có kết quả ở 20-50 km       -> đơn vị là MÉT, đổi sang
- *                                    `GOONG_AUTOCOMPLETE_RADIUS_METERS = 3000`.
+ * Kết luận 2 — `radius` KHÔNG lọc kết quả khi có `origin`: `radius=5000`
+ * và `radius=10000` trả về CÙNG một tập kết quả. Nó là tham số chuyển
+ * sau cho API, không phải bộ lọc. Khoảng cách thật sự do `placeDetailTopN`
+ * và bộ lọc khoảng cách của service quyết định.
  *
- * Hằng số này được đặt tên và có comment riêng vì đây là hằng số duy nhất
- * trong feature còn phụ thuộc hành vi thật của provider.
+ * ⇒ Giá trị cũ `3` SAI. Dùng `5000` (mét) cho khớp với cảm giác "tiệm
+ * trong 5 km" mà người dùng mong đợi.
  */
-export const GOONG_AUTOCOMPLETE_RADIUS_KM = 3;
+export const GOONG_AUTOCOMPLETE_RADIUS_METERS = 5000;
 
 /**
  * Từ khoá tìm kiếm tiếng Việt.
@@ -78,7 +79,7 @@ export type GoongPlacesProviderOptions = {
   keywords?: readonly string[];
   autocompleteLimit?: number;
   placeDetailTopN?: number;
-  /** Bán kính Autocomplete. Mặc định `GOONG_AUTOCOMPLETE_RADIUS_KM`. */
+  /** Bán kính Autocomplete. Mặc định `GOONG_AUTOCOMPLETE_RADIUS_METERS`. */
   autocompleteRadius?: number;
   /**
    * Structured logger for provider failures.
@@ -131,7 +132,7 @@ export class GoongPlacesProvider implements PlacesProvider {
       options.autocompleteLimit ?? GOONG_AUTOCOMPLETE_LIMIT;
     this.placeDetailTopN = options.placeDetailTopN ?? GOONG_PLACE_DETAIL_TOP_N;
     this.autocompleteRadius =
-      options.autocompleteRadius ?? GOONG_AUTOCOMPLETE_RADIUS_KM;
+      options.autocompleteRadius ?? GOONG_AUTOCOMPLETE_RADIUS_METERS;
   }
 
   async searchNearby(
@@ -424,10 +425,10 @@ export function createGoongPlacesProviderFromEnv(
     timeoutMs: boundedInteger(environment.PLACES_TIMEOUT_MS, 3000, 500, 10_000),
     keywords: parseKeywords(environment.GOONG_SEARCH_KEYWORDS),
     autocompleteRadius: boundedInteger(
-      environment.GOONG_AUTOCOMPLETE_RADIUS_KM,
-      GOONG_AUTOCOMPLETE_RADIUS_KM,
-      1,
-      50
+      environment.GOONG_AUTOCOMPLETE_RADIUS_METERS,
+      GOONG_AUTOCOMPLETE_RADIUS_METERS,
+      100,
+      50_000
     )
   });
 }

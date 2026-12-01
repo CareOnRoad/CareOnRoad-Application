@@ -217,6 +217,45 @@ describe("PlacesService", () => {
     expect(second.cached).toBe(true);
   });
 
+  it("drops the garages that fall OUTSIDE the requested radius", async () => {
+    // Goong's Autocomplete `radius` does NOT filter the results (verified
+    // against the live API on 2026-12-01), so the service is the ONLY place
+    // that can honour the requested radius. The OpenAPI contract says
+    // "repair shops and garages within the requested radius".
+    const provider: PlacesProvider = {
+      source: "goong",
+      async searchNearby() {
+        return {
+          places: [
+            // ~111 m from the center -> inside a 1000 m radius.
+            {
+              id: "near",
+              name: "Garage Near",
+              latitude: center.latitude + 0.001,
+              longitude: center.longitude
+            },
+            // ~33 km from the center -> outside any supported radius.
+            {
+              id: "far",
+              name: "Garage Far",
+              latitude: center.latitude + 0.3,
+              longitude: center.longitude
+            }
+          ]
+        };
+      }
+    };
+    const { service } = buildService(provider);
+
+    const result = await service.getNearbyGarages(identity(), {
+      latitude: center.latitude,
+      longitude: center.longitude,
+      radius: 1000
+    });
+
+    expect(result.garages.map((garage) => garage.id)).toEqual(["near"]);
+  });
+
   it("deduplicates concurrent identical searches into a single provider call", async () => {
     let calls = 0;
     let resolveProvider: ((value: { places: [] }) => void) | undefined;

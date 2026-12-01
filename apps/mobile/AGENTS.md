@@ -700,6 +700,13 @@ Chat AI · Nhắc nhở · Hồ sơ.
   - `app.config.ts` copy `GOONG_MAPTILES_KEY` → `EXPO_PUBLIC_GOONG_MAPTILES_KEY`
     lúc config được evaluate (cùng process với Metro/EAS Build), nên một
     secret EAS là đủ cho cả JS bundle lẫn `isMapConfigured()`.
+  - **`eas.json` khai báo key ở profile `base`** (không phải ở từng profile).
+    `apps/mobile/.env` nằm trong `.easignore` nên KHÔNG được upload lên EAS
+    Cloud — nếu key chỉ nằm trong `.env` thì bản đồ sẽ trắng khi đóng gói.
+    Mọi profile (`development`, `preview`, `demo`, `staging`, `production`,
+    `production-apk`) đều `extends: "base"` nên tự kế thừa key.
+    Kiểm chứng: `eas config --profile <name> --platform android` phải hiện
+    `EXPO_PUBLIC_GOONG_MAPTILES_KEY`.
   - `EXPO_PUBLIC_GOOGLE_MAPS_API_KEY` / `GOOGLE_MAPS_API_KEY` chỉ còn lại để
     ROLLBACK — Map tab KHÔNG dùng.
 - **Truyền key Google Maps vào app (Gradle manifest placeholder) — CHỈ ĐỂ ROLLBACK:**

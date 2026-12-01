@@ -33,7 +33,9 @@ export default defineConfig(() => {
         : [
             ...frontendOnlyTests,
             "**/*.integration.test.ts",
-            "src/features/outbox/__tests__/worker-nonblocking.smoke.test.ts"
+            "src/features/outbox/__tests__/worker-nonblocking.smoke.test.ts",
+            // Live network test: consumes real Goong quota. Opt-in only.
+            "src/features/places/__tests__/goong-live-smoke.test.ts"
           ],
       ...(databaseTestsRequested
         ? {
