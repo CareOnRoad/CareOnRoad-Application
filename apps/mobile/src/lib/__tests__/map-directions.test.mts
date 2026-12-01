@@ -26,8 +26,10 @@ const {
   buildDirectionsUrl,
   buildWebDirectionsUrl,
   buildTelUrl,
+  buildMapsUri,
   openDirections,
   openDialer,
+  openMapsUri,
 } = await import("@/lib/map-directions");
 
 test("URL chỉ đường dùng google.navigation với mode=d", () => {
@@ -87,5 +89,57 @@ test("không có số điện thoại thì không mở trình quay số", async 
   opened.length = 0;
   const ok = await openDialer(null);
   assert.equal(ok, false);
+  assert.equal(opened.length, 0);
+});
+
+// ---------------------------------------------------------------------------
+// `maps_uri` — deep-link mở app bản đồ CỦA MÁY.
+//
+// Backend dựng sẵn URL này (nó biết provider đang dùng là Goong hay Google)
+// và gửi kèm trong contract. Vì vậy client KHÔNG tự chế URL: nó dùng đúng
+// URL backend gửi, và chỉ fallback sang web map khi máy không có app bản đồ.
+// ---------------------------------------------------------------------------
+
+test("buildMapsUri dùng đúng URI backend gửi", () => {
+  assert.equal(
+    buildMapsUri("geo:0,0?q=10.8251,106.6311"),
+    "geo:0,0?q=10.8251,106.6311",
+  );
+});
+
+test("buildMapsUri trả null khi không có URI", () => {
+  assert.equal(buildMapsUri(null), null);
+  assert.equal(buildMapsUri(undefined), null);
+  assert.equal(buildMapsUri("   "), null);
+});
+
+test("openMapsUri mở app bản đồ của máy", async () => {
+  opened.length = 0;
+  unavailable.clear();
+  const usedNative = await openMapsUri("geo:0,0?q=10.8251,106.6311");
+  assert.equal(usedNative, true);
+  assert.equal(opened[0], "geo:0,0?q=10.8251,106.6311");
+});
+
+test("openMapsUri fallback sang bản đồ web khi máy không có app bản đồ", async () => {
+  opened.length = 0;
+  unavailable.clear();
+  unavailable.add("geo:0,0?q=10.8251,106.6311");
+  const usedNative = await openMapsUri(
+    "geo:0,0?q=10.8251,106.6311",
+    10.8251,
+    106.6311,
+  );
+  assert.equal(usedNative, false);
+  assert.equal(
+    opened[0],
+    "https://www.google.com/maps/dir/?api=1&destination=10.8251,106.6311",
+  );
+});
+
+test("openMapsUri không làm gì khi không có URI", async () => {
+  opened.length = 0;
+  const usedNative = await openMapsUri(null, 10.8251, 106.6311);
+  assert.equal(usedNative, false);
   assert.equal(opened.length, 0);
 });

@@ -1,0 +1,322 @@
+openapi: 3.1.0
+info:
+  title: CareOnRoad — Place Directions
+  version: 1.0.0
+  description: >-
+    Read-only turn-by-turn route estimate between two coordinates, for the
+    CareOnRoad rider mobile app.
+
+    The endpoint proxies **Goong Maps Directions**, decodes the returned
+    polyline on the server, and returns a GeoJSON `LineString` the mobile
+    map engine can draw directly. The Goong REST key never reaches the
+    mobile bundle, and the decoded geometry is cached so a cache hit needs
+    no re-decode.
+
+    The "start navigation" action deliberately does **not** use this endpoint:
+    it opens the device's own navigation application via a deep link, which
+    gives better voice guidance and costs no provider quota.
+
+    This operation is read-only. It creates no service request, assignment,
+    quote, or payment, and it persists nothing.
+  x-scope:
+    - apps/api
+    - apps/mobile
+  mobile-only: true
+  web-touched: false
+
+servers:
+  - url: /api/v1
+
+paths:
+  /places/directions:
+    get:
+      operationId: getPlaceDirections
+      summary: Estimate the route between two coordinates
+      description: >-
+        Returns the route geometry, distance and duration between an origin
+        and a destination.
+
+        Provider failures do not fail the request. The response carries a
+        `provider_status` describing what happened and a rider-safe Vietnamese
+        `provider_message`, and `distance_meters` / `duration_seconds` are
+        `null` with an empty geometry. Only input-validation and
+        authentication failures return a non-2xx status.
+      tags:
+        - places
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: from_lat
+          in: query
+          required: true
+          description: Latitude of the origin.
+          schema:
+            type: number
+            format: double
+            minimum: -90
+            maximum: 90
+          example: 10.8231
+        - name: from_lng
+          in: query
+          required: true
+          description: Longitude of the origin.
+          schema:
+            type: number
+            format: double
+            minimum: -180
+            maximum: 180
+          example: 106.6297
+        - name: to_lat
+          in: query
+          required: true
+          description: Latitude of the destination.
+          schema:
+            type: number
+            format: double
+            minimum: -90
+            maximum: 90
+          example: 10.8251
+        - name: to_lng
+          in: query
+          required: true
+          description: Longitude of the destination.
+          schema:
+            type: number
+            format: double
+            minimum: -180
+            maximum: 180
+          example: 106.6311
+        - name: vehicle
+          in: query
+          required: false
+          description: >-
+            Vehicle profile used for the route. `motorcycle` is the default
+            because this product serves motorcycle riders.
+          schema:
+            type: string
+            enum: [motorcycle, car]
+            default: motorcycle
+          example: motorcycle
+      responses:
+        '200':
+          description: >-
+            Route completed. `provider_status` describes the provider outcome.
+            On a provider failure the geometry is empty and the distance and
+            duration are null.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlaceDirectionsResult'
+              examples:
+                available:
+                  summary: Provider returned a route
+                  value:
+                    origin:
+                      latitude: 10.8231
+                      longitude: 106.6297
+                    destination:
+                      latitude: 10.8251
+                      longitude: 106.6311
+                    vehicle: motorcycle
+                    vehicle_fallback: false
+                    distance_meters: 2830
+                    duration_seconds: 420
+                    geometry:
+                      type: LineString
+                      coordinates:
+                        - [106.6297, 10.8231]
+                        - [106.6301, 10.8240]
+                        - [106.6311, 10.8251]
+                    provider_status: available
+                    provider_message: null
+                    cached: false
+                    generated_at: '2026-12-01T03:40:00.000Z'
+                vehicleFallback:
+                  summary: >-
+                    The provider rejected `motorcycle`, so the adapter retried
+                    with `car`. The rider is told the route is a car estimate.
+                  value:
+                    origin:
+                      latitude: 10.8231
+                      longitude: 106.6297
+                    destination:
+                      latitude: 10.8251
+                      longitude: 106.6311
+                    vehicle: motorcycle
+                    vehicle_fallback: true
+                    distance_meters: 2830
+                    duration_seconds: 420
+                    geometry:
+                      type: LineString
+                      coordinates:
+                        - [106.6297, 10.8231]
+                        - [106.6311, 10.8251]
+                    provider_status: available
+                    provider_message: null
+                    cached: false
+                    generated_at: '2026-12-01T03:40:00.000Z'
+                providerUnavailable:
+                  summary: Provider failed
+                  value:
+                    origin:
+                      latitude: 10.8231
+                      longitude: 106.6297
+                    destination:
+                      latitude: 10.8251
+                      longitude: 106.6311
+                    vehicle: motorcycle
+                    vehicle_fallback: false
+                    distance_meters: null
+                    duration_seconds: null
+                    geometry:
+                      type: LineString
+                      coordinates: []
+                    provider_status: unavailable
+                    provider_message: >-
+                      Không thể tìm đường lúc này. Vui lòng thử lại sau.
+                    cached: false
+                    generated_at: '2026-12-01T03:40:00.000Z'
+        '400':
+          description: Invalid coordinates
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+              example:
+                error_code: INVALID_INPUT
+                message: Toa do lat/lng khong hop le hoac ban kinh nam ngoai pham vi cho phep.
+        '401':
+          description: Missing or invalid access token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '403':
+          description: Authenticated actor is not a rider
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '429':
+          description: Too many route requests from this rider
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Supabase access token.
+
+  schemas:
+    GeoPoint:
+      type: object
+      required: [latitude, longitude]
+      properties:
+        latitude:
+          type: number
+          format: double
+        longitude:
+          type: number
+          format: double
+
+    LineString:
+      type: object
+      required: [type, coordinates]
+      description: >-
+        GeoJSON line geometry. The coordinates are in **GeoJSON order**
+        (`[longitude, latitude]`), which is the reverse of the
+        `latitude`/`longitude` order used elsewhere in this API.
+      properties:
+        type:
+          type: string
+          enum: [LineString]
+        coordinates:
+          type: array
+          description: An ordered list of `[longitude, latitude]` pairs.
+          items:
+            type: array
+            minItems: 2
+            maxItems: 2
+            items:
+              type: number
+              format: double
+          example:
+            - [106.6297, 10.8231]
+            - [106.6311, 10.8251]
+
+    PlaceDirectionsResult:
+      type: object
+      required:
+        - origin
+        - destination
+        - vehicle
+        - vehicle_fallback
+        - geometry
+        - cached
+        - generated_at
+      properties:
+        origin:
+          $ref: '#/components/schemas/GeoPoint'
+        destination:
+          $ref: '#/components/schemas/GeoPoint'
+        vehicle:
+          type: string
+          enum: [motorcycle, car]
+        vehicle_fallback:
+          type: boolean
+          description: >-
+            True when the provider rejected the requested vehicle profile and
+            the adapter retried with the fallback profile.
+        distance_meters:
+          type: [integer, 'null']
+          description: >-
+            Route length in metres. Null when the provider failed, so the UI
+            never shows a fabricated distance.
+        duration_seconds:
+          type: [integer, 'null']
+          description: >-
+            Route duration in seconds. Null when the provider failed, so the
+            UI never shows a fabricated ETA.
+        geometry:
+          $ref: '#/components/schemas/LineString'
+        provider_status:
+          type: string
+          description: Absent when the provider succeeded.
+          enum:
+            - available
+            - disabled
+            - quota_exceeded
+            - rate_limited
+            - timeout
+            - unavailable
+            - invalid_response
+        provider_message:
+          type: [string, 'null']
+          description: >-
+            Vietnamese, rider-safe. Present only when the provider failed.
+            The mobile app renders this verbatim.
+        cached:
+          type: boolean
+          description: True when the response was served from the backend cache without a provider request.
+        generated_at:
+          type: string
+          format: date-time
+
+    ErrorBody:
+      type: object
+      required: [error_code, message]
+      properties:
+        error_code:
+          type: string
+        message:
+          type: string
+        request_id:
+          type: string
+        details:
+          type: object
+          additionalProperties: true

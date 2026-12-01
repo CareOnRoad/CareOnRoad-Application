@@ -172,3 +172,79 @@ test("the map surface reports itself unconfigured when the SDK key is missing", 
     process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY = previous;
   }
 });
+
+// ---------------------------------------------------------------------------
+// Goong Maps (migrate từ Google Maps SDK sang Goong Maptiles).
+//
+// Key Maptiles là CLIENT-SIDE key: bị giới hạn theo domain / tầng sử dụng và
+// được phép nằm trong JS bundle. `app.config.ts` copy nó từ
+// `GOONG_MAPTILES_KEY` sang `EXPO_PUBLIC_GOONG_MAPTILES_KEY` vì Metro chỉ
+// inline biến `EXPO_PUBLIC_*`.
+// ---------------------------------------------------------------------------
+
+test("registers the MapLibre config plugin", () => {
+  const source = readAppConfig();
+  assert.match(source, /@maplibre\/maplibre-react-native/);
+});
+
+test("copies the Goong Maptiles key into the public env", async () => {
+  const probe = "PROBE_GOONG_MAPTILES_KEY";
+  const previousSecret = process.env.GOONG_MAPTILES_KEY;
+  const previousPublic = process.env.EXPO_PUBLIC_GOONG_MAPTILES_KEY;
+  process.env.GOONG_MAPTILES_KEY = probe;
+  delete process.env.EXPO_PUBLIC_GOONG_MAPTILES_KEY;
+
+  const configUrl = new URL("../../../app.config.ts", import.meta.url).href;
+  await import(`${configUrl}?probe=goong`);
+  assert.equal(
+    process.env.EXPO_PUBLIC_GOONG_MAPTILES_KEY,
+    probe,
+    "app.config.ts must expose GOONG_MAPTILES_KEY as EXPO_PUBLIC_GOONG_MAPTILES_KEY",
+  );
+
+  if (previousSecret === undefined) {
+    delete process.env.GOONG_MAPTILES_KEY;
+  } else {
+    process.env.GOONG_MAPTILES_KEY = previousSecret;
+  }
+  if (previousPublic === undefined) {
+    delete process.env.EXPO_PUBLIC_GOONG_MAPTILES_KEY;
+  } else {
+    process.env.EXPO_PUBLIC_GOONG_MAPTILES_KEY = previousPublic;
+  }
+});
+
+test("app.config.ts never contains a literal Maptiles key", () => {
+  const source = readAppConfig();
+  assert.doesNotMatch(
+    source,
+    /api_key=[A-Za-z0-9_-]{8,}/,
+    "app.config.ts must not embed a literal Maptiles key",
+  );
+});
+
+test("the map surface reports itself unconfigured when the Maptiles key is missing", async () => {
+  const previous = process.env.EXPO_PUBLIC_GOONG_MAPTILES_KEY;
+  delete process.env.EXPO_PUBLIC_GOONG_MAPTILES_KEY;
+  const configUrl = new URL("../../../src/lib/config.ts", import.meta.url).href;
+  const { isMapConfigured } = await import(`${configUrl}?probe=goong-missing`);
+  assert.equal(isMapConfigured(), false);
+  if (previous === undefined) {
+    delete process.env.EXPO_PUBLIC_GOONG_MAPTILES_KEY;
+  } else {
+    process.env.EXPO_PUBLIC_GOONG_MAPTILES_KEY = previous;
+  }
+});
+
+test("the map surface reports itself configured when the Maptiles key is present", async () => {
+  const previous = process.env.EXPO_PUBLIC_GOONG_MAPTILES_KEY;
+  process.env.EXPO_PUBLIC_GOONG_MAPTILES_KEY = "probe-key";
+  const configUrl = new URL("../../../src/lib/config.ts", import.meta.url).href;
+  const { isMapConfigured } = await import(`${configUrl}?probe=goong-present`);
+  assert.equal(isMapConfigured(), true);
+  if (previous === undefined) {
+    delete process.env.EXPO_PUBLIC_GOONG_MAPTILES_KEY;
+  } else {
+    process.env.EXPO_PUBLIC_GOONG_MAPTILES_KEY = previous;
+  }
+});

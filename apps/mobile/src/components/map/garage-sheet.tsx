@@ -70,7 +70,7 @@ export function GarageSheet({
   selectedGarageId: string | null;
   onSelectGarage: (garage: NearbyGarage) => void;
   onCall: (phone: string) => void;
-  onDirections: (latitude: number, longitude: number) => void;
+  onDirections: (garage: NearbyGarage) => void;
   onRetry: () => void;
 }) {
   const colors = useThemeColors();

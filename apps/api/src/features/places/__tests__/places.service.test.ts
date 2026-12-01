@@ -6,6 +6,7 @@ import type { ApplicationUser, UserRoleRecord } from "@/server/repositories/cont
 import { InMemoryUnitOfWork } from "@/server/repositories/testing/in-memory-unit-of-work";
 
 import { ExpiringSingleFlightCache } from "../places.cache";
+import { MockPlacesProvider } from "../goong-places.mock.provider";
 import { DisabledPlacesProvider, type PlacesProvider } from "../places.provider";
 import { PlacesService, RiderRateLimiter } from "../places.service";
 import type { PlacesProviderInput } from "../places.types";
@@ -112,7 +113,7 @@ function fakeProvider(places: number = 1): PlacesProvider & {
 } {
   const calls: PlacesProviderInput[] = [];
   return {
-    source: "google_places",
+    source: "goong",
     calls,
     async searchNearby(input) {
       calls.push(input);
@@ -122,13 +123,14 @@ function fakeProvider(places: number = 1): PlacesProvider & {
           name: `Garage ${index}`,
           latitude: center.latitude + index * 0.001,
           longitude: center.longitude,
-          address: null,
-          rating: null,
-          ratingCount: null,
-          isOpen: null,
-          phoneNumber: null,
-          googleMapsUri: null,
-          primaryType: "car_repair"
+          address: undefined,
+          rating: undefined,
+          ratingCount: undefined,
+          isOpen: undefined,
+          phoneNumber: undefined,
+          mapsUri: undefined,
+          primaryType: undefined,
+          distanceMeters: undefined
         }))
       };
     }
@@ -146,13 +148,14 @@ function buildService(
       name: string;
       latitude: number;
       longitude: number;
-      address: string | null;
-      rating: number | null;
-      ratingCount: number | null;
-      isOpen: boolean | null;
-      phoneNumber: string | null;
-      googleMapsUri: string | null;
-      primaryType: string | null;
+      address?: string;
+      rating?: number;
+      ratingCount?: number;
+      isOpen?: boolean;
+      phoneNumber?: string;
+      mapsUri?: string;
+      primaryType?: string;
+      distanceMeters?: number;
     }[];
   }>({
     ttlMs: (options.cacheTtlSeconds ?? 600) * 1000,
@@ -302,5 +305,179 @@ describe("PlacesService", () => {
     expect(result.mechanics.map((mechanic) => mechanic.id)).not.toContain(
       suspendedMechanicId
     );
+  });
+
+  // ---------------------------------------------------------------------
+  // Capability-based contract.
+  //
+  // Goong Place Detail v2 không tài liệu `phone` / `rating` / `opening_hours`.
+  // Nếu contract hard-code `null`, client sẽ không phân biệt được "chưa biết"
+  // với "0 sao" / "đã đóng cửa". Field không có -> VẮNG MẶT khỏi object, và
+  // `fields` liệt kê đúng những gì thực sự có.
+  // ---------------------------------------------------------------------
+  it("omits the optional fields the provider did not supply", async () => {
+    const provider = fakeProvider(1);
+    const { service } = buildService(provider);
+
+    const result = await service.getNearbyGarages(identity(), {
+      latitude: center.latitude,
+      longitude: center.longitude
+    });
+
+    const garage = result.garages[0]!;
+    expect("address" in garage).toBe(false);
+    expect("rating" in garage).toBe(false);
+    expect("rating_count" in garage).toBe(false);
+    expect("is_open" in garage).toBe(false);
+    expect("phone_number" in garage).toBe(false);
+    expect("maps_uri" in garage).toBe(false);
+    expect("primary_type" in garage).toBe(false);
+    expect(garage.fields).not.toContain("address");
+    expect(garage.fields).not.toContain("rating");
+    expect(garage.fields).toContain("distance_meters");
+  });
+
+  it("lists exactly the optional fields the garage actually carries", async () => {
+    const provider: PlacesProvider = {
+      source: "goong",
+      async searchNearby() {
+        return {
+          places: [
+            {
+              id: "place-full",
+              name: "Tiem sua xe Minh Phat",
+              latitude: center.latitude,
+              longitude: center.longitude,
+              address: "123 Nguyen Van Cu",
+              rating: 4.6,
+              ratingCount: 128,
+              isOpen: true,
+              phoneNumber: "+84901234567",
+              mapsUri: "google.navigation:q=10.8231,106.6297&mode=d",
+              primaryType: "establishment"
+            }
+          ]
+        };
+      }
+    };
+    const { service } = buildService(provider);
+
+    const result = await service.getNearbyGarages(identity(), {
+      latitude: center.latitude,
+      longitude: center.longitude
+    });
+
+    const garage = result.garages[0]!;
+    expect(garage.fields).toEqual(
+      expect.arrayContaining([
+        "address",
+        "rating",
+        "rating_count",
+        "is_open",
+        "phone_number",
+        "maps_uri",
+        "primary_type",
+        "distance_meters"
+      ])
+    );
+    expect(garage.rating).toBe(4.6);
+    expect(garage.rating_count).toBe(128);
+    expect(garage.is_open).toBe(true);
+    expect(garage.phone_number).toBe("+84901234567");
+    expect(garage.maps_uri).toBe("google.navigation:q=10.8231,106.6297&mode=d");
+  });
+
+  it("never turns a missing rating into a zero and a missing open state into false", async () => {
+    const provider: PlacesProvider = {
+      source: "goong",
+      async searchNearby() {
+        return {
+          places: [
+            {
+              id: "place-sparse",
+              name: "Tiem sua xe",
+              latitude: center.latitude,
+              longitude: center.longitude
+            }
+          ]
+        };
+      }
+    };
+    const { service } = buildService(provider);
+
+    const result = await service.getNearbyGarages(identity(), {
+      latitude: center.latitude,
+      longitude: center.longitude
+    });
+
+    const garage = result.garages[0]!;
+    // `rating` và `is_open` phải VẮNG MẶT, không phải 0 / false.
+    expect("rating" in garage).toBe(false);
+    expect("is_open" in garage).toBe(false);
+    expect(garage.fields).not.toContain("rating");
+    expect(garage.fields).not.toContain("is_open");
+  });
+
+  it("uses the provider distance when it reports one", async () => {
+    const provider: PlacesProvider = {
+      source: "goong",
+      async searchNearby() {
+        return {
+          places: [
+            {
+              id: "place-far",
+              name: "Tiem sua xe xa",
+              latitude: center.latitude + 0.02,
+              longitude: center.longitude,
+              distanceMeters: 4321
+            }
+          ]
+        };
+      }
+    };
+    const { service } = buildService(provider);
+
+    const result = await service.getNearbyGarages(identity(), {
+      latitude: center.latitude,
+      longitude: center.longitude
+    });
+
+    expect(result.garages[0]!.distance_meters).toBe(4321);
+  });
+
+  it("falls back to a locally computed distance when the provider reports none", async () => {
+    const provider = fakeProvider(1);
+    const { service } = buildService(provider);
+
+    const result = await service.getNearbyGarages(identity(), {
+      latitude: center.latitude,
+      longitude: center.longitude
+    });
+
+    expect(result.garages[0]!.distance_meters).toBeGreaterThanOrEqual(0);
+    expect(Number.isFinite(result.garages[0]!.distance_meters)).toBe(true);
+  });
+
+  it("marks a mock provider response with the mock flag", async () => {
+    const { service } = buildService(new MockPlacesProvider());
+    const result = await service.getNearbyGarages(identity(), {
+      latitude: center.latitude,
+      longitude: center.longitude
+    });
+
+    expect(result.mock).toBe(true);
+    expect(result.provider_status).toBe("available");
+    expect(result.garages.length).toBeGreaterThan(0);
+  });
+
+  it("does not mark a live provider response with the mock flag", async () => {
+    const provider = fakeProvider(1);
+    const { service } = buildService(provider);
+    const result = await service.getNearbyGarages(identity(), {
+      latitude: center.latitude,
+      longitude: center.longitude
+    });
+
+    expect(result.mock).toBe(false);
   });
 });

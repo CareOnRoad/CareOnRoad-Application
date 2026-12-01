@@ -19,7 +19,14 @@ export const chatbotLogEvents = [
   // failure and a genuinely empty result look identical in the API response
   // (`provider_status` + empty `garages`), so the log is the only place the
   // real cause (auth / quota / timeout) is visible.
-  "places.provider.failed"
+  "places.provider.failed",
+  // Lỗi provider ở MỘT từ khoá tìm kiếm (Goong). Từ khoá còn lại có thể
+  // vẫn có kết quả, nên lỗi này không làm hỏng cả lượt tìm kiếm.
+  "places.provider.keyword.failed",
+  // Provider từ chối profile `motorcycle` -> adapter thử lại với `car`.
+  // Đây KHÔNG phải lỗi (rider vẫn có đường đi), nhưng UI cần biết để ghi
+  // rõ đó là ước tính của xe ô tô.
+  "places.directions.vehicle_fallback"
 ] as const;
 
 export type ChatbotLogEventName = (typeof chatbotLogEvents)[number];

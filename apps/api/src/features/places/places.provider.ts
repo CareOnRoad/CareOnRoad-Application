@@ -11,12 +11,22 @@ import type {
  * without touching the orchestration, the cache, or the route layer.
  */
 export interface PlacesProvider {
-  readonly source: "google_places" | "none";
+  readonly source: "goong" | "google_places" | "mock" | "none";
   searchNearby(input: PlacesProviderInput): Promise<PlacesProviderResult>;
 }
 
 export class PlacesProviderError extends Error {
-  constructor(public readonly reason: PlacesProviderFailureReason) {
+  constructor(
+    public readonly reason: PlacesProviderFailureReason,
+    /**
+     * HTTP status của provider (nếu có).
+     *
+     * Cần cho việc phân biệt "provider từ chối request shape" (400) với
+     * "provider hỏng" (5xx): 400 là tín hiệu để thử lại với profile khác,
+     * còn 5xx thì không.
+     */
+    public readonly httpStatus?: number
+  ) {
     super(`Places provider unavailable: ${reason}`);
     this.name = "PlacesProviderError";
   }

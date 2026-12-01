@@ -70,11 +70,16 @@ thật, không có trên emulator.
   bộ và ghi rõ "chế độ offline".
 - Hết hạn mức (429) → app KHÔNG fallback, phải báo rõ người dùng đã hết lượt.
 
-## Map tab checklist (tiệm sửa xe gần nhất)
+## Map tab checklist (tiệm sửa xe gần nhất — Goong Maps)
 
-Cần **dev client / build thật** (`expo run:android`), không dùng Expo Go.
-Backend cần `GOOGLE_PLACES_API_KEY`; native cần
-`EXPO_PUBLIC_GOOGLE_MAPS_API_KEY` (Maps SDK for Android).
+Cần **dev client / build thật** (`expo run:android`), KHÔNG dùng Expo Go —
+MapLibre Native yêu cầu New Architecture + development build.
+
+Env cần có:
+- Backend (`apps/api/.env.local`): `GOONG_API_KEY` (Goong REST — backend-only),
+  tùy chọn `GOONG_MOCK_ENABLED=true` để chạy không đốt quota.
+- Mobile (`apps/mobile/.env`): `EXPO_PUBLIC_GOONG_MAPTILES_KEY` (Goong
+  Maptiles — client-side, cho nền bản đồ vector).
 
 - Mở tab "Bản đồ" (giữa tab bar) → app KHÔNG tự hỏi quyền vị trí; hiện màn
   giải thích + nút "Cho phép vị trí".
@@ -82,6 +87,9 @@ Backend cần `GOOGLE_PLACES_API_KEY`; native cần
   rider (icon mũi tên) + marker tiệm sửa xe (icon cờ vặt) + marker thợ
   CareOnRoad (icon khiên). Ba loại marker phải phân biệt được bằng ICON, không
   chỉ bằng màu.
+- **Nền bản đồ phải là Goong**: xác nhận qua network log có request tới
+  `tiles.goong.io` (không phải `maps.googleapis.com`). Ranh giới Việt Nam
+  (Hoàng Sa, Trường Sa) phải hiển thị theo đơn vị hành chính mới.
 - Từ chối quyền → hiện hướng dẫn + nút "Mở cài đặt hệ thống"; bật lại quyền
   trong Settings rồi bấm "Thử lại" → bản đồ hiện.
 - Tắt GPS → hiện "Không lấy được vị trí hiện tại" + nút "Thử lại"; không crash.
@@ -91,14 +99,24 @@ Backend cần `GOOGLE_PLACES_API_KEY`; native cần
   địa chỉ, trạng thái mở/đóng, sao + số đánh giá. Tiệm chưa có đánh giá phải hiện
   "Chưa có đánh giá" (KHÔNG phải `0`); trạng thái mở/đóng không rõ phải hiện
   "—" (KHÔNG đoán).
+  - Goong Place Detail v2 **không** trả số điện thoại / rating / giờ mở cửa →
+    nút "Gọi" phải **ẩn**, rating hiện "Chưa có đánh giá", badge giờ mở cửa
+    **không render** (không phải badge "—"). Đây là hành vi đúng theo contract
+    capability-based, KHÔNG phải bug.
 - Bấm "Gọi" (chỉ hiện khi có số điện thoại) → mở trình quay số.
-- Bấm "Chỉ đường" → mở app bản đồ; nếu thiết bị không có app bản đồ thì mở
-  web map.
-- Chạm marker → camera focus vào tiệm, sheet mở rộng.
+- Bấm "Bắt đầu dẫn đường" → mở app bản đồ của máy bằng `maps_uri` do backend
+  dựng; nếu thiết bị không có app bản đồ thì mở web map.
+- Chạm marker → camera focus vào tiệm, sheet mở rộng **và** bản đồ vẽ
+  polyline từ vị trí rider tới tiệm + chip tóm tắt km + phút.
+- Chọn tiệm khác khi tuyến cũ đang tải → tuyến cũ KHÔNG được ghi đè (sequence
+  guard).
+- Tắt `GOONG_DIRECTIONS_ENABLED` ở backend (hoặc dùng key hết hạn) → app hiện
+  thông báo không kỹ thuật và **KHÔNG vẽ polyline sai**.
 - Nút "Tìm lại khu vực này" sau khi kéo bản đồ → danh sách cập nhật theo tâm
   mới.
-- Chuyển dark mode (tab Hồ sơ → Giao diện → Tối) → bản đồ, sheet, card đổi màu
-  đúng theo token, KHÔNG còn màu sáng hardcode.
+- Chuyển dark mode (tab Hồ sơ → Giao diện → Tối) → nền bản đồ đổi sang style
+  Goong dark (`goong_map_dark.json`), sheet + card đổi màu đúng theo token,
+  KHÔNG còn màu sáng hardcode.
 - Kiểm tra cache: gọi lại endpoint trong 10 phút → response có `cached: true`.
 - Xác nhận read-only: sau khi tìm kiếm, không có service request / assignment /
   quote / payment nào được tạo; toạ độ rider không bị lưu xuống database.

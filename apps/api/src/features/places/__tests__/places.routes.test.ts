@@ -30,8 +30,12 @@ describe("nearby garages endpoint", () => {
             provider_status: "available",
             provider_message: null,
             cached: false,
-            generated_at: "2026-11-28T03:40:00.000Z"
+            mock: false,
+            generated_at: "2026-12-01T03:40:00.000Z"
           };
+        },
+        getDirections: async () => {
+          throw new Error("must not be called");
         }
       }
     });
@@ -43,7 +47,8 @@ describe("nearby garages endpoint", () => {
       radius_meters: 3000,
       provider_status: "available",
       provider_message: null,
-      cached: false
+      cached: false,
+      mock: false
     });
     expect(captured).toMatchObject({
       actor: identity,
@@ -56,6 +61,9 @@ describe("nearby garages endpoint", () => {
       authenticate: async () => identity,
       service: {
         getNearbyGarages: async () => {
+          throw new Error("service must not be called");
+        },
+        getDirections: async () => {
           throw new Error("service must not be called");
         }
       }
@@ -71,6 +79,9 @@ describe("nearby garages endpoint", () => {
       authenticate: async () => identity,
       service: {
         getNearbyGarages: async () => {
+          throw new Error("service must not be called");
+        },
+        getDirections: async () => {
           throw new Error("service must not be called");
         }
       }
@@ -91,6 +102,9 @@ describe("nearby garages endpoint", () => {
           const error = new Error("forbidden");
           Object.assign(error, { status: 403, errorCode: "FORBIDDEN", message: "forbidden" });
           throw error;
+        },
+        getDirections: async () => {
+          throw new Error("must not be called");
         }
       }
     });
@@ -98,5 +112,43 @@ describe("nearby garages endpoint", () => {
     const response = await handlers.nearby(new Request(nearbyUrl()));
     expect(response.status).toBe(403);
     expect(await response.json()).toMatchObject({ error_code: "FORBIDDEN" });
+  });
+
+  it("exposes the mock flag so the client can tell sample data from live data", async () => {
+    const handlers = createPlacesRouteHandlers({
+      authenticate: async () => identity,
+      service: {
+        getNearbyGarages: async () => ({
+          center: { latitude: 10.8231, longitude: 106.6297 },
+          radius_meters: 3000,
+          garages: [
+            {
+              id: "mock-garage-1",
+              name: "Tiem sua xe mau 1",
+              latitude: 10.8251,
+              longitude: 106.6311,
+              distance_meters: 245,
+              fields: ["distance_meters"]
+            }
+          ],
+          mechanics: [],
+          provider_status: "available",
+          provider_message: null,
+          cached: false,
+          mock: true,
+          generated_at: "2026-12-01T03:40:00.000Z"
+        })
+        ,
+        getDirections: async () => {
+          throw new Error("must not be called");
+        }
+      }
+    });
+
+    const response = await handlers.nearby(new Request(nearbyUrl()));
+    const body = await response.json();
+    expect(body.mock).toBe(true);
+    expect(body.garages[0].fields).toEqual(["distance_meters"]);
+    expect("rating" in body.garages[0]).toBe(false);
   });
 });

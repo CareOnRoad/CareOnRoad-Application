@@ -186,20 +186,42 @@ function normalizePlace(place: GooglePlace): PlacesProviderPlace | null {
   if (!name) {
     return null;
   }
-  return {
+  // Capability-based: field Google không cung cấp thì VẮNG MẶT, không phải
+  // `null`. `null` sẽ bị client hiểu là "0 sao" / "đã đóng cửa".
+  const normalized: PlacesProviderPlace = {
     id: place.id,
     name,
     latitude: place.location.latitude,
-    longitude: place.location.longitude,
-    address: place.formattedAddress?.trim() || null,
-    rating: typeof place.rating === "number" ? place.rating : null,
-    ratingCount:
-      typeof place.userRatingCount === "number" ? place.userRatingCount : null,
-    isOpen: resolveIsOpen(place),
-    phoneNumber: normalizePhoneNumber(place.nationalPhoneNumber),
-    googleMapsUri: place.googleMapsUri?.trim() || null,
-    primaryType: place.primaryType?.trim() || null
+    longitude: place.location.longitude
   };
+
+  const address = place.formattedAddress?.trim();
+  if (address) {
+    normalized.address = address;
+  }
+  if (typeof place.rating === "number") {
+    normalized.rating = place.rating;
+  }
+  if (typeof place.userRatingCount === "number") {
+    normalized.ratingCount = place.userRatingCount;
+  }
+  const isOpen = resolveIsOpen(place);
+  if (typeof isOpen === "boolean") {
+    normalized.isOpen = isOpen;
+  }
+  const phoneNumber = normalizePhoneNumber(place.nationalPhoneNumber);
+  if (phoneNumber) {
+    normalized.phoneNumber = phoneNumber;
+  }
+  const mapsUri = place.googleMapsUri?.trim();
+  if (mapsUri) {
+    normalized.mapsUri = mapsUri;
+  }
+  const primaryType = place.primaryType?.trim();
+  if (primaryType) {
+    normalized.primaryType = primaryType;
+  }
+  return normalized;
 }
 
 /**
@@ -207,27 +229,27 @@ function normalizePlace(place: GooglePlace): PlacesProviderPlace | null {
  * explicitly. When the provider omits it, the state stays `null` and the UI
  * renders a dash instead of guessing.
  */
-function resolveIsOpen(place: GooglePlace): boolean | null {
+function resolveIsOpen(place: GooglePlace): boolean | undefined {
   if (place.businessStatus && place.businessStatus !== "OPERATIONAL") {
     return false;
   }
   const openNow = place.currentOpeningHours?.openNow;
-  return typeof openNow === "boolean" ? openNow : null;
+  return typeof openNow === "boolean" ? openNow : undefined;
 }
 
 /**
  * Keep only the digits and an optional leading `+` so the value can be used
  * in a `tel:` deep link.
  */
-function normalizePhoneNumber(raw: string | undefined): string | null {
+function normalizePhoneNumber(raw: string | undefined): string | undefined {
   const trimmed = raw?.trim();
   if (!trimmed) {
-    return null;
+    return undefined;
   }
   const hasPlus = trimmed.startsWith("+");
   const digits = trimmed.replace(/\D/g, "");
   if (!digits) {
-    return null;
+    return undefined;
   }
   return hasPlus ? `+${digits}` : digits;
 }

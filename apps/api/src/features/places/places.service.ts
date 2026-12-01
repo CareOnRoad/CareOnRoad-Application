@@ -13,8 +13,10 @@ import {
   PROVIDER_MESSAGES,
   type CareOnRoadMechanicMarker,
   type NearbyGarage,
+  type NearbyGarageOptionalField,
   type NearbyGarageResult,
   type PlacesProviderFailureReason,
+  type PlacesProviderPlace,
   type PlacesProviderStatus
 } from "./places.types";
 
@@ -201,12 +203,19 @@ export class PlacesService {
           ? null
           : PROVIDER_MESSAGES[cached.value.status],
       cached: wasCached,
+      mock: this.provider.source === "mock",
       generated_at: generatedAt.toISOString()
     };
   }
 
+  /**
+   * Chuẩn hoá provider place thành garage theo capability contract.
+   *
+   * Field provider KHÔNG cung cấp thì KHÔNG có trong object (không phải
+   * `null`, không phải `0`). `fields` liệt kê đúng những gì có mặt.
+   */
   private toGarages(
-    places: ProviderSnapshot["places"],
+    places: readonly PlacesProviderPlace[],
     center: GeoPoint
   ): NearbyGarage[] {
     const seen = new Set<string>();
@@ -216,25 +225,62 @@ export class PlacesService {
         continue;
       }
       seen.add(place.id);
-      garages.push({
+
+      const fields: NearbyGarageOptionalField[] = [];
+      const garage: NearbyGarage = {
         id: place.id,
         name: place.name,
         latitude: place.latitude,
         longitude: place.longitude,
-        address: place.address,
-        distance_meters: distanceMeters(center, {
-          latitude: place.latitude,
-          longitude: place.longitude
-        }),
-        rating: place.rating,
-        rating_count: place.ratingCount,
-        is_open: place.isOpen,
-        phone_number: place.phoneNumber,
-        google_maps_uri: place.googleMapsUri,
-        primary_type: place.primaryType
-      });
+        distance_meters:
+          typeof place.distanceMeters === "number" &&
+          Number.isFinite(place.distanceMeters)
+            ? Math.round(place.distanceMeters)
+            : distanceMeters(center, {
+                latitude: place.latitude,
+                longitude: place.longitude
+              }),
+        fields
+      };
+      fields.push("distance_meters");
+
+      if (typeof place.address === "string" && place.address.trim()) {
+        garage.address = place.address;
+        fields.push("address");
+      }
+      if (typeof place.rating === "number" && Number.isFinite(place.rating)) {
+        garage.rating = place.rating;
+        fields.push("rating");
+      }
+      if (
+        typeof place.ratingCount === "number" &&
+        Number.isFinite(place.ratingCount)
+      ) {
+        garage.rating_count = place.ratingCount;
+        fields.push("rating_count");
+      }
+      if (typeof place.isOpen === "boolean") {
+        garage.is_open = place.isOpen;
+        fields.push("is_open");
+      }
+      if (typeof place.phoneNumber === "string" && place.phoneNumber.trim()) {
+        garage.phone_number = place.phoneNumber;
+        fields.push("phone_number");
+      }
+      if (typeof place.mapsUri === "string" && place.mapsUri.trim()) {
+        garage.maps_uri = place.mapsUri;
+        fields.push("maps_uri");
+      }
+      if (typeof place.primaryType === "string" && place.primaryType.trim()) {
+        garage.primary_type = place.primaryType;
+        fields.push("primary_type");
+      }
+
+      garages.push(garage);
     }
-    return garages.sort((left, right) => left.distance_meters - right.distance_meters);
+    return garages.sort(
+      (left, right) => left.distance_meters - right.distance_meters
+    );
   }
 
   private async loadMechanicMarkers(
@@ -274,19 +320,7 @@ export class PlacesService {
 
 type ProviderSnapshot = {
   status: PlacesProviderStatus;
-  places: {
-    id: string;
-    name: string;
-    latitude: number;
-    longitude: number;
-    address: string | null;
-    rating: number | null;
-    ratingCount: number | null;
-    isOpen: boolean | null;
-    phoneNumber: string | null;
-    googleMapsUri: string | null;
-    primaryType: string | null;
-  }[];
+  places: PlacesProviderPlace[];
 };
 
 export type { CachedPlacesValue };

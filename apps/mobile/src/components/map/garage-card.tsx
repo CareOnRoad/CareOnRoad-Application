@@ -3,17 +3,25 @@
  *
  * Hiển thị: tên, khoảng cách, địa chỉ, trạng thái mở/đóng, sao + số đánh giá,
  * nút gọi (chỉ khi có `phone_number`) và nút chỉ đường.
+ *
+ * Contract là CAPABILITY-BASED: provider (Goong Place Detail v2) không tài liệu
+ * `phone` / `rating` / `opening_hours`, nên backend VẮNG field không có thay vì
+ * trả `null` hay `0`. Vì vậy mỗi affordance chỉ render khi field thực sự có
+ * mặt — không bao giờ hiện "0 sao" hay nút gọi không dùng được.
  */
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Navigation, Phone, Star } from 'lucide-react-native';
 
-import { useThemeColors } from '@/contexts/theme-context';
 import {
-  formatDistanceLabel,
-  formatOpenLabel,
-  formatRatingLabel,
-} from '@/lib/map-markers';
+  hasAddress,
+  hasCallAction,
+  hasOpenBadge,
+  openLabelFor,
+  ratingLabelFor,
+} from '@/components/map/garage-card.logic';
+import { useThemeColors } from '@/contexts/theme-context';
+import { formatDistanceLabel } from '@/lib/map-markers';
 import type { NearbyGarage } from '@/lib/places-service';
 
 export function GarageCard({
@@ -27,12 +35,19 @@ export function GarageCard({
   selected?: boolean;
   onPress?: () => void;
   onCall?: (phone: string) => void;
-  onDirections?: (latitude: number, longitude: number) => void;
+  /**
+   * Mở app bản đồ của máy tới garage.
+   *
+   * Callback nhận nguyên `garage` (không phải toạ độ) vì deep-link do backend
+   * dựng sẵn trong `maps_uri` — client dùng đúng URL đó thay vì tự chế.
+   */
+  onDirections?: (garage: NearbyGarage) => void;
 }) {
   const colors = useThemeColors();
-  const openLabel = formatOpenLabel(garage.is_open);
-  const ratingLabel = formatRatingLabel(garage.rating, garage.rating_count);
-  const hasPhone = Boolean(garage.phone_number && garage.phone_number.trim());
+  const showOpenBadge = hasOpenBadge(garage);
+  const openLabel = openLabelFor(garage);
+  const ratingLabel = ratingLabelFor(garage);
+  const canCall = hasCallAction(garage);
 
   return (
     <Pressable
@@ -62,42 +77,40 @@ export function GarageCard({
           </Text>
         </View>
 
-        <View
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: 4,
-            paddingHorizontal: 8,
-            paddingVertical: 4,
-            borderRadius: 12,
-            backgroundColor:
-              garage.is_open === true
-                ? `${colors.success}1A`
-                : garage.is_open === false
-                  ? `${colors.mutedForeground}1A`
-                  : colors.muted,
-          }}
-        >
-          {garage.is_open !== null && garage.is_open !== undefined ? (
+        {showOpenBadge ? (
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 4,
+              paddingHorizontal: 8,
+              paddingVertical: 4,
+              borderRadius: 12,
+              backgroundColor:
+                garage.is_open === true
+                  ? `${colors.success}1A`
+                  : `${colors.mutedForeground}1A`,
+            }}
+          >
             <Star
               size={12}
               color={garage.is_open ? colors.success : colors.mutedForeground}
               strokeWidth={2}
             />
-          ) : null}
-          <Text
-            style={{
-              color: garage.is_open ? colors.success : colors.mutedForeground,
-              fontSize: 11,
-              fontWeight: '600',
-            }}
-          >
-            {openLabel}
-          </Text>
-        </View>
+            <Text
+              style={{
+                color: garage.is_open ? colors.success : colors.mutedForeground,
+                fontSize: 11,
+                fontWeight: '600',
+              }}
+            >
+              {openLabel}
+            </Text>
+          </View>
+        ) : null}
       </View>
 
-      {garage.address ? (
+      {hasAddress(garage) ? (
         <Text numberOfLines={2} style={{ color: colors.mutedForeground, fontSize: 12 }}>
           {garage.address}
         </Text>
@@ -111,11 +124,11 @@ export function GarageCard({
       </View>
 
       <View style={{ flexDirection: 'row', gap: 8, marginTop: 4 }}>
-        {hasPhone ? (
+        {canCall && garage.phone_number ? (
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={`Gọi ${garage.name}`}
-            onPress={() => garage.phone_number && onCall?.(garage.phone_number)}
+            onPress={() => onCall?.(garage.phone_number as string)}
             style={{
               flexDirection: 'row',
               alignItems: 'center',
@@ -135,8 +148,8 @@ export function GarageCard({
 
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`Chỉ đường tới ${garage.name}`}
-          onPress={() => onDirections?.(garage.latitude, garage.longitude)}
+          accessibilityLabel={`Bắt đầu dẫn đường tới ${garage.name}`}
+          onPress={() => onDirections?.(garage)}
           style={{
             flexDirection: 'row',
             alignItems: 'center',
@@ -149,7 +162,7 @@ export function GarageCard({
         >
           <Navigation size={14} color={colors.foreground} strokeWidth={2} />
           <Text style={{ color: colors.foreground, fontSize: 12, fontWeight: '600' }}>
-            Chỉ đường
+            Bắt đầu dẫn đường
           </Text>
         </Pressable>
       </View>

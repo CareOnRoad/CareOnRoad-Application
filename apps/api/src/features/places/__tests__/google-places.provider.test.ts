@@ -99,12 +99,15 @@ describe("GooglePlacesProvider", () => {
 
     const result = await provider.searchNearby(input);
     const sparse = result.places[1]!;
-    expect(sparse.rating).toBeNull();
-    expect(sparse.ratingCount).toBeNull();
-    expect(sparse.address).toBeNull();
-    expect(sparse.phoneNumber).toBeNull();
-    expect(sparse.isOpen).toBeNull();
-    expect(sparse.primaryType).toBeNull();
+    // Capability contract: field provider không cung cấp thì VẮNG MẶT, không
+    // phải `null` — vì `null` sẽ bị client hiểu là "0 sao" / "đã đóng cửa".
+    expect(sparse.rating).toBeUndefined();
+    expect(sparse.ratingCount).toBeUndefined();
+    expect(sparse.address).toBeUndefined();
+    expect(sparse.phoneNumber).toBeUndefined();
+    expect(sparse.isOpen).toBeUndefined();
+    expect(sparse.primaryType).toBeUndefined();
+    expect(sparse.mapsUri).toBeUndefined();
   });
 
   it.each([

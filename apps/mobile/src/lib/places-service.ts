@@ -2,10 +2,16 @@
  * Client wrapper cho endpoint tìm tiệm sửa xe gần nhất.
  *
  * Backend contract: `GET /api/v1/places/nearby?lat=&lng=&radius=`
- * (xem `specs/023-mobile-map-garage-nearby/contracts/nearby-garages.openapi.yaml`).
+ * (xem `specs/024-mobile-map-goong-migration/contracts/nearby-garages.openapi.yaml`).
  *
  * Endpoint là read-only: không tạo service request, assignment, quote hay
  * payment, và không lưu toạ độ rider vào database.
+ *
+ * Provider chính thức là Goong Maps (goong.io). Goong Place Detail v2 KHÔNG
+ * tài liệu `phone` / `rating` / `opening_hours`, nên contract là
+ * CAPABILITY-BASED: field provider không cung cấp thì VẮNG MẶT khỏi object
+ * (không phải `null`, không phải `0`), và `fields` liệt kê đúng những gì
+ * thực sự có.
  */
 import { apiGet } from '@/lib/api';
 
@@ -18,19 +24,37 @@ export type PlacesProviderStatus =
   | 'unavailable'
   | 'invalid_response';
 
+/**
+ * Optional field của một garage.
+ */
+export type NearbyGarageOptionalField =
+  | 'address'
+  | 'rating'
+  | 'rating_count'
+  | 'is_open'
+  | 'phone_number'
+  | 'maps_uri'
+  | 'primary_type'
+  | 'distance_meters';
+
 export interface NearbyGarage {
   id: string;
   name: string;
   latitude: number;
   longitude: number;
-  address: string | null;
   distance_meters: number;
-  rating: number | null;
-  rating_count: number | null;
-  is_open: boolean | null;
-  phone_number: string | null;
-  google_maps_uri: string | null;
-  primary_type: string | null;
+  /** Chỉ có mặt khi provider cung cấp địa chỉ. */
+  address?: string;
+  /** Chỉ có mặt khi provider cung cấp điểm đánh giá (0..5). */
+  rating?: number;
+  rating_count?: number;
+  is_open?: boolean;
+  phone_number?: string;
+  /** Deep-link mở app bản đồ của máy. */
+  maps_uri?: string;
+  primary_type?: string;
+  /** Danh sách optional field thực sự có mặt trên garage này. */
+  fields?: NearbyGarageOptionalField[];
 }
 
 export interface CareOnRoadMechanicMarker {
@@ -53,6 +77,8 @@ export interface NearbyGarageResult {
   provider_status: PlacesProviderStatus;
   provider_message: string | null;
   cached: boolean;
+  /** True khi dữ liệu đến từ mock provider của backend. */
+  mock: boolean;
   generated_at: string;
 }
 
@@ -79,5 +105,6 @@ export async function fetchNearbyGarages(params: {
     ...res,
     garages: res.garages ?? [],
     mechanics: res.mechanics ?? [],
+    mock: res.mock ?? false,
   };
 }

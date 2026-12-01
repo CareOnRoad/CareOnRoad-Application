@@ -541,7 +541,7 @@ Chat AI · Nhắc nhở · Hồ sơ.
 | `(tabs)/reminders.tsx` (mới) | Tab Nhắc nhở: mẫu nhắc bảo dưỡng theo linh kiện (gói Advance/VIP) + lịch nhắc tự do (snooze / bật-tắt / đánh dấu "Đã làm"). Hỗ trợ `?reminderId=` deep-link. |
 | `reminders/create.tsx` (mới) | Màn tạo lịch nhắc tự do: xe + tiêu đề + ghi chú + ngày giờ + chu kỳ lặp → `POST /api/v1/reminders`. |
 | `(tabs)/profile.tsx` | "Ngôn ngữ" và "Trung tâm hỗ trợ" → `NavRow disabled` + badge "Sắp có". **"Giao diện" (dark mode) vẫn hoạt động** — dùng `ThemeModeRow` 3 lựa chọn (Hệ thống / Sáng / Tối), KHÔNG được đổi thành `NavRow disabled`. |
-| `(tabs)/map.tsx` (mới) | Tab **Bản đồ** — vị trí rider + tiệm sửa xe gần nhất (Google Places) + thợ CareOnRoad. Chi tiết ở mục 4.23. |
+| `(tabs)/map.tsx` (mới) | Tab **Bản đồ** — vị trí rider + tiệm sửa xe gần nhất (**Goong Maps** + MapLibre) + thợ CareOnRoad + chỉ đường. Chi tiết ở mục 4.23. |
 | `notifications.tsx` | Lọc bỏ category `service_request` / `assignment` / `quote` / `payment` khỏi inbox rider (`isVisibleForRider()` trong `src/lib/notifications-service.ts`). |
 
 **Token & accessibility (đã sửa):**
@@ -660,7 +660,7 @@ Chat AI · Nhắc nhở · Hồ sơ.
   `text-primaryForeground` KHÔNG tồn tại trong Tailwind nên class bị strip
   (không có style).
 
-### 4.23. Tab Bản đồ — tiệm sửa xe gần nhất (2026-11)
+### 4.23. Tab Bản đồ — tiệm sửa xe gần nhất (Goong Maps, 2026-12)
 - **Tab `map`** ở `app/rider/(tabs)/map.tsx`, đặt **giữa** tab bar (index,
   vehicles, **map**, chat, reminders, profile) → icon `MapPinned`.
 - **Chỉ rider.** Backend `GET /api/v1/places/nearby` kiểm tra role `rider`.
@@ -671,7 +671,38 @@ Chat AI · Nhắc nhở · Hồ sơ.
     (giới hạn theo package name + SHA-1), đọc trong `app.config.ts` qua
     `process.env`. Không hardcode literal trong `app.json` (sẽ tới manifest
     nguyên văn → bản đồ trắng).
-- **Truyền key vào app (Gradle manifest placeholder — Option A):**
+- **Provider là Goong Maps (goong.io), KHÔNG phải Google Places:**
+  - Nền bản đồ hiển thị đúng đường biên hành chính Việt Nam (Hoàng Sa,
+    Trường Sa với đơn vị hành chính mới) — đây là lý do chính của việc
+    chuyển đổi.
+  - Dữ liệu POI sửa xe ở Việt Nam phong phú hơn.
+  - Free Tier: 30.000 REST request/tháng, ~1.000 map load/tháng, 5 req/s.
+- **Engine bản đồ là MapLibre Native** (`@maplibre/maplibre-react-native@11.5.2`),
+  KHÔNG phải `react-native-maps`:
+  - Style vector chính thức của Goong: `goong_map_web.json` (light) và
+    `goong_map_dark.json` (dark), chọn theo theme hiện hành.
+  - Style URL dựng bởi `src/lib/goong-map-style.ts`
+    (`goongMapStyleUrl`, `goongMapStyleIdForScheme`).
+  - `react-native-maps` **vẫn còn trong `package.json`** để rollback dễ dàng,
+    nhưng KHÔNG được import ở bất kỳ đâu trong `src/` hay `app/`. Gate:
+    `src/lib/__tests__/no-react-native-maps.test.mts`.
+  - MapLibre v11 **yêu cầu New Architecture + development build** → Map tab
+    KHÔNG chạy được trong Expo Go. Phải dùng dev build (`expo run:android`).
+- **Secret isolation (quan trọng):**
+  - `GOONG_API_KEY` là **backend-only** (ở `apps/api/.env.local`) — KHÔNG BAO GIỚ
+    đưa vào mobile. Nó dùng cho Goong REST (autocomplete / place detail /
+    direction).
+  - `EXPO_PUBLIC_GOONG_MAPTILES_KEY` là **client-side key** cho nền bản đồ
+    vector. Nó KHÔNG phải secret (giống Google Maps SDK key cũ): bị giới hạn
+    theo domain / tầng sử dụng và được phép xuất hiện trong JS bundle.
+  - Bản đồ Goong tải style bằng URL có query `api_key` → **KHÔNG** cần ghi key
+    vào `AndroidManifest.xml` (khác Google Maps SDK key).
+  - `app.config.ts` copy `GOONG_MAPTILES_KEY` → `EXPO_PUBLIC_GOONG_MAPTILES_KEY`
+    lúc config được evaluate (cùng process với Metro/EAS Build), nên một
+    secret EAS là đủ cho cả JS bundle lẫn `isMapConfigured()`.
+  - `EXPO_PUBLIC_GOOGLE_MAPS_API_KEY` / `GOOGLE_MAPS_API_KEY` chỉ còn lại để
+    ROLLBACK — Map tab KHÔNG dùng.
+- **Truyền key Google Maps vào app (Gradle manifest placeholder) — CHỈ ĐỂ ROLLBACK:**
   Vì `android/` được commit nên EAS Build **không** chạy `expo prebuild`, và
   config plugin `react-native-maps` không được apply → manifest sẽ không có
   `com.google.android.geo.API_KEY` nếu không xử lý riêng.
@@ -685,24 +716,58 @@ Chat AI · Nhắc nhở · Hồ sơ.
   - **Một secret EAS là đủ:** `app.config.ts` copy
     `GOOGLE_MAPS_API_KEY` → `EXPO_PUBLIC_GOOGLE_MAPS_API_KEY` lúc config được
     evaluate (cùng process với Metro/EAS Build), nên Metro inline giá trị đó
-    vào JS bundle. Nếu không copy, Gradle có key trong manifest nhưng JS vẫn
-    tưởng chưa cấu hình → Map tab hiện "chưa cấu hình".
+    vào JS bundle.
   - Gate: `scripts/check-android-prebuild.cjs` + test
     `src/lib/__tests__/map-config.test.mts`.
+  - **Goong KHÔNG cần cơ chế này:** style vector tải bằng URL có query
+    `api_key`, không ghi vào manifest.
 - **Cấu trúc:**
   - `src/lib/map-permissions.ts` — state machine quyền vị trí
     (`unknown | undetermined | granted | denied | unavailable`).
   - `src/lib/map-directions.ts` — `buildDirectionsUrl` (`google.navigation:`),
     `buildWebDirectionsUrl` (fallback), `buildTelUrl`, `openDirections`,
-    `openDialer`.
+    `openDialer`, `buildMapsUri`, `openMapsUri`.
+    - `buildMapsUri`/`openMapsUri` dùng `maps_uri` do **backend** dựng sẵn
+      (provider-neutral): backend biết provider đang chạy nên URI đúng với
+      app bản đồ tương ứng; client KHÔNG tự chế URL.
   - `src/lib/map-markers.ts` — helper **thuần** (không import RN để test
     được): `buildMarkerData`, `formatDistanceLabel`, `formatRatingLabel`,
     `formatOpenLabel`.
   - `src/lib/places-service.ts` — client wrapper gọi `/api/v1/places/nearby`.
+  - `src/lib/place-directions-service.ts` — client wrapper gọi
+    `/api/v1/places/directions` (dùng chung `apiGet` của project).
+  - `src/lib/goong-map-style.ts` — dựng URL style vector Goong.
   - `src/hooks/use-nearby-garages.ts` — quyền + GPS + fetch + sequence guard.
+  - `src/hooks/use-place-directions.ts` — tải tuyến đường + sequence guard +
+    `clear()` khi đổi tiệm.
   - `src/components/map/*` — `garage-marker.tsx`, `garage-map.tsx`,
-    `garage-card.tsx`, `garage-sheet.tsx`, `garage-sheet-drag-handle.tsx`,
-    `garage-sheet.logic.ts`, `map-permission-gate.tsx`.
+    `garage-card.tsx`, `garage-card.logic.ts`, `garage-sheet.tsx`,
+    `garage-sheet-drag-handle.tsx`, `garage-sheet.logic.ts`,
+    `map-permission-gate.tsx`, `route-overlay.tsx`, `route-overlay.logic.ts`.
+- **Contract là CAPABILITY-BASED:**
+  Goong Place Detail v2 KHÔNG tài liệu `phone` / `rating` / `opening_hours`, nên
+  backend **VẮNG** field không có thay vì trả `null` hay `0`. Response kèm
+  mảng `fields` liệt kê đúng những gì thực sự có.
+  - `src/components/map/garage-card.logic.ts` — helper **thuần**:
+    `hasCallAction`, `hasAddress`, `ratingLabelFor`, `openLabelFor`,
+    `hasOpenBadge`. Nút "Gọi" chỉ hiện khi có `phone_number` thật.
+  - "Chưa có đánh giá" ≠ `0`; khoảng cách dùng **dấu phẩy** (`1,2 km`);
+    trạng thái mở/đóng **không xác định → `"—"`**, KHÔNG đoán.
+- **Chỉ đường (Goong Direction):**
+  - Backend `GET /api/v1/places/directions?from_lat=&from_lng=&to_lat=&to_lng=&vehicle=`
+    trả polyline **đã giải mã** thành mảng `[lng, lat]` (thứ tự GeoJSON),
+    kèm `distance_meters` + `duration_seconds`.
+  - `vehicle = "motorcycle"` mặc định; provider từ chối thì backend fallback
+    sang `car` và gắn cờ `vehicle_fallback`.
+  - Lỗi provider KHÔNG phải lỗi mạng: backend trả HTTP 200 với
+    `provider_status` khác `available` + `provider_message` tiếng Việt an toàn.
+    Client hiển thị đúng thông điệp đó và **KHÔNG vẽ polyline sai**.
+  - `src/components/map/route-overlay.tsx` — `RouteLine` (`GeoJSONSource` +
+    2 `LineLayer`: casing trắng + line màu) là CHILD của `<Map>`;
+    `RouteSummaryChip` (km + phút) là overlay RN nằm **NGOÀI** `<Map>`.
+  - `src/components/map/route-overlay.logic.ts` — helper thuần:
+    `formatRouteDistanceLabel`, `formatRouteDurationLabel`,
+    `routeCoordinatesToGeoJson`.
 - **Bottom sheet (Reanimated + gesture-handler):**
   - `src/components/map/garage-sheet.logic.ts` — helper **thuần** (không import
     RN để test được bằng `node --test`): `garageSheetHeightFor`,
@@ -726,18 +791,16 @@ Chat AI · Nhắc nhở · Hồ sơ.
   - Lỗi provider và "không tìm thấy" là hai thông điệp KHÁC NHAU: banner
     lỗi + nút "Thử lại" khi provider lỗi; empty state chỉ khi provider
     `available` nhưng không có kết quả.
-- **Graceful degradation (FR-020):** `isMapConfigured()` trong
-  `src/lib/config.ts` trả `false` khi `EXPO_PUBLIC_GOOGLE_MAPS_API_KEY` rỗng →
+- **Graceful degradation (FR-031):** `isMapConfigured()` trong
+  `src/lib/config.ts` trả `false` khi `EXPO_PUBLIC_GOONG_MAPTILES_KEY` rỗng →
   tab hiện "Bản đồ đang được cấu hình" thay vì lưới trắng, **nhưng bottom
   sheet danh sách vẫn chạy** (backend độc lập với Maps SDK).
 - **Quy tắc UI bắt buộc:**
-  - Marker phân biệt bằng **ICON** (không chỉ màu) — FR-025. `rider` →
+  - Marker phân biệt bằng **ICON** (không chỉ màu) — FR-022. `rider` →
     `navigation`, `garage` → `wrench`, `mechanic` → `shield` (thợ đang bận →
     `shield-off` + màu muted).
-  - "Chưa có đánh giá" ≠ `0`; khoảng cách dùng **dấu phẩy** (`1,2 km`).
-  - Trạng thái mở/đóng **không xác định → `"—"`**, KHÔNG đoán.
   - Không tự hỏi quyền lúc mount — user phải bấm nút chủ động.
-  - Bottom sheet dùng `FlatList` (KHÔNG `ScrollView` dài đè lên `MapView`).
+  - Bottom sheet dùng `FlatList` (KHÔNG `ScrollView` dài đè lên bản đồ).
   - Màu đi qua token của app (`useThemeColors()`), không hardcode hex.
 - **Read-only:** không tạo service request / assignment / quote / payment; không
   lưu toạ độ rider xuống database.
@@ -773,7 +836,8 @@ Quét QR bằng Expo Go. Nếu đổi WiFi/máy → chạy lại `pnpm.cmd start
   - `EXPO_PUBLIC_SUPABASE_URL`
   - `EXPO_PUBLIC_SUPABASE_ANON_KEY` (publishable key only)
   - `EXPO_PUBLIC_API_BASE_URL_OVERRIDE` (set qua `pnpm start:lan`)
-  - `EXPO_PUBLIC_GOOGLE_MAPS_API_KEY` (Maps SDK for Android, giới hạn package + SHA-1)
+  - `EXPO_PUBLIC_GOONG_MAPTILES_KEY` (Goong Maptiles key — client-side, cho
+    nền bản đồ vector; KHÔNG phải secret)
 - `apps/api/.env.local`:
   - `SUPABASE_URL`, `SUPABASE_JWT_ISSUER`, `SUPABASE_JWT_AUDIENCE`,
     `SUPABASE_JWKS_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`
@@ -781,7 +845,7 @@ Quét QR bằng Expo Go. Nếu đổi WiFi/máy → chạy lại `pnpm.cmd start
   - `INTERNAL_WORKER_SECRET`
   - `GEMINI_API_KEY`, `GEMINI_MODEL`
   - `PAYS_*` cho payOS payment
-  - `GOOGLE_PLACES_API_KEY` (Places API New — **backend-only**)
+  - `GOONG_API_KEY` (Goong REST — **backend-only**)
 
 ## 6. Build / verify
 

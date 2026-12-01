@@ -68,7 +68,9 @@
         "APP_VARIANT": "production",
         "EXPO_PUBLIC_API_BASE_URL": "https://careonroad.dpdns.org",
         "EXPO_PUBLIC_SUPABASE_URL": "https://lwgwprxjyemihlkspgjc.supabase.co",
-        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_cJYGJMZR6ETtZcKuWP7uww_1KYSXFgd"
+        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_cJYGJMZR6ETtZcKuWP7uww_1KYSXFgd",
+        "EXPO_PUBLIC_GOONG_MAPTILES_KEY": "6jGMlbTEgpmo2BWwDWf3VUtiWyZd5IeDNfJS1Ch6"
+
       },
       "android": {
         "buildType": "app-bundle"
@@ -82,7 +84,9 @@
         "APP_VARIANT": "production",
         "EXPO_PUBLIC_API_BASE_URL": "https://careonroad.dpdns.org",
         "EXPO_PUBLIC_SUPABASE_URL": "https://lwgwprxjyemihlkspgjc.supabase.co",
-        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_cJYGJMZR6ETtZcKuWP7uww_1KYSXFgd"
+        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_cJYGJMZR6ETtZcKuWP7uww_1KYSXFgd",
+        "EXPO_PUBLIC_GOONG_MAPTILES_KEY": "6jGMlbTEgpmo2BWwDWf3VUtiWyZd5IeDNfJS1Ch6"
+
       },
       "android": {
         "buildType": "apk"

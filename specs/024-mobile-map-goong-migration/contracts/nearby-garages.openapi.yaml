@@ -1,0 +1,422 @@
+openapi: 3.1.0
+info:
+  title: CareOnRoad — Nearby Repair Garages
+  version: 2.0.0
+  description: >-
+    Read-only discovery of nearby motorcycle repair shops and garages for the
+    CareOnRoad rider mobile app.
+
+    The endpoint proxies **Goong Maps** (Autocomplete + Place Detail) so the
+    provider REST key never reaches the mobile bundle. The map basemap itself
+    is rendered by the mobile app from Goong's official vector styles.
+
+    The response also carries the project's own available mechanics, read from
+    the existing mechanic records, so the rider sees the in-house CareOnRoad
+    network alongside third-party garages in a single round trip.
+
+    This operation is read-only. It creates no service request, assignment,
+    quote, or payment, and it persists nothing.
+  x-scope:
+    - apps/api
+    - apps/mobile
+  mobile-only: true
+  web-touched: false
+  supersedes:
+    - specs/023-mobile-map-garage-nearby/contracts/nearby-garages.openapi.yaml
+
+servers:
+  - url: /api/v1
+
+paths:
+  /places/nearby:
+    get:
+      operationId: getNearbyGarages
+      summary: Find nearby repair garages and CareOnRoad mechanics
+      description: >-
+        Returns repair shops and garages within the requested radius of the
+        given coordinate, plus the project's own available mechanics.
+
+        Provider failures do not fail the request. The response carries a
+        `provider_status` describing what happened and a rider-safe Vietnamese
+        `provider_message`. Only input-validation and authentication failures
+        return a non-2xx status.
+
+        The garage object is **capability-based**: an optional field is present
+        only when the active provider actually supplied it. A field that is
+        absent means "the provider did not tell us", which is different from
+        "rated 0" or "closed".
+      tags:
+        - places
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: lat
+          in: query
+          required: true
+          description: Latitude of the search centre.
+          schema:
+            type: number
+            format: double
+            minimum: -90
+            maximum: 90
+          example: 10.8231
+        - name: lng
+          in: query
+          required: true
+          description: Longitude of the search centre.
+          schema:
+            type: number
+            format: double
+            minimum: -180
+            maximum: 180
+          example: 106.6297
+        - name: radius
+          in: query
+          required: false
+          description: >-
+            Search radius in metres. Snapped to the nearest supported bucket
+            (1000, 2000, 3000, 5000, 10000). Defaults to 3000.
+          schema:
+            type: integer
+            default: 3000
+            minimum: 1000
+            maximum: 10000
+          example: 3000
+      responses:
+        '200':
+          description: >-
+            Search completed. `provider_status` describes the provider outcome.
+            `garages` and `mechanics` may be empty.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NearbyGarageResult'
+              examples:
+                available:
+                  summary: Provider returned results
+                  value:
+                    center:
+                      latitude: 10.8231
+                      longitude: 106.6297
+                    radius_meters: 3000
+                    garages:
+                      - id: lqtHcLCBkwdsiW1Vllir7TVywQSWmXb
+                        name: Tiệm sửa xe Minh Phát
+                        latitude: 10.8251
+                        longitude: 106.6311
+                        distance_meters: 245
+                        address: 123 Nguyễn Văn Cừ, Bồ Đề, TP. Hồ Chí Minh
+                        maps_uri: google.navigation:q=10.8251,106.6311&mode=d
+                        primary_type: establishment
+                        fields:
+                          - address
+                          - distance_meters
+                          - maps_uri
+                          - primary_type
+                    mechanics:
+                      - id: 8f0c1e2a-0000-4000-8000-000000000001
+                        name: An Nguyễn
+                        latitude: 10.8261
+                        longitude: 106.6333
+                        distance_meters: 410
+                        rating_avg: 4.8
+                        rating_count: 37
+                        is_available: true
+                        profile_status: active
+                    provider_status: available
+                    provider_message: null
+                    cached: false
+                    mock: false
+                    generated_at: '2026-12-01T03:40:00.000Z'
+                noCapabilityFields:
+                  summary: >-
+                    Provider returned a place without an address, rating, phone
+                    number or open state. The optional fields are absent, not
+                    null and not zero.
+                  value:
+                    center:
+                      latitude: 10.8231
+                      longitude: 106.6297
+                    radius_meters: 3000
+                    garages:
+                      - id: lqtHcLCBkwdsiW1Vllir7TVywQSWmXb
+                        name: Tiệm sửa xe Minh Phát
+                        latitude: 10.8251
+                        longitude: 106.6311
+                        distance_meters: 245
+                        fields:
+                          - distance_meters
+                    mechanics: []
+                    provider_status: available
+                    provider_message: null
+                    cached: false
+                    mock: false
+                    generated_at: '2026-12-01T03:40:00.000Z'
+                mockMode:
+                  summary: Backend runs in mock mode (no provider key consumed)
+                  value:
+                    center:
+                      latitude: 10.8231
+                      longitude: 106.6297
+                    radius_meters: 3000
+                    garages:
+                      - id: mock-garage-1
+                        name: Tiệm sửa xe mẫu 1
+                        latitude: 10.8251
+                        longitude: 106.6311
+                        distance_meters: 245
+                        fields:
+                          - distance_meters
+                    mechanics: []
+                    provider_status: available
+                    provider_message: null
+                    cached: false
+                    mock: true
+                    generated_at: '2026-12-01T03:40:00.000Z'
+                providerDisabled:
+                  summary: Provider is not configured on the backend
+                  value:
+                    center:
+                      latitude: 10.8231
+                      longitude: 106.6297
+                    radius_meters: 3000
+                    garages: []
+                    mechanics: []
+                    provider_status: disabled
+                    provider_message: >-
+                      Tính năng tìm tiệm sửa xe đang được cấu hình. Vui lòng thử lại sau.
+                    cached: false
+                    mock: false
+                    generated_at: '2026-12-01T03:40:00.000Z'
+                quotaExceeded:
+                  summary: Provider monthly quota exhausted
+                  value:
+                    center:
+                      latitude: 10.8231
+                      longitude: 106.6297
+                    radius_meters: 3000
+                    garages: []
+                    mechanics: []
+                    provider_status: quota_exceeded
+                    provider_message: >-
+                      Đã vượt giới hạn tìm kiếm hôm nay. Vui lòng thử lại sau.
+                    cached: false
+                    mock: false
+                    generated_at: '2026-12-01T03:40:00.000Z'
+        '400':
+          description: Invalid coordinates or radius
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+              example:
+                error_code: INVALID_INPUT
+                message: Toa do lat/lng khong hop le hoac ban kinh nam ngoai pham vi cho phep.
+        '401':
+          description: Missing or invalid access token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '403':
+          description: Authenticated actor is not a rider
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '429':
+          description: Too many searches from this rider
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Supabase access token.
+
+  schemas:
+    GeoPoint:
+      type: object
+      required: [latitude, longitude]
+      properties:
+        latitude:
+          type: number
+          format: double
+        longitude:
+          type: number
+          format: double
+
+    NearbyGarage:
+      type: object
+      required:
+        - id
+        - name
+        - latitude
+        - longitude
+        - distance_meters
+        - fields
+      description: >-
+        A repair garage, normalized to a provider-neutral shape.
+
+        Optional properties are **absent** when the active provider did not
+        supply them. They are never sent as `null` and never defaulted to `0`
+        or `false`. `fields` lists the optional properties this object
+        actually carries, so a client can decide which affordances to render
+        without probing for `undefined`.
+      properties:
+        id:
+          type: string
+          description: Provider place id. Stable deduplication key.
+        name:
+          type: string
+        latitude:
+          type: number
+          format: double
+        longitude:
+          type: number
+          format: double
+        distance_meters:
+          type: number
+          description: >-
+            Provider-reported distance when available, otherwise the locally
+            computed straight-line distance. Always present.
+        address:
+          type: string
+          description: Present only when the provider supplied an address.
+        rating:
+          type: number
+          minimum: 0
+          maximum: 5
+          description: Present only when the provider supplied a rating.
+        rating_count:
+          type: integer
+          minimum: 0
+          description: Present only when the provider supplied a rating count.
+        is_open:
+          type: boolean
+          description: >-
+            Present only when the provider stated the open/closed state
+            unambiguously.
+        phone_number:
+          type: string
+          description: >-
+            Present only when the provider supplied a phone number. The mobile
+            call action is hidden when it is absent.
+        maps_uri:
+          type: string
+          description: >-
+            Deep link that opens the device's own navigation application with
+            this garage as the destination.
+        primary_type:
+          type: string
+          description: Present only when the provider exposed a type token.
+        fields:
+          type: array
+          description: The optional properties present on this object.
+          items:
+            type: string
+          example:
+            - address
+            - distance_meters
+            - maps_uri
+
+    CareOnRoadMechanicMarker:
+      type: object
+      required:
+        - id
+        - name
+        - latitude
+        - longitude
+        - distance_meters
+        - rating_count
+        - is_available
+        - profile_status
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        latitude:
+          type: number
+          format: double
+        longitude:
+          type: number
+          format: double
+        distance_meters:
+          type: number
+        rating_avg:
+          type: [number, 'null']
+          description: Null when the mechanic has no ratings yet.
+        rating_count:
+          type: integer
+        is_available:
+          type: boolean
+        profile_status:
+          type: string
+          enum: [pending, active, rejected, suspended, banned]
+
+    NearbyGarageResult:
+      type: object
+      required:
+        - center
+        - radius_meters
+        - garages
+        - mechanics
+        - provider_status
+        - cached
+        - mock
+        - generated_at
+      properties:
+        center:
+          $ref: '#/components/schemas/GeoPoint'
+        radius_meters:
+          type: integer
+        garages:
+          type: array
+          items:
+            $ref: '#/components/schemas/NearbyGarage'
+        mechanics:
+          type: array
+          items:
+            $ref: '#/components/schemas/CareOnRoadMechanicMarker'
+        provider_status:
+          type: string
+          enum:
+            - available
+            - disabled
+            - quota_exceeded
+            - rate_limited
+            - timeout
+            - unavailable
+            - invalid_response
+        provider_message:
+          type: [string, 'null']
+          description: Vietnamese, rider-safe. Null when provider_status is `available`.
+        cached:
+          type: boolean
+          description: True when the response was served from the backend cache without a provider request.
+        mock:
+          type: boolean
+          description: True when the response came from the backend mock provider.
+        generated_at:
+          type: string
+          format: date-time
+
+    ErrorBody:
+      type: object
+      required: [error_code, message]
+      properties:
+        error_code:
+          type: string
+        message:
+          type: string
+        request_id:
+          type: string
+        details:
+          type: object
+          additionalProperties: true

@@ -28,10 +28,21 @@ type EnvShape = {
   isLocalhost: boolean;
   /**
    * Google Maps SDK key cho `react-native-maps` (client-side, giới hạn package
-   * name + SHA-1). Rỗng nghĩa là bản đồ sẽ hiện lưới trắng -> UI phải hiện
-   * trạng thái "chưa cấu hình" thay vì bản đồ trống (FR-020).
+   * name + SHA-1).
+   *
+   * ⚠️ CHỈ giữ lại để ROLLBACK. Map tab dùng Goong Maps + MapLibre, không
+   * dùng key này. Xem `goongMapTilesKey`.
    */
   googleMapsApiKey: string;
+  /**
+   * Goong Maptiles key cho style vector của Goong (client-side).
+   *
+   * Key này KHÔNG phải secret: nó bị giới hạn theo domain / tầng sử dụng và
+   * được phép xuất hiện trong JS bundle (giống Google Maps SDK key cũ).
+   * Ngược lại, `GOONG_API_KEY` (REST) là secret backend-only và không bao
+   * giờ nằm trong mobile.
+   */
+  goongMapTilesKey: string;
 };
 
 const DEFAULT_LOCAL_API_URL = 'http://localhost:3000';
@@ -96,6 +107,10 @@ function readEnv(): EnvShape {
       typeof process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY === 'string'
         ? process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY.trim()
         : '',
+    goongMapTilesKey:
+      typeof process.env.EXPO_PUBLIC_GOONG_MAPTILES_KEY === 'string'
+        ? process.env.EXPO_PUBLIC_GOONG_MAPTILES_KEY.trim()
+        : '',
   };
 }
 
@@ -120,12 +135,12 @@ export function isAuthConfigured(): boolean {
 }
 
 /**
- * Trả về true nếu đã có Google Maps SDK key cho `react-native-maps`.
+ * Trả về true nếu đã có Goong Maptiles key để dựng bản đồ.
  *
- * Key này được nhúng vào `AndroidManifest.xml` lúc prebuild. Nếu rỗng, bản đồ
- * hiện lưới trắng — UI nên hiện trạng thái "chưa cấu hình" thay vì bản đồ
- * trống (FR-020).
+ * Key này được nhúng vào URL style vector (`goong_map_web.json` /
+ * `goong_map_dark.json`). Rỗng thì bản đồ hiện lưới trắng — UI phải hiện
+ * trạng thái "chưa cấu hình" thay vì bản đồ trống (FR-020).
  */
 export function isMapConfigured(): boolean {
-  return getEnv().googleMapsApiKey.length > 0;
+  return getEnv().goongMapTilesKey.length > 0;
 }

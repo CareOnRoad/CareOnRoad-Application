@@ -57,7 +57,30 @@ if (
   googleMapsApiKey &&
   !process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY
 ) {
-  process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY = googleMapsApiKey;
+    process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY = googleMapsApiKey;
+}
+
+/**
+ * Goong Maptiles key (client-side).
+ *
+ * Key Maptiles KHÔNG phải secret: nó bị giới hạn theo domain / tầng sử dụng
+ * và được phép xuất hiện trong JS bundle — giống hệt Google Maps SDK key cũ.
+ * Ngược lại, `GOONG_API_KEY` (REST) là secret backend-only và KHÔNG BAO GIỜ
+ * được đưa vào bundle mobile.
+ *
+ * Vì Metro CHỈ inline biến `EXPO_PUBLIC_*`, ta copy giá trị sang biến
+ * `EXPO_PUBLIC_` ngay tại đây. `app.config.ts` được evaluate trong cùng
+ * process với Metro lúc `expo export`/EAS Build, nên một secret duy nhất là
+ * đủ cho JS bundle.
+ *
+ * Bản đồ Goong KHÔNG cần ghi key vào `AndroidManifest.xml`: style vector được
+ * tải bằng URL có query `api_key`, nên toàn bộ cấu hình nằm ở tầng JS.
+ */
+const goongMapTilesKey =
+  process.env.EXPO_PUBLIC_GOONG_MAPTILES_KEY ?? process.env.GOONG_MAPTILES_KEY ?? '';
+
+if (goongMapTilesKey && !process.env.EXPO_PUBLIC_GOONG_MAPTILES_KEY) {
+  process.env.EXPO_PUBLIC_GOONG_MAPTILES_KEY = goongMapTilesKey;
 }
 
 const config: ExpoConfig = {
@@ -134,6 +157,14 @@ const config: ExpoConfig = {
   plugins: [
     'expo-router',
     'expo-font',
+    // MapLibre (Goong Maps). Plugin này KHÔNG cần `expo prebuild` để hoạt
+    // động: MapLibre được autolink qua Gradle/ CocoaPods, và `android/` đã
+    // được commit nên EAS Build KHÔNG chạy prebuild — autolinking vẫn chạy vì
+    // nó nằm trong bước Gradle của chính project.
+    //
+    // Bản đồ Goong tải style vector bằng URL, nên KHÔNG cần ghi key vào
+    // AndroidManifest.xml (khác với Google Maps SDK key).
+    '@maplibre/maplibre-react-native',
     // `microphonePermission` KHÔNG được đặt `false` ở đây: Expo block
     // `android.permission.RECORD_AUDIO` khi option đó là `false`, và điều đó
     // cũng gỡ quyền mic mà voice chatbot (`expo-audio`) cần dùng. Truyền

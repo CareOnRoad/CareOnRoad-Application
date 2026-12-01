@@ -1,5 +1,5 @@
 /**
- * Marker view cho MapView (`react-native-maps`).
+ * Marker view cho MapLibre.
  *
  * Marker được phân biệt bằng ICON (không chỉ màu) — FR-025. Icon lấy từ
  * `lucide-react-native`, nền tròn + viền trắng để nổi trên nền bản đồ.
@@ -18,7 +18,14 @@ const ICONS: Record<MarkerIconKey, typeof Wrench> = {
   'shield-off': ShieldOff,
 };
 
-export function GarageMarkerView({ marker }: { marker: MarkerData }) {
+export function GarageMarkerView({
+  marker,
+  selected = false,
+}: {
+  marker: MarkerData;
+  /** Marker đang được chọn -> vòng ngoài đậm hơn. */
+  selected?: boolean;
+}) {
   const colors = useThemeColors();
   const Icon = ICONS[marker.iconKey];
   const accent = colors[marker.accent];
@@ -31,15 +38,15 @@ export function GarageMarkerView({ marker }: { marker: MarkerData }) {
       style={{
         alignItems: 'center',
         justifyContent: 'center',
-        width: 34,
-        height: 34,
-        borderRadius: 17,
+        width: selected ? 40 : 34,
+        height: selected ? 40 : 34,
+        borderRadius: selected ? 20 : 17,
         backgroundColor: accent,
-        borderWidth: 2,
-        borderColor: colors.card,
+        borderWidth: selected ? 3 : 2,
+        borderColor: selected ? colors.primary : colors.card,
       }}
     >
-      <Icon size={18} color={colors.card} strokeWidth={2.2} />
+      <Icon size={selected ? 21 : 18} color={colors.card} strokeWidth={2.2} />
     </View>
   );
 }

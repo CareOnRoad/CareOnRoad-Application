@@ -429,7 +429,8 @@
     are read-only and never expose event payloads or raw worker errors.
 - `GET /api/v1/places/nearby`
   - Rider-only read-only lookup of nearby third-party motorbike repair shops
-    (Google Places API New) merged with in-house CareOnRoad mechanic markers.
+    (**Goong Maps**, `rsapi.goong.io` Autocomplete + Place Detail) merged with
+    in-house CareOnRoad mechanic markers.
     Query: `lat`, `lng`, `radius` (default 3000m, snapped to buckets
     1000/2000/3000/5000/10000, max 10000m).
   - Read-only: it never creates a service request, assignment, quote, or
@@ -438,6 +439,18 @@
     `quota_exceeded`, `rate_limited`, `timeout`, `unavailable`,
     `invalid_response`) plus `provider_message`, so the client can degrade
     gracefully instead of rendering an empty list as if nothing were found.
+  - The response also carries `mock: boolean` — `true` means the data came from
+    the backend mock provider (no network call to Goong).
+  - **Contract là CAPABILITY-BASED.** Goong Place Detail v2 documents no phone
+    number, no rating and no opening hours, so those fields are **ABSENT**
+    (`undefined`), not `null` and not `0`. The response carries a `fields`
+    array listing exactly which optional fields each garage actually has, so
+    a client can decide which affordances to render without probing for
+    `undefined`. This lets the provider change again without a breaking
+    contract change.
+  - `maps_uri` is the provider-neutral device maps-app deep link, built by the
+    backend (which knows which provider is active). The mobile client uses it
+    as-is and never builds its own URL.
   - Backend caches results for 10 minutes with quantized coordinates and
     single-flight deduplication; the response has `cached`.
   - **A provider FAILURE is never cached** (only a successful `available`
@@ -449,18 +462,35 @@
     (`event: "places.provider.failed"`) carrying `error_code`
     (`provider_auth` / `provider_quota` / `provider_timeout` /
     `provider_unavailable` / `provider_invalid_response` / `provider_error`)
-    and `api_http_status`. The Google error body is never logged verbatim
+    and `api_http_status`. The provider error body is never logged verbatim
     because it can name the project.
   - **`provider_auth` (HTTP 401/403) means the API KEY is not permitted**, not
-    that the API is switched off. Google distinguishes the two: an API that
-    is not enabled on the project returns a long message naming the project,
-    while a restricted key returns a short `"The caller does not have
-    permission"`. Fixing this means editing the key's **API restrictions** in
-    the Google Cloud console (allow "Places API (New)"), which is separate
-    from enabling the API on the project.
-  - `GOOGLE_PLACES_API_KEY` is **backend-only**. The mobile client never sees it;
-    the mobile app only needs the separately restricted Maps SDK key
-    (`EXPO_PUBLIC_GOOGLE_MAPS_API_KEY`) to render the map surface.
+    that the API is switched off. Fixing this means editing the key's **API
+    restrictions** in the Goong console (allow the REST API), which is
+    separate from the key being enabled at all.
+  - `GOONG_API_KEY` is **backend-only**. The mobile client never sees it; the
+    mobile app only needs the separately restricted Maptiles key
+    (`EXPO_PUBLIC_GOONG_MAPTILES_KEY`) to render the map surface.
+- `GET /api/v1/places/directions`
+  - Rider-only read-only route for the Map tab's directions overlay.
+    Query: `from_lat`, `from_lng`, `to_lat`, `to_lng`, optional
+    `vehicle` (`motorcycle` default, `car`).
+  - Returns the **decoded** polyline as GeoJSON `LineString` with
+    `[longitude, latitude]` coordinates (GeoJSON order, NOT the
+    `latitude`/`longitude` order used elsewhere in the API), plus
+    `distance_meters` and `duration_seconds`.
+  - `vehicle = "motorcycle"` is the default (the product serves motorbike
+    riders). If Goong rejects that value the provider retries with `car` and
+    the response carries `vehicle_fallback: true`.
+  - **A provider failure is NOT an HTTP error.** The route returns HTTP 200
+    with a non-`available` `provider_status` plus a rider-safe
+    `provider_message` and an empty geometry, so the client shows a message
+    instead of drawing a wrong polyline. Only auth/validation failures return
+    a non-2xx status.
+  - Cached by quantized coordinate pair and rate-limited per rider. **Only
+    successful results are cached** — a cached failure would keep failing for
+    the whole TTL.
+  - `GOONG_API_KEY` is **backend-only** here too.
 - `GET /api/v1/public/stats`
   - Unauthenticated, aggregate-only landing-page payload: total/today/week
     web visits plus the published Google Play rating.
@@ -588,6 +618,28 @@
   - The backend includes `notification_type` in the push payload data so the
     mobile deep link can resolve the exact screen
     (`apps/mobile/src/lib/notification-routing.ts`).
+- `apps/mobile/src/lib/goong-map-style.ts` (mobile-only)
+  - Builds the Goong vector style URL (`goong_map_web.json` / `goong_map_dark.json`)
+    from the client-side Maptiles key: `goongMapStyleUrl`, `goongMapStyleIdForScheme`.
+  - The Maptiles key is client-side by design (Goong restriction-based, like the
+    old Google Maps SDK key). The REST key (`GOONG_API_KEY`) stays backend-only.
+- `apps/mobile/src/lib/place-directions-service.ts` (mobile-only)
+  - `fetchPlaceDirections` — the client wrapper for
+    `GET /api/v1/places/directions`, using the project's shared `apiGet`.
+  - A provider failure is NOT an exception: the backend answers HTTP 200 with a
+    non-`available` `provider_status` and a rider-safe `provider_message`, so
+    the client shows that message and draws NO polyline.
+- `apps/mobile/src/components/map/garage-card.logic.ts` (mobile-only)
+  - Pure capability helpers for the garage card: `hasCallAction`, `hasAddress`,
+    `ratingLabelFor`, `openLabelFor`, `hasOpenBadge`.
+  - The nearby-garage contract is capability-based, so an affordance renders only
+    when the provider actually supplied the field — a "Gọi" button with no
+    phone number is worse than no button.
+- `apps/mobile/src/components/map/route-overlay.logic.ts` (mobile-only)
+  - Pure helpers for the route overlay: `formatRouteDistanceLabel`,
+    `formatRouteDurationLabel`, `routeCoordinatesToGeoJson`.
+  - `routeCoordinatesToGeoJson` returns `null` for an empty/invalid geometry so
+    no meaningless line layer is drawn.
 - `src/features/chatbot/chat-page-draft.ts`
   - Text draft helpers and recording status labels.
 - `src/features/chatbot/chat-page-view-model.ts`
@@ -655,7 +707,22 @@
   - `reminder-presets.ts` holds the preset catalog constant and the next-due formula.
 - `src/features/plans/plan.ts`
   - `PlanCode`, plan rank, `effectivePlan`, and `hasPlan`; services throw their own
-    403 `FORBIDDEN` with `details.reason: "plan_required"` and `details.required_plan`.
+  403 `FORBIDDEN` with `details.reason: "plan_required"` and `details.required_plan`.
+- `src/features/places/*`
+  - The Map tab's read-only backend: nearby repair garages + directions.
+  - `goong-places.provider.ts` — Goong Autocomplete + Place Detail adapter
+    (keyword querying, deduplication, top-N Place Detail capping, distance
+    selection, key-leak protection).
+  - `goong-directions.provider.ts` — Goong Direction adapter with an automatic
+    retry on `vehicle = "car"` when Goong rejects `motorcycle`.
+  - `goong-places.mock.provider.ts` — synthetic garages around the rider
+    coordinates, flagged with `mock: true` in the response.
+  - `polyline.ts` — `decodeEncodedPolyline`, the standard 5-bit encoded polyline
+    decoder producing GeoJSON `[longitude, latitude]` points (capped).
+  - `places.service.ts` / `places-directions.service.ts` — the capability-based
+    mapping, quantization, caching and per-rider rate limiting.
+  - `places.route-handlers.ts` — thin route orchestration for `nearby` and
+    `directions`.
 - `src/features/web-stats/*`
   - Public landing-page traffic counter and the Google Play rating. The path
     allow-list (`bucketForPath`) and the server-side visitor hashing
@@ -818,8 +885,21 @@
 - `PAYOS_CANCEL_URL`
 - `PAYOS_SUBSCRIPTION_RETURN_URL` (optional; falls back to `PAYOS_RETURN_URL`)
 - `PAYOS_SUBSCRIPTION_CANCEL_URL` (optional; falls back to `PAYOS_CANCEL_URL`)
-- `GOOGLE_PLACES_API_KEY` (backend-only; Google Places API New for
-  `GET /api/v1/places/nearby` — never expose it to the mobile client)
+- `GOONG_API_KEY` (backend-only; Goong Maps REST — autocomplete / place detail
+  / direction for `GET /api/v1/places/nearby` and
+  `GET /api/v1/places/directions` — never expose it to the mobile client)
+- `GOONG_BASE_URL` (optional; defaults to `https://rsapi.goong.io`)
+- `GOONG_PLACES_ENABLED` (optional; set `false` to disable the places provider)
+- `GOONG_MOCK_ENABLED` (optional; serve synthetic garages around the rider
+  without any outbound network call)
+- `GOONG_SEARCH_KEYWORDS` (optional; comma-separated search keywords, e.g.
+  `sửa xe máy,tiệm sửa xe,garage xe máy`)
+- `GOONG_AUTOCOMPLETE_RADIUS_KM` (optional; the Goong Autocomplete radius unit —
+  the value in use has NOT been verified against a real key yet, see FR-026)
+- `GOONG_DIRECTIONS_ENABLED`, `GOONG_DIRECTIONS_VEHICLE`,
+  `GOONG_DIRECTIONS_CACHE_TTL_SECONDS`, `GOONG_DIRECTIONS_RATE_LIMIT_PER_MINUTE`
+- `GOOGLE_PLACES_API_KEY` (backend-only; legacy Google Places adapter kept for
+  rollback — NOT enabled by default)
 - ASR model variables are handled in `src/features/asr/sherpa-onnx.client.ts`; keep local model files under `models/`.
 
 Never expose `GEMINI_API_KEY`,

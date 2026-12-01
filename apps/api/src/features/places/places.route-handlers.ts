@@ -7,16 +7,29 @@ import { getPostgresClient } from "@/server/db/postgres-client";
 import { PostgresUnitOfWork } from "@/server/repositories/postgres/postgres-unit-of-work";
 
 import type { VerifiedSupabaseIdentity } from "../auth/auth.types";
-import { createPlacesProviderFromEnv } from "./google-places.provider";
+import { createGoongDirectionsProviderFromEnv } from "./goong-directions.provider";
+import { createGoongPlacesProviderFromEnv } from "./goong-places.provider";
 import { ExpiringSingleFlightCache } from "./places.cache";
+import {
+  type DirectionsSnapshot,
+  PlacesDirectionsService
+} from "./places-directions.service";
 import {
   isCacheablePlacesSnapshot,
   PlacesError,
   PlacesService,
   RiderRateLimiter
 } from "./places.service";
-import { parseNearbyGaragesQuery, PlacesInputError } from "./places.schemas";
-import type { NearbyGarageResult } from "./places.types";
+import {
+  parseNearbyGaragesQuery,
+  parsePlaceDirectionsQuery,
+  PlacesInputError
+} from "./places.schemas";
+import type {
+  NearbyGarageResult,
+  PlaceDirectionsResult,
+  PlacesProviderPlace
+} from "./places.types";
 
 export type PlacesRouteDependencies = {
   authenticate(request: Request): Promise<VerifiedSupabaseIdentity>;
@@ -25,6 +38,14 @@ export type PlacesRouteDependencies = {
       identity: VerifiedSupabaseIdentity,
       input: { latitude: number; longitude: number; radius?: number }
     ): Promise<NearbyGarageResult>;
+    getDirections(
+      identity: VerifiedSupabaseIdentity,
+      input: {
+        origin: { latitude: number; longitude: number };
+        destination: { latitude: number; longitude: number };
+        vehicle?: "motorcycle" | "car";
+      }
+    ): Promise<PlaceDirectionsResult>;
   };
 };
 
@@ -40,6 +61,30 @@ export function createPlacesRouteHandlers(dependencies: PlacesRouteDependencies)
           latitude: query.lat,
           longitude: query.lng,
           radius: query.radius
+        });
+        return NextResponse.json(result);
+      } catch (error) {
+        return routeError(error);
+      }
+    },
+
+    /**
+     * Chỉ đường.
+     *
+     * Lỗi provider KHÔNG làm fail request: response trả HTTP 200 với
+     * `provider_status` + `provider_message` và geometry rỗng. Chỉ lỗi
+     * xác thực/validate mới trả non-2xx.
+     */
+    async directions(request: Request) {
+      try {
+        const identity = await dependencies.authenticate(request);
+        const query = parsePlaceDirectionsQuery(
+          Object.fromEntries(new URL(request.url).searchParams.entries())
+        );
+        const result = await dependencies.service.getDirections(identity, {
+          origin: { latitude: query.from_lat, longitude: query.from_lng },
+          destination: { latitude: query.to_lat, longitude: query.to_lng },
+          vehicle: query.vehicle ?? "motorcycle"
         });
         return NextResponse.json(result);
       } catch (error) {
@@ -67,22 +112,22 @@ const maxRadiusMeters = boundedInteger(
   1000,
   50_000
 );
+const directionsCacheTtlSeconds = boundedInteger(
+  process.env.GOONG_DIRECTIONS_CACHE_TTL_SECONDS,
+  600,
+  30,
+  3600
+);
+const directionsRateLimitPerMinute = boundedInteger(
+  process.env.GOONG_DIRECTIONS_RATE_LIMIT_PER_MINUTE,
+  30,
+  1,
+  600
+);
 
 const defaultCache = new ExpiringSingleFlightCache<{
   status: NearbyGarageResult["provider_status"];
-  places: {
-    id: string;
-    name: string;
-    latitude: number;
-    longitude: number;
-    address: string | null;
-    rating: number | null;
-    ratingCount: number | null;
-    isOpen: boolean | null;
-    phoneNumber: string | null;
-    googleMapsUri: string | null;
-    primaryType: string | null;
-  }[];
+  places: PlacesProviderPlace[];
 }>({
   ttlMs: cacheTtlSeconds * 1000,
   maxEntries: 500,
@@ -94,18 +139,46 @@ const defaultRateLimiter = new RiderRateLimiter({
   limit: rateLimitPerMinute
 });
 
+/**
+ * Cache chỉ đường có hạn dài hơn cache tìm tiệm: một cặp toạ độ tương đối
+ * ổn định trong khi rider di chuyển trong khu vực, nên cache hit thường xuyên
+ * giúp giảm đáng kể số request provider.
+ */
+const defaultDirectionsCache = new ExpiringSingleFlightCache<DirectionsSnapshot>({
+  ttlMs: directionsCacheTtlSeconds * 1000,
+  maxEntries: 500,
+  // Chỉ cache kết quả THÀNH CÔNG. Lỗi provider không phải là kết quả:
+  // cache nó sẽ khiến mọi request sau tiếp tục lỗi tới hết TTL.
+  isCacheable: (value) => value.status === "available"
+});
+const defaultDirectionsRateLimiter = new RiderRateLimiter({
+  limit: directionsRateLimitPerMinute
+});
+
 export function createDefaultPlacesRouteHandlers() {
   const unitOfWork = new PostgresUnitOfWork(getPostgresClient());
   const service = new PlacesService(
     unitOfWork,
-    createPlacesProviderFromEnv(),
+    createGoongPlacesProviderFromEnv(),
     defaultCache,
     defaultRateLimiter,
     { cacheTtlSeconds, maxRadiusMeters }
   );
+  const directionsService = new PlacesDirectionsService(
+    unitOfWork,
+    createGoongDirectionsProviderFromEnv(),
+    defaultDirectionsCache,
+    defaultDirectionsRateLimiter,
+    { cacheTtlSeconds: directionsCacheTtlSeconds }
+  );
   return createPlacesRouteHandlers({
     authenticate: authenticateSupabaseRequest,
-    service
+    service: {
+      getNearbyGarages: (identity, input) =>
+        service.getNearbyGarages(identity, input),
+      getDirections: (identity, input) =>
+        directionsService.getDirections(identity, input)
+    }
   });
 }
 

@@ -34,45 +34,132 @@ export type PlacesProviderInput = {
 /**
  * A provider place, already normalized to a provider-neutral shape.
  *
- * Optional fields are `null` (not `0` and not `""`) when the provider did not
- * supply them. The backend never fabricates a rating, an address, a phone
- * number, or an open/closed state.
+ * The shape is **capability-based**: an optional field the provider did not
+ * supply is ABSENT (`undefined`), not `null` and not `0`. This matters because
+ * Goong Place Detail v2 documents no phone number, no rating and no opening
+ * hours. Encoding "we do not know" as `null` would make it indistinguishable
+ * from "rated 0" and "closed", and would force another breaking contract change
+ * on the next provider swap.
  */
 export type PlacesProviderPlace = {
   id: string;
   name: string;
   latitude: number;
   longitude: number;
-  address: string | null;
-  rating: number | null;
-  ratingCount: number | null;
-  isOpen: boolean | null;
-  phoneNumber: string | null;
-  googleMapsUri: string | null;
-  primaryType: string | null;
+  /** Present only when the provider supplied an address. */
+  address?: string;
+  /** Present only when the provider supplied a rating (0..5). */
+  rating?: number;
+  /** Present only when the provider supplied a rating count. */
+  ratingCount?: number;
+  /** Present only when the provider supplied an open/closed state. */
+  isOpen?: boolean;
+  /** Present only when the provider supplied a phone number. */
+  phoneNumber?: string;
+  /** Device maps-app deep link. Present when the backend could build one. */
+  mapsUri?: string;
+  /** Provider-specific type token, when the provider exposes one. */
+  primaryType?: string;
+  /** Provider-reported distance from the search origin, when it computed one. */
+  distanceMeters?: number;
 };
 
 export type PlacesProviderResult = {
   places: PlacesProviderPlace[];
 };
 
+/**
+ * Optional properties of a garage that the active provider may or may not
+ * supply. The wire response carries a `fields` array listing the ones that
+ * are actually present, so a client can decide which affordances to render
+ * without probing for `undefined`.
+ */
+export const NEARBY_GARAGE_OPTIONAL_FIELDS = [
+  "address",
+  "rating",
+  "rating_count",
+  "is_open",
+  "phone_number",
+  "maps_uri",
+  "primary_type",
+  "distance_meters"
+] as const;
+
+export type NearbyGarageOptionalField =
+  (typeof NEARBY_GARAGE_OPTIONAL_FIELDS)[number];
+
+/**
+ * A repair garage, normalized to a provider-neutral shape.
+ *
+ * `id`, `name`, `latitude`, `longitude`, `distance_meters` and `fields` are
+ * always present. Every other property is present only when the provider
+ * actually supplied it.
+ */
 export type NearbyGarage = {
   id: string;
   name: string;
   latitude: number;
   longitude: number;
-  address: string | null;
   distance_meters: number;
-  rating: number | null;
-  rating_count: number | null;
-  is_open: boolean | null;
-  phone_number: string | null;
-  google_maps_uri: string | null;
-  primary_type: string | null;
+  address?: string;
+  rating?: number;
+  rating_count?: number;
+  is_open?: boolean;
+  phone_number?: string;
+  maps_uri?: string;
+  primary_type?: string;
+  /** The optional properties this object actually carries. */
+  fields: NearbyGarageOptionalField[];
 };
 
-export type CareOnRoadMechanicMarker = {
-  id: string;
+/**
+ * Profile phương tiện dùng để tính đường đi.
+ *
+ * `motorcycle` là mặc định vì sản phẩm phục vụ người đi xe máy.
+ */
+export type PlaceDirectionsVehicle = "motorcycle" | "car";
+
+/**
+ * Hình học GeoJSON của tuyến đường.
+ *
+ * `coordinates` là danh sách `[longitude, latitude]` — thứ tự GeoJSON, KHÁC
+ * với thứ tự `latitude`/`longitude` dùng ở phần còn lại của API. Engine
+ * bản đồ trên mobile vẽ trực tiếp từ kiểu này.
+ */
+export type PlaceDirectionsGeometry = {
+  type: "LineString";
+  coordinates: Array<[number, number]>;
+};
+
+/**
+ * Kết quả thô từ provider chỉ đường.
+ */
+export type PlaceDirectionsProviderResult = {
+  distanceMeters?: number;
+  durationSeconds?: number;
+  geometry: PlaceDirectionsGeometry;
+  vehicle: PlaceDirectionsVehicle;
+  vehicleFallback: boolean;
+};
+
+/**
+ * Contract trả về cho client của route chỉ đường.
+ */
+export type PlaceDirectionsResult = {
+  origin: { latitude: number; longitude: number };
+  destination: { latitude: number; longitude: number };
+  vehicle: PlaceDirectionsVehicle;
+  vehicle_fallback: boolean;
+  distance_meters: number | null;
+  duration_seconds: number | null;
+  geometry: PlaceDirectionsGeometry;
+  provider_status: PlacesProviderStatus;
+  provider_message: string | null;
+  cached: boolean;
+  generated_at: string;
+};
+
+export type CareOnRoadMechanicMarker = {  id: string;
   name: string;
   latitude: number;
   longitude: number;
@@ -91,6 +178,8 @@ export type NearbyGarageResult = {
   provider_status: PlacesProviderStatus;
   provider_message: string | null;
   cached: boolean;
+  /** True when the response came from the backend mock provider. */
+  mock: boolean;
   generated_at: string;
 };
 

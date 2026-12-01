@@ -45,7 +45,20 @@ function buildService(provider: PlacesProvider) {
       | "timeout"
       | "unavailable"
       | "invalid_response";
-    places: [];
+    places: {
+      id: string;
+      name: string;
+      latitude: number;
+      longitude: number;
+      address?: string;
+      rating?: number;
+      ratingCount?: number;
+      isOpen?: boolean;
+      phoneNumber?: string;
+      mapsUri?: string;
+      primaryType?: string;
+      distanceMeters?: number;
+    }[];
   }>({ ttlMs: 600_000, maxEntries: 100, isCacheable: isCacheablePlacesSnapshot });
   const rateLimiter = new RiderRateLimiter({ limit: 60 });
   const service = new PlacesService(
@@ -71,7 +84,7 @@ describe("PlacesService failure caching", () => {
   it("retries the provider after a failure instead of serving the cached failure", async () => {
     let calls = 0;
     const provider: PlacesProvider = {
-      source: "google_places",
+      source: "goong",
       async searchNearby() {
         calls += 1;
         if (calls === 1) {
@@ -83,14 +96,7 @@ describe("PlacesService failure caching", () => {
               id: "place-1",
               name: "Gara Minh Phat",
               latitude: center.latitude + 0.001,
-              longitude: center.longitude,
-              address: null,
-              rating: null,
-              ratingCount: null,
-              isOpen: null,
-              phoneNumber: null,
-              googleMapsUri: null,
-              primaryType: "car_repair"
+              longitude: center.longitude
             }
           ]
         };
@@ -119,7 +125,7 @@ describe("PlacesService failure caching", () => {
   it("still caches a successful result for the configured window", async () => {
     let calls = 0;
     const provider: PlacesProvider = {
-      source: "google_places",
+      source: "goong",
       async searchNearby() {
         calls += 1;
         return { places: [] };
@@ -146,7 +152,7 @@ describe("PlacesService failure caching", () => {
   it("does not cache a failure as a deduplicated in-flight entry either", async () => {
     let calls = 0;
     const provider: PlacesProvider = {
-      source: "google_places",
+      source: "goong",
       async searchNearby() {
         calls += 1;
         throw new PlacesProviderError("provider_quota");
