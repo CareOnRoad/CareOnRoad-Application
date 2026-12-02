@@ -197,7 +197,8 @@ export const PROVIDER_MESSAGES: Record<
     "Tính năng tìm tiệm sửa xe đang được cấu hình. Vui lòng thử lại sau.",
   quota_exceeded:
     "Đã vượt giới hạn tìm kiếm hôm nay. Vui lòng thử lại sau.",
-  rate_limited: "Có quá nhiều yêu cầu tìm kiếm. Vui lòng thử lại sau.",
+  rate_limited:
+    "Có quá nhiều yêu cầu tìm kiếm. Vui lòng thử lại sau ít phút.",
   timeout: "Tìm kiếm mất quá nhiều thời gian. Vui lòng thử lại.",
   unavailable:
     "Không thể tìm tiệm sửa xe lúc này. Vui lòng thử lại sau.",

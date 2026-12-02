@@ -28,15 +28,16 @@ export default defineConfig(() => {
     test: {
       environment: "node",
       include: ["src/**/*.test.ts", "src/**/*.test.tsx"],
-      exclude: databaseTestsRequested
-        ? frontendOnlyTests
-        : [
-            ...frontendOnlyTests,
-            "**/*.integration.test.ts",
-            "src/features/outbox/__tests__/worker-nonblocking.smoke.test.ts",
-            // Live network test: consumes real Goong quota. Opt-in only.
-            "src/features/places/__tests__/goong-live-smoke.test.ts"
-          ],
+      exclude: [
+        ...frontendOnlyTests,
+        "**/*.integration.test.ts",
+        "src/features/outbox/__tests__/worker-nonblocking.smoke.test.ts",
+        // Live network test: consumes real Goong quota. Opt-in only, via
+        // `vitest.live.config.ts`. Excluded UNCONDITIONALLY — kể cả khi
+        // `RUN_DB_TESTS=true` — để `test:db` / `test:full` không bao giờ đốt
+        // quota của operator.
+        "src/features/places/__tests__/goong-live-smoke.test.ts"
+      ],
       ...(databaseTestsRequested
         ? {
             fileParallelism: false,

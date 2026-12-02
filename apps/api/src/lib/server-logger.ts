@@ -23,10 +23,21 @@ export const chatbotLogEvents = [
   // Lỗi provider ở MỘT từ khoá tìm kiếm (Goong). Từ khoá còn lại có thể
   // vẫn có kết quả, nên lỗi này không làm hỏng cả lượt tìm kiếm.
   "places.provider.keyword.failed",
+  // Lỗi provider ở tầng Place Detail (1 tiệm). Các tiệm khác đã lấy được
+  // vẫn được trả về, nên lỗi này không làm hỏng cả lượt tìm kiếm.
+  "places.provider.detail.failed",
+  // Lượt tìm kiếm hết deadline -> provider dừng sớm và trả về những gì
+  // ĐÃ lấy được. Log lại vì đây là trạng thái "kết quả thiếu" chứ không
+  // phải lỗi.
+  "places.provider.deadline.reached",
   // Provider từ chối profile `motorcycle` -> adapter thử lại với `car`.
   // Đây KHÔNG phải lỗi (rider vẫn có đường đi), nhưng UI cần biết để ghi
   // rõ đó là ước tính của xe ô tô.
-  "places.directions.vehicle_fallback"
+  "places.directions.vehicle_fallback",
+  // Provider bị rate limit (HTTP 429) và adapter thử lại với backoff.
+  // Log lại vì nếu không có retry thì rider sẽ thấy danh sách trống dù quota
+  // tháng còn dồn dư — đúng triệu chứng mà production đang gặp.
+  "places.provider.retry"
 ] as const;
 
 export type ChatbotLogEventName = (typeof chatbotLogEvents)[number];

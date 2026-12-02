@@ -10,6 +10,7 @@ import type { VerifiedSupabaseIdentity } from "../auth/auth.types";
 import { createGoongDirectionsProviderFromEnv } from "./goong-directions.provider";
 import { createGoongPlacesProviderFromEnv } from "./goong-places.provider";
 import { ExpiringSingleFlightCache } from "./places.cache";
+import type { PlacesProvider } from "./places.provider";
 import {
   type DirectionsSnapshot,
   PlacesDirectionsService
@@ -159,7 +160,7 @@ export function createDefaultPlacesRouteHandlers() {
   const unitOfWork = new PostgresUnitOfWork(getPostgresClient());
   const service = new PlacesService(
     unitOfWork,
-    createGoongPlacesProviderFromEnv(),
+    getDefaultPlacesProvider(),
     defaultCache,
     defaultRateLimiter,
     { cacheTtlSeconds, maxRadiusMeters }
@@ -180,6 +181,26 @@ export function createDefaultPlacesRouteHandlers() {
         directionsService.getDirections(identity, input)
     }
   });
+}
+
+/**
+ * Provider Goong dùng chung cho MỌI request (singleton).
+ *
+ * Vì sao phải singleton?
+ *   - Provider giữ state throttle (mốc thời gian request cuối). Nếu mỗi
+ *     request tạo provider mới, thì state đó không bao giờ dùng lại được và
+ *     mỗi lượt tìm kiếm lại bắn một burst (3 Autocomplete + N Place Detail)
+ *     không nghỉ -> Goong trả 429.
+ *   - Ngoài ra nó giữ `apiKey` trong 1 chỗ thay vì parse lại env mỗi lần.
+ *
+ * Provider không giữ trạng thái nghiệp vụ nào (không cache, không session), nên
+ * dùng chung là an toàn.
+ */
+let defaultPlacesProvider: PlacesProvider | undefined;
+
+function getDefaultPlacesProvider(): PlacesProvider {
+  defaultPlacesProvider ??= createGoongPlacesProviderFromEnv();
+  return defaultPlacesProvider;
 }
 
 function routeError(error: unknown) {

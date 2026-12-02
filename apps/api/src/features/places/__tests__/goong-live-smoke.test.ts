@@ -127,7 +127,11 @@ describe("Goong live smoke (real network, consumes quota)", () => {
       baseUrl,
       timeoutMs: 8000,
       // Một từ khoá duy nhất -> chỉ 1 request Autocomplete.
-      keywords: ["tiệm sửa xe máy"],
+      //
+      // "sửa xe" khớp được cả "Sửa xe Tài", "Sửa xe Thần",
+      // "TIỆM SỬA XE PHƯƠNG" (đo thật 2026-12-02) — "tiệm sửa xe máy" chỉ
+      // khớp tên tiệm viết đúng cụm dài đó nên recall kém hơn nhiều.
+      keywords: ["sửa xe"],
       autocompleteLimit: 1,
       placeDetailTopN: 1
     });
