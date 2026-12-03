@@ -19,6 +19,7 @@ import {
   settleOrNotFound,
   type AdminSearchParams
 } from "@/lib/admin/session";
+import { serviceTypeLabel } from "@/lib/admin/service-types";
 
 import { AdminLayout } from "@/components/admin/admin-layout";
 import {
@@ -55,7 +56,7 @@ import type { AdminSupervisionAction } from "@careonroad/api-contract/admin/assi
 
 /**
  * /admin/service-requests/[requestId] — the detail screen of the
- * "Yêu cầu cứu hộ" tab.
+ * "Yêu cầu dịch vụ" tab.
  *
  * This screen is the busiest one: eleven backend reads feed it.
  *
@@ -93,12 +94,12 @@ export default async function AdminServiceRequestDetailPage({
   if (!detailResult.ok) {
     return (
       <AdminLayout
-        crumb={["CareOnRoad", "Điều hành", "Yêu cầu cứu hộ"]}
+        crumb={["CareOnRoad", "Điều hành", "Yêu cầu dịch vụ"]}
         userName={actor.display_name?.trim() || "Quản trị viên"}
       >
         <div className="flex flex-col gap-6">
           <PageHeader
-            title="Yêu cầu cứu hộ"
+            title="Yêu cầu dịch vụ"
             endpoint={`GET /api/v1/admin/service-requests/${requestId}`}
             backHref="/admin/service-requests"
           />
@@ -164,7 +165,7 @@ export default async function AdminServiceRequestDetailPage({
       crumb={[
         "CareOnRoad",
         "Điều hành",
-        "Yêu cầu cứu hộ",
+        "Yêu cầu dịch vụ",
         detail.request_code
       ]}
       userName={actor.display_name?.trim() || "Quản trị viên"}
@@ -172,13 +173,13 @@ export default async function AdminServiceRequestDetailPage({
       <div className="flex flex-col gap-6">
         <PageHeader
           title={detail.request_code}
-          description={`Loại dịch vụ: ${detail.service_type} · Ưu tiên: ${detail.priority}`}
+          description={`Loại dịch vụ: ${serviceTypeLabel(detail.service_type)} · Ưu tiên: ${detail.priority}`}
           endpoint={`GET /api/v1/admin/service-requests/${requestId}`}
           backHref="/admin/service-requests"
         />
 
         <Panel title="Thông tin yêu cầu">
-          <div className="grid grid-cols-2 gap-5 md:grid-cols-4">
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-4">
             <DetailField label="Trạng thái">
               <StatusBadge status={detail.status} />
             </DetailField>
@@ -219,7 +220,7 @@ export default async function AdminServiceRequestDetailPage({
 
         {detail.dispatch ? (
           <Panel title="Vòng điều phối hiện tại">
-            <div className="grid grid-cols-2 gap-5 md:grid-cols-4">
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-4">
               <DetailField label="Vòng số">
                 {detail.dispatch.round_number}
               </DetailField>
@@ -241,7 +242,7 @@ export default async function AdminServiceRequestDetailPage({
             title="Tình trạng điều phối"
             description="GET /api/v1/admin/service-requests/{id}/dispatch"
           >
-            <div className="grid grid-cols-2 gap-5 md:grid-cols-4">
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-4">
               <DetailField label="Vòng khởi đầu">
                 {dispatch.episode_start_round}
               </DetailField>
@@ -259,13 +260,13 @@ export default async function AdminServiceRequestDetailPage({
             <div className="flex flex-col gap-2">
               <span
                 className="text-[11px] font-semibold uppercase tracking-wider"
-                style={{ color: "#3d4d63" }}
+                style={{ color: "var(--color-admin-ink-muted)" }}
               >
                 Hành động được phép
               </span>
               <span className="flex flex-wrap gap-1">
                 {dispatch.next_action_codes.length === 0 ? (
-                  <span className="text-xs" style={{ color: "#6b7a8d" }}>
+                  <span className="text-xs" style={{ color: "var(--color-admin-ink-subtle)" }}>
                     Không có hành động nào khả dụng.
                   </span>
                 ) : (
@@ -280,7 +281,7 @@ export default async function AdminServiceRequestDetailPage({
               <div className="flex flex-col gap-2">
                 <span
                   className="text-[11px] font-semibold uppercase tracking-wider"
-                  style={{ color: "#3d4d63" }}
+                  style={{ color: "var(--color-admin-ink-muted)" }}
                 >
                   Mã lý do
                 </span>
@@ -340,11 +341,11 @@ export default async function AdminServiceRequestDetailPage({
               message={assignmentResult.error.message}
             />
           ) : !assignmentResult.data ? (
-            <p className="text-sm" style={{ color: "#3d4d63" }}>
+            <p className="text-sm" style={{ color: "var(--color-admin-ink-muted)" }}>
               Yêu cầu chưa có phân công nào.
             </p>
           ) : (
-            <div className="grid grid-cols-2 gap-5 md:grid-cols-4">
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-4">
               <DetailField label="Mã phân công">
                 <span className="font-mono text-xs">{assignmentResult.data.id}</span>
               </DetailField>
@@ -394,13 +395,13 @@ export default async function AdminServiceRequestDetailPage({
             <div className="flex flex-col gap-2">
               <span
                 className="text-[11px] font-semibold uppercase tracking-wider"
-                style={{ color: "#3d4d63" }}
+                style={{ color: "var(--color-admin-ink-muted)" }}
               >
                 Lịch sử giám sát báo giá
               </span>
               <ul className="flex flex-col gap-1">
                 {quoteHistoryResult.data.items.map((item) => (
-                  <li key={item.id} className="text-xs" style={{ color: "#3d4d63" }}>
+                  <li key={item.id} className="text-xs" style={{ color: "var(--color-admin-ink-muted)" }}>
                     <span className="font-mono">{item.id}</span> · v{item.version} ·{" "}
                     {item.status} · {formatVnd(item.total_amount)}
                   </li>
@@ -441,7 +442,7 @@ export default async function AdminServiceRequestDetailPage({
                 message={mediaResult.error.message}
               />
             ) : mediaResult.data.items.length === 0 ? (
-              <p className="text-sm" style={{ color: "#3d4d63" }}>
+              <p className="text-sm" style={{ color: "var(--color-admin-ink-muted)" }}>
                 Yêu cầu không có tệp đính kèm.
               </p>
             ) : (
@@ -460,7 +461,7 @@ export default async function AdminServiceRequestDetailPage({
                 message={supervisionResult.error.message}
               />
             ) : supervisionResult.data.items.length === 0 ? (
-              <p className="text-sm" style={{ color: "#3d4d63" }}>
+              <p className="text-sm" style={{ color: "var(--color-admin-ink-muted)" }}>
                 Chưa có hành động giám sát nào.
               </p>
             ) : (
@@ -501,7 +502,7 @@ export default async function AdminServiceRequestDetailPage({
                   <div key={round.id} className="flex flex-col gap-2 pt-2">
                     <span
                       className="text-[11px] font-semibold uppercase tracking-wider"
-                      style={{ color: "#3d4d63" }}
+                      style={{ color: "var(--color-admin-ink-muted)" }}
                     >
                       Vòng #{round.round_number} · {round.id}
                     </span>
@@ -528,7 +529,7 @@ export default async function AdminServiceRequestDetailPage({
                 message={eligibleResult.error.message}
               />
             ) : eligibleResult.data.items.length === 0 ? (
-              <p className="text-sm" style={{ color: "#3d4d63" }}>
+              <p className="text-sm" style={{ color: "var(--color-admin-ink-muted)" }}>
                 Không có kỹ thuật viên nào đủ điều kiện.
               </p>
             ) : (
@@ -537,9 +538,9 @@ export default async function AdminServiceRequestDetailPage({
                   <li
                     key={item.mechanic_id}
                     className="flex flex-wrap items-center gap-2 rounded-lg px-3 py-2 text-xs"
-                    style={{ backgroundColor: "#f8fafc" }}
+                    style={{ backgroundColor: "var(--color-admin-surface-row)" }}
                   >
-                    <span className="font-mono" style={{ color: "#162130" }}>
+                    <span className="font-mono" style={{ color: "var(--color-admin-ink)" }}>
                       {item.mechanic_id}
                     </span>
                     <BooleanBadge
@@ -548,11 +549,11 @@ export default async function AdminServiceRequestDetailPage({
                       falseLabel="Không đủ"
                     />
                     {item.distance_m !== undefined ? (
-                      <span style={{ color: "#6b7a8d" }}>
+                      <span style={{ color: "var(--color-admin-ink-subtle)" }}>
                         {Math.round(item.distance_m)} m
                       </span>
                     ) : null}
-                    <span style={{ color: "#6b7a8d" }}>
+                    <span style={{ color: "var(--color-admin-ink-subtle)" }}>
                       ★ {item.rating_avg.toFixed(2)} ({item.rating_count})
                     </span>
                     {item.reason_codes.map((code) => (
@@ -575,7 +576,7 @@ export default async function AdminServiceRequestDetailPage({
               />
             ) : (
               <div className="flex flex-col gap-3">
-                <div className="grid grid-cols-2 gap-5 md:grid-cols-3">
+                <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
                   <DetailField label="Đánh giá">
                     {explanationResult.data.evaluation}
                   </DetailField>
@@ -592,7 +593,7 @@ export default async function AdminServiceRequestDetailPage({
                       key={item.mechanic_id}
                       className="flex flex-wrap items-center gap-2 text-xs"
                     >
-                      <span className="font-mono" style={{ color: "#162130" }}>
+                      <span className="font-mono" style={{ color: "var(--color-admin-ink)" }}>
                         {item.mechanic_id}
                       </span>
                       <BooleanBadge value={item.eligible} />
@@ -620,16 +621,16 @@ function MediaRow({ media }: { media: AdminRequestMedia }) {
   return (
     <li
       className="flex flex-wrap items-center gap-2 rounded-lg px-3 py-2 text-xs"
-      style={{ backgroundColor: "#f8fafc" }}
+      style={{ backgroundColor: "var(--color-admin-surface-row)" }}
     >
-      <span className="font-semibold" style={{ color: "#162130" }}>
+      <span className="font-semibold" style={{ color: "var(--color-admin-ink)" }}>
         {media.media_type}
       </span>
-      <span style={{ color: "#3d4d63" }}>{media.content_type}</span>
+      <span style={{ color: "var(--color-admin-ink-muted)" }}>{media.content_type}</span>
       {media.size_bytes !== undefined ? (
-        <span style={{ color: "#6b7a8d" }}>{media.size_bytes} bytes</span>
+        <span style={{ color: "var(--color-admin-ink-subtle)" }}>{media.size_bytes} bytes</span>
       ) : null}
-      <span style={{ color: "#6b7a8d" }}>
+      <span style={{ color: "var(--color-admin-ink-subtle)" }}>
         {formatDateTime(media.created_at)}
       </span>
     </li>
@@ -641,7 +642,7 @@ const quoteColumns: AdminTableColumn<AdminRequestQuote>[] = [
     key: "version",
     header: "Phiên bản",
     render: (row) => (
-      <span className="text-xs" style={{ color: "#162130" }}>
+      <span className="text-xs" style={{ color: "var(--color-admin-ink)" }}>
         v{row.version}
       </span>
     )
@@ -655,7 +656,7 @@ const quoteColumns: AdminTableColumn<AdminRequestQuote>[] = [
     key: "total_amount",
     header: "Tổng tiền",
     render: (row) => (
-      <span className="text-xs font-semibold" style={{ color: "#162130" }}>
+      <span className="text-xs font-semibold" style={{ color: "var(--color-admin-ink)" }}>
         {formatVnd(row.total_amount)}
       </span>
     )
@@ -664,7 +665,7 @@ const quoteColumns: AdminTableColumn<AdminRequestQuote>[] = [
     key: "discount_amount",
     header: "Giảm giá",
     render: (row) => (
-      <span className="text-xs" style={{ color: "#3d4d63" }}>
+      <span className="text-xs" style={{ color: "var(--color-admin-ink-muted)" }}>
         {formatVnd(row.discount_amount)}
       </span>
     )
@@ -673,7 +674,7 @@ const quoteColumns: AdminTableColumn<AdminRequestQuote>[] = [
     key: "expires_at",
     header: "Hết hạn",
     render: (row) => (
-      <span className="text-xs" style={{ color: "#3d4d63" }}>
+      <span className="text-xs" style={{ color: "var(--color-admin-ink-muted)" }}>
         {row.expires_at ? formatDateTime(row.expires_at) : "—"}
       </span>
     )
@@ -682,7 +683,7 @@ const quoteColumns: AdminTableColumn<AdminRequestQuote>[] = [
     key: "created_at",
     header: "Tạo lúc",
     render: (row) => (
-      <span className="text-xs" style={{ color: "#6b7a8d" }}>
+      <span className="text-xs" style={{ color: "var(--color-admin-ink-subtle)" }}>
         {formatDateTime(row.created_at)}
       </span>
     )
@@ -705,7 +706,7 @@ const timelineColumns: AdminTableColumn<AdminRequestTimelineItem>[] = [
     key: "transition",
     header: "Chuyển trạng thái",
     render: (row) => (
-      <span className="text-xs" style={{ color: "#3d4d63" }}>
+      <span className="text-xs" style={{ color: "var(--color-admin-ink-muted)" }}>
         {row.kind === "status"
           ? `${row.from_status ?? "—"} → ${row.to_status}`
           : row.note}
@@ -716,7 +717,7 @@ const timelineColumns: AdminTableColumn<AdminRequestTimelineItem>[] = [
     key: "actor",
     header: "Người thực hiện",
     render: (row) => (
-      <span className="font-mono text-xs" style={{ color: "#6b7a8d" }}>
+      <span className="font-mono text-xs" style={{ color: "var(--color-admin-ink-subtle)" }}>
         {row.kind === "internal_note" ? row.admin_id : (row.actor_id ?? "—")}
       </span>
     )
@@ -725,7 +726,7 @@ const timelineColumns: AdminTableColumn<AdminRequestTimelineItem>[] = [
     key: "created_at",
     header: "Thời điểm",
     render: (row) => (
-      <span className="text-xs" style={{ color: "#3d4d63" }}>
+      <span className="text-xs" style={{ color: "var(--color-admin-ink-muted)" }}>
         {formatDateTime(row.created_at)}
       </span>
     )
@@ -737,7 +738,7 @@ const supervisionColumns: AdminTableColumn<AdminSupervisionAction>[] = [
     key: "action",
     header: "Hành động",
     render: (row) => (
-      <span className="font-mono text-xs" style={{ color: "#162130" }}>
+      <span className="font-mono text-xs" style={{ color: "var(--color-admin-ink)" }}>
         {row.action}
       </span>
     )
@@ -746,7 +747,7 @@ const supervisionColumns: AdminTableColumn<AdminSupervisionAction>[] = [
     key: "target",
     header: "Đối tượng",
     render: (row) => (
-      <span className="text-xs" style={{ color: "#3d4d63" }}>
+      <span className="text-xs" style={{ color: "var(--color-admin-ink-muted)" }}>
         {row.request_id ?? row.assignment_id ?? row.quote_id ?? row.diagnosis_id ?? "—"}
       </span>
     )
@@ -755,7 +756,7 @@ const supervisionColumns: AdminTableColumn<AdminSupervisionAction>[] = [
     key: "admin_id",
     header: "Quản trị viên",
     render: (row) => (
-      <span className="font-mono text-xs" style={{ color: "#6b7a8d" }}>
+      <span className="font-mono text-xs" style={{ color: "var(--color-admin-ink-subtle)" }}>
         {row.admin_id}
       </span>
     )
@@ -764,7 +765,7 @@ const supervisionColumns: AdminTableColumn<AdminSupervisionAction>[] = [
     key: "created_at",
     header: "Thời điểm",
     render: (row) => (
-      <span className="text-xs" style={{ color: "#3d4d63" }}>
+      <span className="text-xs" style={{ color: "var(--color-admin-ink-muted)" }}>
         {formatDateTime(row.created_at)}
       </span>
     )
@@ -776,7 +777,7 @@ const roundColumns: AdminTableColumn<AdminDispatchRound>[] = [
     key: "round_number",
     header: "Vòng",
     render: (row) => (
-      <span className="text-xs" style={{ color: "#162130" }}>
+      <span className="text-xs" style={{ color: "var(--color-admin-ink)" }}>
         #{row.round_number}
       </span>
     )
@@ -790,7 +791,7 @@ const roundColumns: AdminTableColumn<AdminDispatchRound>[] = [
     key: "radius_m",
     header: "Bán kính",
     render: (row) => (
-      <span className="text-xs" style={{ color: "#3d4d63" }}>
+      <span className="text-xs" style={{ color: "var(--color-admin-ink-muted)" }}>
         {row.radius_m} m
       </span>
     )
@@ -799,7 +800,7 @@ const roundColumns: AdminTableColumn<AdminDispatchRound>[] = [
     key: "candidates",
     header: "Ứng viên",
     render: (row) => (
-      <span className="text-xs" style={{ color: "#3d4d63" }}>
+      <span className="text-xs" style={{ color: "var(--color-admin-ink-muted)" }}>
         {row.candidates.length}
       </span>
     )
@@ -808,7 +809,7 @@ const roundColumns: AdminTableColumn<AdminDispatchRound>[] = [
     key: "expires_at",
     header: "Hết hạn",
     render: (row) => (
-      <span className="text-xs" style={{ color: "#3d4d63" }}>
+      <span className="text-xs" style={{ color: "var(--color-admin-ink-muted)" }}>
         {formatDateTime(row.expires_at)}
       </span>
     )

@@ -1,7 +1,12 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
+
+import {
+  ConfirmModal,
+  buildConfirmModalContent
+} from "@/components/admin/confirm-modal";
 
 /**
  * The shared form for every administrative mutation.
@@ -19,6 +24,16 @@ import type { ReactNode } from "react";
  *    textarea counts characters and blocks the submit below the minimum.
  * 3. **No silent failures.** The action result is rendered inline, including
  *    the backend's specific conflict reason.
+ *
+ * A fourth rule covers the dangerous commands (FR-026): a form with
+ * `variant="danger"` does NOT submit on the first click. It opens a
+ * confirmation modal that states the consequence, and only the second
+ * click sends the mutation.
+ *
+ * The confirmation does NOT mint a new idempotency key: the key is already
+ * in the hidden field, and the submit goes through the same `formAction`.
+ * A new key would make a retry after the confirmation create a duplicate
+ * record instead of replaying the first attempt.
  */
 
 export type CommandFormState = {
@@ -70,6 +85,12 @@ export function CommandForm({
   // exactly once per mount, so a re-render never changes the key.
   const [idempotencyKey] = useState(() => crypto.randomUUID());
   const [reason, setReason] = useState("");
+  const [confirming, setConfirming] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
+  // Set while the modal's confirm button drives the submit, so the
+  // `onSubmit` gate knows the command is already confirmed and lets it
+  // through instead of re-opening the modal.
+  const confirmedRef = useRef(false);
   const [state, formAction, pending] = useActionState(
     async (previous: CommandFormState, formData: FormData) => {
       const result = await action(previous, formData);
@@ -92,14 +113,40 @@ export function CommandForm({
   const canSubmit =
     !pending && !disabled && trimmed.length >= REASON_MIN_LENGTH && !reasonTooLong;
 
+  // The confirmation gate (FR-026). Only a dangerous command needs it, and
+  // it never mints a new idempotency key: the submit below reuses the very
+  // same `formAction`, so the hidden key is the one already in the form.
+  const isDangerous = variant === "danger";
+  const confirmContent = buildConfirmModalContent({
+    label,
+    confirmText,
+    description
+  });
+
   return (
-    <form action={formAction} className="flex flex-col gap-3">
+    <form
+      ref={formRef}
+      action={formAction}
+      className="flex flex-col gap-3"
+      onSubmit={(event) => {
+        // A dangerous command must be confirmed FIRST. The submit is
+        // deferred, not cancelled: the form still submits, but only after
+        // the admin confirms in the modal.
+        if (!isDangerous || confirmedRef.current) {
+          confirmedRef.current = false;
+          return;
+        }
+
+        event.preventDefault();
+        setConfirming(true);
+      }}
+    >
       <input type="hidden" name="idempotencyKey" value={idempotencyKey} />
 
       {children}
 
       {description ? (
-        <p className="text-xs" style={{ color: "#3d4d63" }}>
+        <p className="text-xs" style={{ color: "var(--color-admin-ink-muted)" }}>
           {description}
         </p>
       ) : null}
@@ -108,9 +155,9 @@ export function CommandForm({
         <label
           htmlFor={`reason-${idempotencyKey}`}
           className="text-[11px] font-semibold uppercase tracking-wider"
-          style={{ color: "#3d4d63" }}
+          style={{ color: "var(--color-admin-ink-muted)" }}
         >
-          Lý do thao tác <span style={{ color: "#b3131d" }}>*</span>
+          Lý do thao tác <span style={{ color: "var(--color-danger-text)" }}>*</span>
         </label>
         <textarea
           id={`reason-${idempotencyKey}`}
@@ -122,23 +169,23 @@ export function CommandForm({
           value={reason}
           onChange={(event) => setReason(event.target.value)}
           placeholder="Mô tả ngắn gọn lý do (tối thiểu 10 ký tự). Lý do được ghi vào nhật ký kiểm toán."
-          className="rounded-lg px-3 py-2 text-sm outline-none"
+          className="w-full min-w-0 rounded-lg px-3 py-2 text-sm outline-none"
           style={{
-            border: `1px solid ${reasonTooShort || reasonTooLong ? "#fc555f" : "#e5e9ef"}`,
+            border: `1px solid ${reasonTooShort || reasonTooLong ? "var(--color-danger-border)" : "var(--color-admin-border)"}`,
             backgroundColor: "#fff",
-            color: "#162130",
+            color: "var(--color-admin-ink)",
             resize: "vertical"
           }}
         />
         <div className="flex items-center justify-between text-[11px]">
-          <span style={{ color: reasonTooShort ? "#b3131d" : "#6b7a8d" }}>
+          <span style={{ color: reasonTooShort ? "var(--color-danger-text)" : "var(--color-admin-ink-subtle)" }}>
             {reasonTooShort
               ? `Cần thêm ${REASON_MIN_LENGTH - trimmed.length} ký tự.`
               : reasonTooLong
                 ? "Lý do vượt quá 500 ký tự."
                 : "Lý do bắt buộc, tối thiểu 10 ký tự."}
           </span>
-          <span style={{ color: "#6b7a8d" }}>
+          <span style={{ color: "var(--color-admin-ink-subtle)" }}>
             {trimmed.length}/{REASON_MAX_LENGTH}
           </span>
         </div>
@@ -150,8 +197,8 @@ export function CommandForm({
           className="rounded-lg px-3 py-2 text-xs font-semibold"
           style={
             state.ok
-              ? { background: "rgba(0,162,58,0.12)", color: "#007a2b" }
-              : { background: "rgba(252,85,95,0.12)", color: "#b3131d" }
+              ? { background: "var(--color-success-tint)", color: "var(--color-success-strong)" }
+              : { background: "var(--color-danger-tint)", color: "var(--color-danger-text)" }
           }
         >
           {state.message}
@@ -165,20 +212,37 @@ export function CommandForm({
         <button
           type="submit"
           disabled={!canSubmit}
-          className="rounded-lg px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+          className="min-h-11 rounded-lg px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
           style={{
             backgroundColor:
-              variant === "danger" ? "#b3131d" : disabled ? "#9aa7b6" : "#162130"
+              variant === "danger" ? "var(--color-danger-text)" : disabled ? "var(--color-ink-disabled)" : "var(--color-admin-ink)"
           }}
         >
           {pending ? "Đang xử lý…" : (confirmText ?? label)}
         </button>
         {disabled && disabledHint ? (
-          <span className="text-[11px]" style={{ color: "#6b7a8d" }}>
+          <span className="text-[11px]" style={{ color: "var(--color-admin-ink-subtle)" }}>
             {disabledHint}
           </span>
         ) : null}
       </div>
+
+      <ConfirmModal
+        open={confirming}
+        body={confirmContent.body}
+        confirmText={confirmContent.confirmText}
+        cancelText={confirmContent.cancelText}
+        pending={pending}
+        onCancel={() => setConfirming(false)}
+        onConfirm={() => {
+          // The modal confirms; the form submits through the SAME
+          // `formAction`, so the idempotency key is unchanged and a retry
+          // after a network failure still replays the same command.
+          setConfirming(false);
+          confirmedRef.current = true;
+          formRef.current?.requestSubmit();
+        }}
+      />
     </form>
   );
 }

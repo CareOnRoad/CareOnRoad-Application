@@ -147,7 +147,7 @@ function TextField({
     <label className="flex flex-col gap-1">
       <span
         className="text-[11px] font-semibold uppercase tracking-wider"
-        style={{ color: "#3d4d63" }}
+        style={{ color: "var(--color-admin-ink-muted)" }}
       >
         {label}
       </span>
@@ -156,14 +156,14 @@ function TextField({
         name={name}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="rounded-lg px-3 py-2 text-sm"
+        className="w-full min-w-0 rounded-lg px-3 py-2 text-sm"
         style={{
-          border: `1px solid ${invalid ? "#fc555f" : "#e5e9ef"}`,
+          border: `1px solid ${invalid ? "var(--color-danger-border)" : "var(--color-admin-border)"}`,
           backgroundColor: "#fff",
-          color: "#162130"
+          color: "var(--color-admin-ink)"
         }}
       />
-      <span className="text-[11px]" style={{ color: invalid ? "#b3131d" : "#6b7a8d" }}>
+      <span className="text-[11px]" style={{ color: invalid ? "var(--color-danger-text)" : "var(--color-admin-ink-subtle)" }}>
         {hint}
       </span>
     </label>

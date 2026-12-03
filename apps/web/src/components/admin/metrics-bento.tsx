@@ -23,10 +23,10 @@ interface MetricCard {
 }
 
 const toneStyles: Record<MetricCard["tone"], { bg: string; fg: string; dot: string }> = {
-  green: { bg: "rgba(0,162,58,0.12)", fg: "#00a23a", dot: "#00a23a" },
-  blue: { bg: "rgba(61,109,204,0.12)", fg: "#3d6dcc", dot: "#3d6dcc" },
-  red: { bg: "rgba(147,0,10,0.10)", fg: "#93000a", dot: "#93000a" },
-  amber: { bg: "rgba(217,119,6,0.12)", fg: "#d97706", dot: "#d97706" }
+  green: { bg: "var(--color-success-tint)", fg: "var(--color-success-border)", dot: "var(--color-success-border)" },
+  blue: { bg: "var(--color-info-soft)", fg: "var(--color-info-strong)", dot: "var(--color-info-strong)" },
+  red: { bg: "var(--color-danger-tint-strong)", fg: "var(--color-danger-strong)", dot: "var(--color-danger-strong)" },
+  amber: { bg: "var(--color-warning-tint)", fg: "var(--color-warning-border)", dot: "var(--color-warning-border)" }
 };
 
 function formatCount(stat: QueueStat | WorkerRunStat) {
@@ -86,7 +86,7 @@ export function MetricsBento({
   ];
 
   return (
-    <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
       {metrics.map((m) => {
         const t = toneStyles[m.tone];
         const unavailable = m.stat.unavailable;
@@ -101,7 +101,7 @@ export function MetricsBento({
             <div className="flex items-baseline gap-2">
               <span
                 className="text-3xl font-bold"
-                style={{ color: unavailable ? "#6b7280" : "#162130" }}
+                style={{ color: unavailable ? "var(--color-admin-ink-quiet)" : "var(--color-admin-ink)" }}
               >
                 {formatCount(m.stat)}
               </span>
@@ -110,8 +110,8 @@ export function MetricsBento({
             <span
               className="mt-auto inline-flex w-fit items-center gap-1.5 rounded-md px-2 py-0.5 text-[11px] font-semibold"
               style={{
-                backgroundColor: unavailable ? "#e5e9ef" : t.bg,
-                color: unavailable ? "#3d4d63" : t.fg
+                backgroundColor: unavailable ? "var(--color-admin-border)" : t.bg,
+                color: unavailable ? "var(--color-admin-ink-muted)" : t.fg
               }}
             >
               {unavailable ? null : (

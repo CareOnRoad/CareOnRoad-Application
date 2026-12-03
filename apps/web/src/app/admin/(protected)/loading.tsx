@@ -21,11 +21,11 @@ export default function AdminLoading() {
         <div className="flex flex-col gap-2">
           <div
             className="h-6 w-56 animate-pulse rounded-lg"
-            style={{ backgroundColor: "#e5e9ef" }}
+            style={{ backgroundColor: "var(--color-admin-border)" }}
           />
           <div
             className="h-3 w-80 animate-pulse rounded-lg"
-            style={{ backgroundColor: "#f1f4f8" }}
+            style={{ backgroundColor: "var(--color-admin-surface-inset)" }}
           />
         </div>
 
@@ -34,19 +34,19 @@ export default function AdminLoading() {
             <div
               key={index}
               className="flex flex-col gap-3 rounded-2xl bg-white p-5 shadow-sm"
-              style={{ border: "1px solid #e5e9ef" }}
+              style={{ border: "1px solid var(--color-admin-border)" }}
             >
               <div
                 className="h-3 w-28 animate-pulse rounded"
-                style={{ backgroundColor: "#e5e9ef" }}
+                style={{ backgroundColor: "var(--color-admin-border)" }}
               />
               <div
                 className="h-8 w-20 animate-pulse rounded"
-                style={{ backgroundColor: "#f1f4f8" }}
+                style={{ backgroundColor: "var(--color-admin-surface-inset)" }}
               />
               <div
                 className="h-3 w-40 animate-pulse rounded"
-                style={{ backgroundColor: "#f1f4f8" }}
+                style={{ backgroundColor: "var(--color-admin-surface-inset)" }}
               />
             </div>
           ))}
@@ -54,17 +54,17 @@ export default function AdminLoading() {
 
         <div
           className="flex flex-col gap-3 rounded-2xl bg-white p-5 shadow-sm"
-          style={{ border: "1px solid #e5e9ef" }}
+          style={{ border: "1px solid var(--color-admin-border)" }}
         >
           <div
             className="h-4 w-40 animate-pulse rounded"
-            style={{ backgroundColor: "#e5e9ef" }}
+            style={{ backgroundColor: "var(--color-admin-border)" }}
           />
           {Array.from({ length: 5 }).map((_, index) => (
             <div
               key={index}
               className="h-9 w-full animate-pulse rounded"
-              style={{ backgroundColor: "#f1f4f8" }}
+              style={{ backgroundColor: "var(--color-admin-surface-inset)" }}
             />
           ))}
         </div>

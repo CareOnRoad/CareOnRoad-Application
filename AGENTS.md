@@ -27,7 +27,11 @@
 - **Lint API:** `pnpm.cmd run lint` or `pnpm.cmd run lint:api`
 - **Lint web:** `pnpm.cmd run lint:web`
 - **Typecheck web:** `pnpm.cmd --filter @careonroad/web run typecheck`
+- **Test web:** `pnpm.cmd run test:web` (vitest; pure modules only — no React rendering, no network)
 - **Audit admin web/API parity:** `node scripts/audit-admin-web-coverage.cjs`
+- **Audit admin web API paths/methods:** `pnpm.cmd run audit:admin-web-paths`
+- **Audit admin design tokens:** `pnpm.cmd run audit:admin-tokens`
+- **Audit all admin web gates:** `pnpm.cmd run audit:admin-web`
 - **Test API unit/static/route:** `pnpm.cmd test` or `pnpm.cmd run test:unit`
 - **Test PostgreSQL integration:** `pnpm.cmd run test:db`
 - **Test full API suite:** `pnpm.cmd run test:full`
@@ -510,11 +514,16 @@
 - `GET /api/v1/admin/traffic`
   - Admin-only traffic breakdown: totals plus the per-day and per-path
     detail, and the current Google Play rating.
-- `GET/POST /api/v1/admin/traffic/app-store`
-  - Read the published Google Play rating and its append-only version
-    history; publish a new rating. The mutation requires `X-Idempotency-Key`
-    and a reason, and writes the audit log plus a history row, so a published
-    rating can never be silently rewritten.
+    The rating is carried in `rating: { value, rating_count, installs_band,
+    has_rating }`. It is `null` until an admin publishes one.
+- `POST /api/v1/admin/traffic/app-store`
+  - Publish a new Google Play rating. The mutation requires
+    `X-Idempotency-Key` and a reason, and writes the audit log plus a
+    history row, so a published rating can never be silently rewritten.
+  - **The route exports `POST` ONLY.** A `GET` on it returns **405 Method
+    Not Allowed**, so the web console must read the current rating from
+    `GET /api/v1/admin/traffic` instead. The append-only version HISTORY
+    has no GET route, so the admin console cannot render it today.
 
 ## Admin Web Console (`apps/web`)
 
@@ -529,10 +538,44 @@
  - Hệ thống: `/admin/reminders`, `/admin/traffic`, `/admin/notifications`,
     `/admin/outbox`, `/admin/payments`, `/admin/audit`, `/admin/configuration`,
     `/admin/operations`
+- **A hidden tab keeps its route.** `AdminNavItem.hidden` removes a tab from
+ the sidebar WITHOUT deleting the route or the page. `/admin/service-requests`
+ is hidden because the mobile app dropped the rider's rescue entry points,
+ but the backend still serves the request supervision API, so the page
+ renders an explicit "hidden on mobile" notice instead of a 404.
+ `findAdminNavItem` still resolves a hidden item, so its breadcrumb and page
+ header keep the right label. `ADMIN_VISIBLE_NAV_ITEMS` is what the menu
+ renders; `ADMIN_NAV_ITEMS` is the full list.
+- **Enum-typed filters must come from the shared contract.** The backend
+ validates `service_type` with `z.enum(serviceTypes)`, so any value outside
+ that set is a **HTTP 400**. The console derives its options from
+ `SERVICE_TYPE_OPTIONS` in `apps/web/src/lib/admin/service-types.ts`, which
+ is built from `@careonroad/api-contract/enums`. NEVER hardcode a
+ `service_type` option list — the previous hardcoded list carried
+ `standard`, which is not in the enum, and an admin who picked it got a
+ rejected request and an empty screen.
 - **Route parity is verified by a script:** `node scripts/audit-admin-web-coverage.cjs`
  fails if a backend admin route is unreachable from the web API layer, if a
  read/mutation wrapper has no consumer, or if a Server Action is never
  rendered by a component. Run it after touching the admin web code.
+- **Request paths and HTTP methods are verified by a second script:**
+ `pnpm.cmd run audit:admin-web-paths` resolves every `(method, path)` pair
+ used by the web API layer against the backend route files. It fails with
+ `MISSING_ROUTE` (a path that does not exist) or `METHOD_NOT_ALLOWED` (a
+ path that exists but does not export that verb).
+ It resolves an interpolated segment through the UNION TYPE of its
+ parameter — `AdminDashboardView = "summary" | ... | "requests"` expands
+ `/dashboard/${view}` into every real candidate, which is how the wrong
+ `service-requests` segment was caught (the backend directory is
+ `dashboard/requests/`). A wildcard alone would NOT catch it.
+ A wrapper that is exported but never called is skipped, because it cannot
+ reach the network at runtime.
+- **Design tokens are verified by a third script:** `pnpm.cmd run
+ audit:admin-tokens` reports every hardcoded hex colour in
+ `apps/web/src/components/admin` and `apps/web/src/app/admin`. The palette
+ lives in `globals.css` and is bridged into Tailwind through `@theme
+ inline`; a hex literal in a component bypasses that system, so the console
+ would drift away from its single source of truth.
 - **API layer (server-only):**
  - `src/lib/api/admin.ts` — 50 read wrappers (GET). One function per screen;
    a typo becomes a type error instead of a runtime 404.

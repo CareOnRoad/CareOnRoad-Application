@@ -45,9 +45,9 @@ function formatTimestamp(value: string | null) {
 }
 
 const statusTone: Record<string, { fg: string; bg: string }> = {
-  dispatching: { fg: "#d97706", bg: "rgba(217,119,6,0.14)" },
-  offered: { fg: "#3d6dcc", bg: "rgba(61,109,204,0.12)" },
-  needs_review: { fg: "#93000a", bg: "rgba(147,0,10,0.10)" }
+  dispatching: { fg: "var(--color-warning-border)", bg: "var(--color-warning-tint-strong)" },
+  offered: { fg: "var(--color-info-strong)", bg: "var(--color-info-soft)" },
+  needs_review: { fg: "var(--color-danger-strong)", bg: "var(--color-danger-tint-strong)" }
 };
 
 const statusLabel: Record<string, string> = {
@@ -138,14 +138,14 @@ function QueueCard({
       {failed ? (
         <p
           className="rounded-lg px-3 py-2 text-xs font-semibold"
-          style={{ backgroundColor: "rgba(147,0,10,0.10)", color: "#93000a" }}
+          style={{ backgroundColor: "var(--color-danger-tint-strong)", color: "var(--color-danger-strong)" }}
         >
           Không tải được hàng đợi này. Số liệu phía trên không bao gồm mục này.
         </p>
       ) : rows.length === 0 ? (
         <p
           className="rounded-lg px-3 py-2 text-xs font-semibold"
-          style={{ backgroundColor: "rgba(0,162,58,0.12)", color: "#00a23a" }}
+          style={{ backgroundColor: "var(--color-success-tint)", color: "var(--color-success-border)" }}
         >
           Không có mục nào cần xử lý.
         </p>
@@ -153,7 +153,7 @@ function QueueCard({
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b text-left text-xs uppercase tracking-wide text-ink-muted" style={{ borderColor: "#e5e9ef" }}>
+              <tr className="border-b text-left text-xs uppercase tracking-wide text-ink-muted" style={{ borderColor: "var(--color-admin-border)" }}>
                 {columns.map((column) => (
                   <th key={column} className="py-2 pr-3 font-semibold">
                     {column}
@@ -163,7 +163,7 @@ function QueueCard({
             </thead>
             <tbody>
               {rows.map((row, index) => (
-                <tr key={readString(row, "id") ?? index} className="border-b align-top" style={{ borderColor: "#e5e9ef" }}>
+                <tr key={readString(row, "id") ?? index} className="border-b align-top" style={{ borderColor: "var(--color-admin-border)" }}>
                   {renderRow(row)}
                 </tr>
               ))}
@@ -183,7 +183,7 @@ function QueueCard({
 function CodeCell({ value }: { value: string | null }) {
   return (
     <td className="py-3 pr-3">
-      <span className="font-mono text-xs font-bold" style={{ color: "#3d6dcc" }}>
+      <span className="font-mono text-xs font-bold" style={{ color: "var(--color-info-strong)" }}>
         {value ?? "—"}
       </span>
     </td>
@@ -197,7 +197,7 @@ function Cell({ text }: { text: string }) {
 }
 
 function StatusCell({ status }: { status: string }) {
-  const tone = statusTone[status] ?? { fg: "#3d4d63", bg: "#f3f5f8" };
+  const tone = statusTone[status] ?? { fg: "var(--color-admin-ink-muted)", bg: "var(--color-admin-surface)" };
   return (
     <td className="py-3 pr-3">
       <span

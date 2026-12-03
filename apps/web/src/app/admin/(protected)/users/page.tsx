@@ -69,14 +69,17 @@ export default async function AdminUsersPage({
         />
 
         <Panel title="Bộ lọc">
-          <form className="flex flex-wrap items-end gap-3" method="get">
+          <form
+            className="flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-end"
+            method="get"
+          >
             <FilterField label="Tìm kiếm" name="query" defaultValue={query} placeholder="Tên, email, số điện thoại" />
             <FilterField label="Vai trò" name="role" defaultValue={role}>
               <select
                 name="role"
                 defaultValue={role ?? ""}
-                className="rounded-lg px-3 py-2 text-sm"
-                style={{ border: "1px solid #e5e9ef", backgroundColor: "#fff", color: "#162130" }}
+                className="w-full min-w-0 w-full min-w-0 rounded-lg px-3 py-2 text-sm"
+                style={{ border: "1px solid var(--color-admin-border)", backgroundColor: "#fff", color: "var(--color-admin-ink)" }}
               >
                 <option value="">Tất cả</option>
                 <option value="rider">Rider</option>
@@ -88,8 +91,8 @@ export default async function AdminUsersPage({
               <select
                 name="status"
                 defaultValue={status ?? ""}
-                className="rounded-lg px-3 py-2 text-sm"
-                style={{ border: "1px solid #e5e9ef", backgroundColor: "#fff", color: "#162130" }}
+                className="w-full min-w-0 w-full min-w-0 rounded-lg px-3 py-2 text-sm"
+                style={{ border: "1px solid var(--color-admin-border)", backgroundColor: "#fff", color: "var(--color-admin-ink)" }}
               >
                 <option value="">Tất cả</option>
                 <option value="active">Hoạt động</option>
@@ -99,8 +102,8 @@ export default async function AdminUsersPage({
             </FilterField>
             <button
               type="submit"
-              className="rounded-lg px-4 py-2 text-sm font-semibold text-white"
-              style={{ backgroundColor: "#162130" }}
+              className="inline-flex min-h-11 items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold text-white"
+              style={{ backgroundColor: "var(--color-admin-ink)" }}
             >
               Áp dụng
             </button>
@@ -140,7 +143,7 @@ const columns: AdminTableColumn<AdminUserSummary>[] = [
       <a
         href={`/admin/users/${row.id}`}
         className="font-semibold underline-offset-2 hover:underline"
-        style={{ color: "#3d6dcc" }}
+        style={{ color: "var(--color-info-strong)" }}
       >
         {row.display_name?.trim() || row.id}
       </a>
@@ -150,7 +153,7 @@ const columns: AdminTableColumn<AdminUserSummary>[] = [
     key: "phone",
     header: "Số điện thoại",
     render: (row) => (
-      <span style={{ color: "#3d4d63" }}>{row.phone_masked || "—"}</span>
+      <span style={{ color: "var(--color-admin-ink-muted)" }}>{row.phone_masked || "—"}</span>
     )
   },
   {
@@ -173,7 +176,7 @@ const columns: AdminTableColumn<AdminUserSummary>[] = [
     key: "plan",
     header: "Gói",
     render: (row) => (
-      <span className="text-xs" style={{ color: "#3d4d63" }}>
+      <span className="text-xs" style={{ color: "var(--color-admin-ink-muted)" }}>
         {row.plan_code}
         {row.plan_expires_at
           ? ` · hết hạn ${formatDateTime(row.plan_expires_at)}`
@@ -197,7 +200,7 @@ const columns: AdminTableColumn<AdminUserSummary>[] = [
     key: "created_at",
     header: "Ngày tạo",
     render: (row) => (
-      <span className="text-xs" style={{ color: "#3d4d63" }}>
+      <span className="text-xs" style={{ color: "var(--color-admin-ink-muted)" }}>
         {formatDateTime(row.created_at)}
       </span>
     )
@@ -218,10 +221,10 @@ function FilterField({
   children?: React.ReactNode;
 }) {
   return (
-    <label className="flex flex-col gap-1">
+    <label className="flex min-w-0 flex-1 flex-col gap-1 sm:max-w-xs">
       <span
         className="text-[11px] font-semibold uppercase tracking-wider"
-        style={{ color: "#3d4d63" }}
+        style={{ color: "var(--color-admin-ink-muted)" }}
       >
         {label}
       </span>
@@ -231,11 +234,11 @@ function FilterField({
           name={name}
           defaultValue={defaultValue ?? ""}
           placeholder={placeholder}
-          className="rounded-lg px-3 py-2 text-sm"
+          className="w-full min-w-0 w-full min-w-0 rounded-lg px-3 py-2 text-sm"
           style={{
-            border: "1px solid #e5e9ef",
+            border: "1px solid var(--color-admin-border)",
             backgroundColor: "#fff",
-            color: "#162130"
+            color: "var(--color-admin-ink)"
           }}
         />
       )}

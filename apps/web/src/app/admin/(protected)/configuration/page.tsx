@@ -87,7 +87,7 @@ export default async function AdminConfigurationPage() {
               description={`Chỉ hiển thị ${configuration.data.history_limit} bản ghi gần nhất. Bảng lịch sử là append-only.`}
             >
               {configuration.data.history.length === 0 ? (
-                <p className="text-sm" style={{ color: "#3d4d63" }}>
+                <p className="text-sm" style={{ color: "var(--color-admin-ink-muted)" }}>
                   Chưa có thay đổi cấu hình nào.
                 </p>
               ) : (
@@ -96,9 +96,9 @@ export default async function AdminConfigurationPage() {
                     <li
                       key={`${entry.key}-${entry.version}-${index}`}
                       className="flex flex-wrap items-center gap-3 rounded-lg px-3 py-2 text-xs"
-                      style={{ backgroundColor: "#f8fafc" }}
+                      style={{ backgroundColor: "var(--color-admin-surface-row)" }}
                     >
-                      <span className="font-semibold" style={{ color: "#162130" }}>
+                      <span className="font-semibold" style={{ color: "var(--color-admin-ink)" }}>
                         {entry.key}
                       </span>
                       <StatusBadge
@@ -106,10 +106,10 @@ export default async function AdminConfigurationPage() {
                         tone="info"
                         label={`phiên bản ${entry.version}`}
                       />
-                      <span style={{ color: "#3d4d63" }}>
+                      <span style={{ color: "var(--color-admin-ink-muted)" }}>
                         Cập nhật bởi {entry.updated_by}
                       </span>
-                      <span style={{ color: "#6b7a8d" }}>
+                      <span style={{ color: "var(--color-admin-ink-subtle)" }}>
                         {formatDateTime(entry.updated_at)}
                       </span>
                     </li>
@@ -130,7 +130,7 @@ export default async function AdminConfigurationPage() {
               message={budgets.error.message}
             />
           ) : budgets.data.providers.length === 0 ? (
-            <p className="text-sm" style={{ color: "#3d4d63" }}>
+            <p className="text-sm" style={{ color: "var(--color-admin-ink-muted)" }}>
               Không có nhà cung cấp nào được cấu hình.
             </p>
           ) : (
@@ -139,9 +139,9 @@ export default async function AdminConfigurationPage() {
                 <li
                   key={provider.provider}
                   className="flex flex-wrap items-center gap-3 rounded-lg px-3 py-2 text-xs"
-                  style={{ backgroundColor: "#f8fafc" }}
+                  style={{ backgroundColor: "var(--color-admin-surface-row)" }}
                 >
-                  <span className="font-semibold" style={{ color: "#162130" }}>
+                  <span className="font-semibold" style={{ color: "var(--color-admin-ink)" }}>
                     {provider.provider}
                   </span>
                   <StatusBadge
@@ -149,7 +149,7 @@ export default async function AdminConfigurationPage() {
                     tone={provider.configured ? "success" : "neutral"}
                     label={provider.configured ? "Đã cấu hình" : "Chưa cấu hình"}
                   />
-                  <span style={{ color: "#3d4d63" }}>
+                  <span style={{ color: "var(--color-admin-ink-muted)" }}>
                     Nguồn ngân sách: {provider.budget_source}
                   </span>
                 </li>

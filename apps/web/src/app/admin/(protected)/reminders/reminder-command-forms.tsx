@@ -49,23 +49,23 @@ export function ReminderCommandForms({
         <label className="flex flex-col gap-1">
           <span
             className="text-[11px] font-semibold uppercase tracking-wider"
-            style={{ color: "#3d4d63" }}
+            style={{ color: "var(--color-admin-ink-muted)" }}
           >
-            Ngày đến hạn tiếp theo <span style={{ color: "#b3131d" }}>*</span>
+            Ngày đến hạn tiếp theo <span style={{ color: "var(--color-danger-text)" }}>*</span>
           </span>
           <input
             type="datetime-local"
             name="next_due_at"
             required
             defaultValue={toLocalInputValue(nextDueAt)}
-            className="rounded-lg px-3 py-2 text-sm"
+            className="w-full min-w-0 rounded-lg px-3 py-2 text-sm"
             style={{
-              border: "1px solid #e5e9ef",
+              border: "1px solid var(--color-admin-border)",
               backgroundColor: "#fff",
-              color: "#162130"
+              color: "var(--color-admin-ink)"
             }}
           />
-          <span className="text-[11px]" style={{ color: "#6b7a8d" }}>
+          <span className="text-[11px]" style={{ color: "var(--color-admin-ink-subtle)" }}>
             Đến hạn hiện tại: {nextDueAt ?? "—"} (giờ Việt Nam).
           </span>
         </label>

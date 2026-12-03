@@ -83,7 +83,7 @@ export default async function AdminNotificationDetailPage({
         />
 
         <Panel title="Thông tin thông báo">
-          <div className="grid grid-cols-2 gap-5 md:grid-cols-4">
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-4">
             <DetailField label="Trạng thái">
               <StatusBadge status={notification.status} />
             </DetailField>
@@ -110,7 +110,7 @@ export default async function AdminNotificationDetailPage({
                 : "—"}
             </DetailField>
             <DetailField label="Mã lỗi">
-              <span className="font-mono text-xs" style={{ color: "#b3131d" }}>
+              <span className="font-mono text-xs" style={{ color: "var(--color-danger-text)" }}>
                 {notification.error_code ?? "—"}
               </span>
             </DetailField>
@@ -129,7 +129,7 @@ export default async function AdminNotificationDetailPage({
           description="GET /api/v1/admin/notifications/{id} → delivery_receipts"
         >
           {notification.delivery_receipts.items.length === 0 ? (
-            <p className="text-sm" style={{ color: "#3d4d63" }}>
+            <p className="text-sm" style={{ color: "var(--color-admin-ink-muted)" }}>
               Thông báo chưa có lượt giao nào.
             </p>
           ) : (
@@ -157,7 +157,7 @@ const receiptColumns: AdminTableColumn<AdminNotificationDeliveryReceipt>[] = [
     key: "provider",
     header: "Nhà cung cấp",
     render: (row) => (
-      <span className="text-xs" style={{ color: "#162130" }}>
+      <span className="text-xs" style={{ color: "var(--color-admin-ink)" }}>
         {row.provider}
       </span>
     )
@@ -166,7 +166,7 @@ const receiptColumns: AdminTableColumn<AdminNotificationDeliveryReceipt>[] = [
     key: "attempt_count",
     header: "Số lần thử",
     render: (row) => (
-      <span className="text-xs" style={{ color: "#3d4d63" }}>
+      <span className="text-xs" style={{ color: "var(--color-admin-ink-muted)" }}>
         {row.attempt_count}
       </span>
     )
@@ -180,7 +180,7 @@ const receiptColumns: AdminTableColumn<AdminNotificationDeliveryReceipt>[] = [
     key: "error_code",
     header: "Mã lỗi",
     render: (row) => (
-      <span className="font-mono text-xs" style={{ color: "#b3131d" }}>
+      <span className="font-mono text-xs" style={{ color: "var(--color-danger-text)" }}>
         {row.error_code ?? "—"}
       </span>
     )
@@ -189,7 +189,7 @@ const receiptColumns: AdminTableColumn<AdminNotificationDeliveryReceipt>[] = [
     key: "created_at",
     header: "Tạo lúc",
     render: (row) => (
-      <span className="text-xs" style={{ color: "#3d4d63" }}>
+      <span className="text-xs" style={{ color: "var(--color-admin-ink-muted)" }}>
         {formatDateTime(row.created_at)}
       </span>
     )
@@ -198,7 +198,7 @@ const receiptColumns: AdminTableColumn<AdminNotificationDeliveryReceipt>[] = [
     key: "next_attempt_at",
     header: "Lần thử kế",
     render: (row) => (
-      <span className="text-xs" style={{ color: "#3d4d63" }}>
+      <span className="text-xs" style={{ color: "var(--color-admin-ink-muted)" }}>
         {row.next_attempt_at ? formatDateTime(row.next_attempt_at) : "—"}
       </span>
     )

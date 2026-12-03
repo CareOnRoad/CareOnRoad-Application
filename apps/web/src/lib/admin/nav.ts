@@ -27,6 +27,20 @@ export type AdminNavItem = {
    */
   endpoint: string;
   badge?: AdminNavBadge;
+  /**
+   * Hides the tab from the sidebar without removing the route.
+   *
+   * The rescue request tab is HIDDEN (Q-01): the mobile app dropped the
+   * rider's rescue entry points, so the console must not offer an operator a
+   * menu for a flow users can no longer start. The route itself stays
+   * reachable — the page renders an explicit "this feature is hidden on the
+   * mobile app" notice instead of a 404, because the backend still serves
+   * the request supervision API that mechanics and admins use.
+   *
+   * Hiding must not orphan the route: `findAdminNavItem` still resolves the
+   * hidden item, so the page header keeps the right breadcrumb.
+   */
+  hidden?: boolean;
 };
 
 export type AdminNavSection = {
@@ -53,10 +67,11 @@ export const ADMIN_NAV_SECTIONS: AdminNavSection[] = [
     label: "Vận hành",
     items: [
       {
-        label: "Yêu cầu cứu hộ",
+        label: "Yêu cầu dịch vụ",
         href: "/admin/service-requests",
         description: "Theo dõi, điều phối và giám sát từng yêu cầu.",
-        endpoint: "/api/v1/admin/service-requests/**"
+        endpoint: "/api/v1/admin/service-requests/**",
+        hidden: true
       },
       {
         label: "Điều phối",
@@ -146,9 +161,19 @@ export const ADMIN_NAV_SECTIONS: AdminNavSection[] = [
   }
 ];
 
-/** Every tab, flattened. */
+/** Every tab, flattened — INCLUDING the hidden ones. */
 export const ADMIN_NAV_ITEMS: AdminNavItem[] = ADMIN_NAV_SECTIONS.flatMap(
   (section) => section.items
+);
+
+/**
+ * Every tab the sidebar renders.
+ *
+ * A hidden item keeps its route and its label (so the page header and the
+ * breadcrumb stay correct) but never reaches the menu.
+ */
+export const ADMIN_VISIBLE_NAV_ITEMS: AdminNavItem[] = ADMIN_NAV_ITEMS.filter(
+  (item) => !item.hidden
 );
 
 /** Finds the nav item that owns the given pathname, for the active state. */

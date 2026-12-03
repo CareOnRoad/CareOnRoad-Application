@@ -86,16 +86,16 @@ export default async function AdminNotificationsPage({
                   <span
                     key={key}
                     className="flex items-center gap-2 rounded-lg px-3 py-1.5 text-xs"
-                    style={{ backgroundColor: "#f3f5f8" }}
+                    style={{ backgroundColor: "var(--color-admin-surface)" }}
                   >
                     <StatusBadge status={key} label={key} />
-                    <span className="font-semibold" style={{ color: "#162130" }}>
+                    <span className="font-semibold" style={{ color: "var(--color-admin-ink)" }}>
                       {count}
                     </span>
                   </span>
                 ))}
               </div>
-              <p className="text-[11px]" style={{ color: "#6b7a8d" }}>
+              <p className="text-[11px]" style={{ color: "var(--color-admin-ink-subtle)" }}>
                 Khoảng thời gian: {summaryResult.data.from} → {summaryResult.data.to}
               </p>
             </div>
@@ -103,7 +103,7 @@ export default async function AdminNotificationsPage({
         </Panel>
 
         <Panel title="Bộ lọc">
-          <form className="flex flex-wrap items-end gap-3" method="get">
+          <form className="flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-end" method="get">
             <SelectField label="Trạng thái" name="status" defaultValue={status}>
               <option value="">Tất cả</option>
               <option value="pending">Chờ gửi</option>
@@ -116,7 +116,7 @@ export default async function AdminNotificationsPage({
             <button
               type="submit"
               className="rounded-lg px-4 py-2 text-sm font-semibold text-white"
-              style={{ backgroundColor: "#162130" }}
+              style={{ backgroundColor: "var(--color-admin-ink)" }}
             >
               Áp dụng
             </button>
@@ -162,7 +162,7 @@ const columns: AdminTableColumn<AdminNotification>[] = [
       <a
         href={`/admin/notifications/${row.id}`}
         className="font-mono text-xs underline-offset-2 hover:underline"
-        style={{ color: "#3d6dcc" }}
+        style={{ color: "var(--color-info-strong)" }}
       >
         {row.id}
       </a>
@@ -172,7 +172,7 @@ const columns: AdminTableColumn<AdminNotification>[] = [
     key: "type",
     header: "Loại",
     render: (row) => (
-      <span className="font-mono text-xs" style={{ color: "#162130" }}>
+      <span className="font-mono text-xs" style={{ color: "var(--color-admin-ink)" }}>
         {row.type}
       </span>
     )
@@ -184,7 +184,7 @@ const columns: AdminTableColumn<AdminNotification>[] = [
       <a
         href={`/admin/users/${row.user_id}`}
         className="font-mono text-xs underline-offset-2 hover:underline"
-        style={{ color: "#3d6dcc" }}
+        style={{ color: "var(--color-info-strong)" }}
       >
         {row.user_id}
       </a>
@@ -204,7 +204,7 @@ const columns: AdminTableColumn<AdminNotification>[] = [
     key: "admin_retry_count",
     header: "Số lần thử lại",
     render: (row) => (
-      <span className="text-xs" style={{ color: "#3d4d63" }}>
+      <span className="text-xs" style={{ color: "var(--color-admin-ink-muted)" }}>
         {row.admin_retry_count}
       </span>
     )
@@ -213,7 +213,7 @@ const columns: AdminTableColumn<AdminNotification>[] = [
     key: "error_code",
     header: "Mã lỗi",
     render: (row) => (
-      <span className="font-mono text-xs" style={{ color: "#b3131d" }}>
+      <span className="font-mono text-xs" style={{ color: "var(--color-danger-text)" }}>
         {row.error_code ?? "—"}
       </span>
     )
@@ -222,7 +222,7 @@ const columns: AdminTableColumn<AdminNotification>[] = [
     key: "created_at",
     header: "Tạo lúc",
     render: (row) => (
-      <span className="text-xs" style={{ color: "#3d4d63" }}>
+      <span className="text-xs" style={{ color: "var(--color-admin-ink-muted)" }}>
         {formatDateTime(row.created_at)}
       </span>
     )
@@ -244,18 +244,18 @@ function SelectField({
     <label className="flex flex-col gap-1">
       <span
         className="text-[11px] font-semibold uppercase tracking-wider"
-        style={{ color: "#3d4d63" }}
+        style={{ color: "var(--color-admin-ink-muted)" }}
       >
         {label}
       </span>
       <select
         name={name}
         defaultValue={defaultValue ?? ""}
-        className="rounded-lg px-3 py-2 text-sm"
+        className="w-full min-w-0 rounded-lg px-3 py-2 text-sm"
         style={{
-          border: "1px solid #e5e9ef",
+          border: "1px solid var(--color-admin-border)",
           backgroundColor: "#fff",
-          color: "#162130"
+          color: "var(--color-admin-ink)"
         }}
       >
         {children}
@@ -277,7 +277,7 @@ function TextField({
     <label className="flex flex-col gap-1">
       <span
         className="text-[11px] font-semibold uppercase tracking-wider"
-        style={{ color: "#3d4d63" }}
+        style={{ color: "var(--color-admin-ink-muted)" }}
       >
         {label}
       </span>
@@ -285,11 +285,11 @@ function TextField({
         type="text"
         name={name}
         defaultValue={defaultValue ?? ""}
-        className="rounded-lg px-3 py-2 text-sm"
+        className="w-full min-w-0 rounded-lg px-3 py-2 text-sm"
         style={{
-          border: "1px solid #e5e9ef",
+          border: "1px solid var(--color-admin-border)",
           backgroundColor: "#fff",
-          color: "#162130"
+          color: "var(--color-admin-ink)"
         }}
       />
     </label>

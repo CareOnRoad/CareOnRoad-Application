@@ -100,7 +100,7 @@ export default async function AdminAuditPage({
         />
 
         <Panel title="Bộ lọc">
-          <form className="flex flex-wrap items-end gap-3" method="get">
+          <form className="flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-end" method="get">
             <TextField label="Hành động" name="action" defaultValue={action} />
             <TextField label="Loại đối tượng" name="entity_type" defaultValue={entityType} />
             <TextField label="Mã đối tượng (UUID)" name="entity_id" defaultValue={entityId} />
@@ -108,7 +108,7 @@ export default async function AdminAuditPage({
             <button
               type="submit"
               className="rounded-lg px-4 py-2 text-sm font-semibold text-white"
-              style={{ backgroundColor: "#162130" }}
+              style={{ backgroundColor: "var(--color-admin-ink)" }}
             >
               Áp dụng
             </button>
@@ -219,10 +219,10 @@ export default async function AdminAuditPage({
             />
           ) : (
             <div className="flex flex-col gap-2">
-              <div className="flex flex-wrap gap-3 text-xs" style={{ color: "#3d4d63" }}>
+              <div className="flex flex-wrap gap-3 text-xs" style={{ color: "var(--color-admin-ink-muted)" }}>
                 <span>
                   Đã kết xuất{" "}
-                  <strong style={{ color: "#162130" }}>
+                  <strong style={{ color: "var(--color-admin-ink)" }}>
                     {exportResult.data.exported_count}
                   </strong>{" "}
                   bản ghi
@@ -249,7 +249,7 @@ const columns: AdminTableColumn<AdminAuditRow>[] = [
     key: "action",
     header: "Hành động",
     render: (row) => (
-      <span className="font-mono text-xs" style={{ color: "#162130" }}>
+      <span className="font-mono text-xs" style={{ color: "var(--color-admin-ink)" }}>
         {row.action}
       </span>
     )
@@ -258,7 +258,7 @@ const columns: AdminTableColumn<AdminAuditRow>[] = [
     key: "entity",
     header: "Đối tượng",
     render: (row) => (
-      <span className="text-xs" style={{ color: "#3d4d63" }}>
+      <span className="text-xs" style={{ color: "var(--color-admin-ink-muted)" }}>
         {row.entity_type}
         {row.entity_id ? ` · ${row.entity_id}` : ""}
       </span>
@@ -268,7 +268,7 @@ const columns: AdminTableColumn<AdminAuditRow>[] = [
     key: "actor",
     header: "Người thực hiện",
     render: (row) => (
-      <span className="font-mono text-xs" style={{ color: "#6b7a8d" }}>
+      <span className="font-mono text-xs" style={{ color: "var(--color-admin-ink-subtle)" }}>
         {row.actor_id ?? "—"}
         {row.actor_role ? ` (${row.actor_role})` : ""}
       </span>
@@ -283,7 +283,7 @@ const columns: AdminTableColumn<AdminAuditRow>[] = [
     key: "created_at",
     header: "Thời điểm",
     render: (row) => (
-      <span className="text-xs" style={{ color: "#3d4d63" }}>
+      <span className="text-xs" style={{ color: "var(--color-admin-ink-muted)" }}>
         {formatDateTime(row.created_at)}
       </span>
     )
@@ -303,7 +303,7 @@ function TextField({
     <label className="flex flex-col gap-1">
       <span
         className="text-[11px] font-semibold uppercase tracking-wider"
-        style={{ color: "#3d4d63" }}
+        style={{ color: "var(--color-admin-ink-muted)" }}
       >
         {label}
       </span>
@@ -311,11 +311,11 @@ function TextField({
         type="text"
         name={name}
         defaultValue={defaultValue ?? ""}
-        className="rounded-lg px-3 py-2 text-sm"
+        className="w-full min-w-0 rounded-lg px-3 py-2 text-sm"
         style={{
-          border: "1px solid #e5e9ef",
+          border: "1px solid var(--color-admin-border)",
           backgroundColor: "#fff",
-          color: "#162130"
+          color: "var(--color-admin-ink)"
         }}
       />
     </label>

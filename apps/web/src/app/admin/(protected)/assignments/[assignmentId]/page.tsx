@@ -79,7 +79,7 @@ export default async function AdminAssignmentDetailPage({
         />
 
         <Panel title="Thông tin phân công">
-          <div className="grid grid-cols-2 gap-5 md:grid-cols-4">
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-4">
             <DetailField label="Trạng thái">
               <StatusBadge status={assignment.status} />
             </DetailField>
@@ -111,13 +111,13 @@ export default async function AdminAssignmentDetailPage({
           <div className="flex flex-col gap-2">
             <span
               className="text-[11px] font-semibold uppercase tracking-wider"
-              style={{ color: "#3d4d63" }}
+              style={{ color: "var(--color-admin-ink-muted)" }}
             >
               Hành động được phép
             </span>
             <span className="flex flex-wrap gap-1">
               {assignment.next_action_codes.length === 0 ? (
-                <span className="text-xs" style={{ color: "#6b7a8d" }}>
+                <span className="text-xs" style={{ color: "var(--color-admin-ink-subtle)" }}>
                   Không có hành động nào khả dụng.
                 </span>
               ) : (
@@ -132,7 +132,7 @@ export default async function AdminAssignmentDetailPage({
             <div className="flex flex-col gap-2">
               <span
                 className="text-[11px] font-semibold uppercase tracking-wider"
-                style={{ color: "#3d4d63" }}
+                style={{ color: "var(--color-admin-ink-muted)" }}
               >
                 Lý do chặn thao tác
               </span>
@@ -206,7 +206,7 @@ const timelineColumns: AdminTableColumn<AdminAssignmentTimelineItem>[] = [
     key: "transition",
     header: "Nội dung",
     render: (row) => (
-      <span className="text-xs" style={{ color: "#3d4d63" }}>
+      <span className="text-xs" style={{ color: "var(--color-admin-ink-muted)" }}>
         {row.type === "status"
           ? `${row.from_status ?? "—"} → ${row.to_status}`
           : (row.action ?? "—")}
@@ -217,7 +217,7 @@ const timelineColumns: AdminTableColumn<AdminAssignmentTimelineItem>[] = [
     key: "actor_id",
     header: "Người thực hiện",
     render: (row) => (
-      <span className="font-mono text-xs" style={{ color: "#6b7a8d" }}>
+      <span className="font-mono text-xs" style={{ color: "var(--color-admin-ink-subtle)" }}>
         {row.actor_id ?? "—"}
       </span>
     )
@@ -226,7 +226,7 @@ const timelineColumns: AdminTableColumn<AdminAssignmentTimelineItem>[] = [
     key: "created_at",
     header: "Thời điểm",
     render: (row) => (
-      <span className="text-xs" style={{ color: "#3d4d63" }}>
+      <span className="text-xs" style={{ color: "var(--color-admin-ink-muted)" }}>
         {formatDateTime(row.created_at)}
       </span>
     )

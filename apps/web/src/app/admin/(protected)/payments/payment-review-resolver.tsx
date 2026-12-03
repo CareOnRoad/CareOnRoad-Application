@@ -65,7 +65,7 @@ export function PaymentReviewResolver({
       <div className="flex flex-col gap-2">
         <span
           className="text-[11px] font-semibold uppercase tracking-wider"
-          style={{ color: "#3d4d63" }}
+          style={{ color: "var(--color-admin-ink-muted)" }}
         >
           Cách xử lý
         </span>
@@ -81,8 +81,8 @@ export function PaymentReviewResolver({
               className="rounded-lg px-3 py-2 text-xs font-semibold"
               style={
                 action === option
-                  ? { backgroundColor: "#162130", color: "#fff" }
-                  : { backgroundColor: "#e5e9ef", color: "#162130" }
+                  ? { backgroundColor: "var(--color-admin-ink)", color: "#fff" }
+                  : { backgroundColor: "var(--color-admin-border)", color: "var(--color-admin-ink)" }
               }
             >
               {option === "confirm_received"
@@ -96,9 +96,9 @@ export function PaymentReviewResolver({
       <label className="flex flex-col gap-1">
         <span
           className="text-[11px] font-semibold uppercase tracking-wider"
-          style={{ color: "#3d4d63" }}
+          style={{ color: "var(--color-admin-ink-muted)" }}
         >
-          Cụm từ xác nhận <span style={{ color: "#b3131d" }}>*</span>
+          Cụm từ xác nhận <span style={{ color: "var(--color-danger-text)" }}>*</span>
         </span>
         <input
           type="text"
@@ -106,16 +106,16 @@ export function PaymentReviewResolver({
           value={phrase}
           onChange={(event) => setPhrase(event.target.value)}
           placeholder={expected}
-          className="rounded-lg px-3 py-2 text-sm"
+          className="w-full min-w-0 rounded-lg px-3 py-2 text-sm"
           style={{
-            border: `1px solid ${phrase.length > 0 && !phraseMatches ? "#fc555f" : "#e5e9ef"}`,
+            border: `1px solid ${phrase.length > 0 && !phraseMatches ? "var(--color-danger-border)" : "var(--color-admin-border)"}`,
             backgroundColor: "#fff",
-            color: "#162130"
+            color: "var(--color-admin-ink)"
           }}
         />
         <span
           className="text-[11px]"
-          style={{ color: phrase.length > 0 && !phraseMatches ? "#b3131d" : "#6b7a8d" }}
+          style={{ color: phrase.length > 0 && !phraseMatches ? "var(--color-danger-text)" : "var(--color-admin-ink-subtle)" }}
         >
           {phraseMatches
             ? "Đã xác nhận đúng cụm từ."

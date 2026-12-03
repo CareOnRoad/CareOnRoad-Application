@@ -1,6 +1,7 @@
 import {
   fetchAdminAssignment,
-  fetchAdminAssignmentTimeline
+  fetchAdminAssignmentTimeline,
+  fetchAdminServiceRequests
 } from "@/lib/api/admin";
 import {
   flattenSearchParams,
@@ -9,6 +10,10 @@ import {
   settle,
   type AdminSearchParams
 } from "@/lib/admin/session";
+import {
+  buildRequestCodeLookupQuery,
+  REQUEST_CODE_MAX_LENGTH
+} from "@/lib/admin/request-code-lookup";
 
 import { AdminLayout } from "@/components/admin/admin-layout";
 import {
@@ -41,6 +46,12 @@ import type {
  *
  * A dispatch round view is offered alongside, since the round list is what
  * an admin actually browses when investigating a stuck dispatch.
+ *
+ * The request can be given as a human-readable COR- code or as a raw UUID.
+ * The COR- code is resolved through
+ * `GET /api/v1/admin/service-requests?request_code=COR-…`, because the
+ * rescue menu was hidden (Q-01) and the code is now one of the only entries
+ * an admin has to this tab (FR-027).
  */
 export default async function AdminAssignmentsPage({
   searchParams
@@ -51,9 +62,42 @@ export default async function AdminAssignmentsPage({
   const params = await searchParams;
 
   const requestId = readParam(params, "request_id");
+  const requestCode = readParam(params, "request_code");
   const flatParams = flattenSearchParams(params);
 
   const assignmentId = readParam(params, "assignment_id");
+
+  // --- Resolve the COR- code to a request id ---
+  let lookupError: string | undefined;
+  let resolvedRequestId = requestId;
+
+  if (requestCode && !requestId) {
+    let lookupQuery;
+    try {
+      lookupQuery = buildRequestCodeLookupQuery(requestCode);
+    } catch (error) {
+      lookupError =
+        error instanceof Error ? error.message : "Mã yêu cầu không hợp lệ.";
+    }
+
+    if (!lookupError) {
+      const search = await settle(
+        fetchAdminServiceRequests(session, lookupQuery)
+      );
+
+      if (!search.ok) {
+        lookupError = search.error.message;
+      } else if (search.data.items.length === 0) {
+        lookupError = `Không tìm thấy yêu cầu nào với mã "${requestCode}".`;
+      } else if (search.data.items.length > 1) {
+        lookupError =
+          `Mã "${requestCode}" khớp ${search.data.items.length} yêu cầu. ` +
+          "Hãy dùng mã yêu cầu (UUID) để tra cứu chính xác.";
+      } else {
+        resolvedRequestId = search.data.items[0].id;
+      }
+    }
+  }
 
   const [detailResult, timelineResult] = assignmentId
     ? await Promise.all([
@@ -75,16 +119,37 @@ export default async function AdminAssignmentsPage({
       <div className="flex flex-col gap-6">
         <PageHeader
           title="Điều phối"
-          description="Backend không có danh sách phân công toàn cục. Tra cứu theo mã phân công hoặc mở từ trang chi tiết yêu cầu."
+          description="Backend không có danh sách phân công toàn cục. Tra cứu theo mã yêu cầu (COR-…), mã phân công hoặc mở từ trang chi tiết yêu cầu."
           endpoint="GET /api/v1/admin/assignments/{id}"
         />
 
         <Panel title="Tra cứu">
-          <form className="flex flex-wrap items-end gap-3" method="get">
+          <form className="flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-end" method="get">
             <label className="flex flex-col gap-1">
               <span
                 className="text-[11px] font-semibold uppercase tracking-wider"
-                style={{ color: "#3d4d63" }}
+                style={{ color: "var(--color-admin-ink-muted)" }}
+              >
+                Mã yêu cầu
+              </span>
+              <input
+                type="text"
+                name="request_code"
+                defaultValue={requestCode ?? ""}
+                placeholder="COR-..."
+                maxLength={REQUEST_CODE_MAX_LENGTH}
+                className="w-full min-w-0 rounded-lg px-3 py-2 text-sm"
+                style={{
+                  border: "1px solid var(--color-admin-border)",
+                  backgroundColor: "#fff",
+                  color: "var(--color-admin-ink)"
+                }}
+              />
+            </label>
+            <label className="flex flex-col gap-1">
+              <span
+                className="text-[11px] font-semibold uppercase tracking-wider"
+                style={{ color: "var(--color-admin-ink-muted)" }}
               >
                 Mã phân công
               </span>
@@ -93,47 +158,70 @@ export default async function AdminAssignmentsPage({
                 name="assignment_id"
                 defaultValue={assignmentId ?? ""}
                 placeholder="UUID của phân công"
-                className="rounded-lg px-3 py-2 text-sm"
+                className="w-full min-w-0 rounded-lg px-3 py-2 text-sm"
                 style={{
-                  border: "1px solid #e5e9ef",
+                  border: "1px solid var(--color-admin-border)",
                   backgroundColor: "#fff",
-                  color: "#162130"
+                  color: "var(--color-admin-ink)"
                 }}
               />
             </label>
             <label className="flex flex-col gap-1">
               <span
                 className="text-[11px] font-semibold uppercase tracking-wider"
-                style={{ color: "#3d4d63" }}
+                style={{ color: "var(--color-admin-ink-muted)" }}
               >
-                Mã yêu cầu
+                Mã yêu cầu (UUID)
               </span>
               <input
                 type="text"
                 name="request_id"
                 defaultValue={requestId ?? ""}
                 placeholder="UUID của yêu cầu"
-                className="rounded-lg px-3 py-2 text-sm"
+                className="w-full min-w-0 rounded-lg px-3 py-2 text-sm"
                 style={{
-                  border: "1px solid #e5e9ef",
+                  border: "1px solid var(--color-admin-border)",
                   backgroundColor: "#fff",
-                  color: "#162130"
+                  color: "var(--color-admin-ink)"
                 }}
               />
             </label>
             <button
               type="submit"
               className="rounded-lg px-4 py-2 text-sm font-semibold text-white"
-              style={{ backgroundColor: "#162130" }}
+              style={{ backgroundColor: "var(--color-admin-ink)" }}
             >
               Tra cứu
             </button>
           </form>
+          <p className="text-[11px]" style={{ color: "var(--color-admin-ink-subtle)" }}>
+            Nhập mã dạng COR-… để tra cứu nhanh, hoặc dán UUID. Mã COR-… tối
+            đa {REQUEST_CODE_MAX_LENGTH} ký tự.
+          </p>
         </Panel>
+
+        {lookupError ? (
+          <ErrorState
+            title="Không tra cứu được yêu cầu"
+            message={lookupError}
+          />
+        ) : null}
+
+        {resolvedRequestId && !assignmentId ? (
+          <Panel
+            title="Yêu cầu đã tra cứu"
+            description={`Mã yêu cầu: ${resolvedRequestId}`}
+          >
+            <p className="text-sm" style={{ color: "var(--color-admin-ink-muted)" }}>
+              Yêu cầu đã được tra cứu. Nhập mã phân công để xem chi tiết phân
+              công và dòng thời gian của nó.
+            </p>
+          </Panel>
+        ) : null}
 
         {!assignmentId ? (
           <Panel title="Phân công">
-            <p className="text-sm" style={{ color: "#3d4d63" }}>
+            <p className="text-sm" style={{ color: "var(--color-admin-ink-muted)" }}>
               Nhập mã phân công ở trên để xem chi tiết.
             </p>
           </Panel>
@@ -190,7 +278,7 @@ function AssignmentSummary({
   assignment: AdminAssignmentDetail;
 }) {
   return (
-    <div className="grid grid-cols-2 gap-5 md:grid-cols-4">
+    <div className="grid grid-cols-1 gap-5 md:grid-cols-4">
       <DetailField label="Trạng thái">
         <StatusBadge status={assignment.status} />
       </DetailField>
@@ -251,7 +339,7 @@ const timelineColumns: AdminTableColumn<AdminAssignmentTimelineItem>[] = [
     key: "transition",
     header: "Nội dung",
     render: (row) => (
-      <span className="text-xs" style={{ color: "#3d4d63" }}>
+      <span className="text-xs" style={{ color: "var(--color-admin-ink-muted)" }}>
         {row.type === "status"
           ? `${row.from_status ?? "—"} → ${row.to_status}`
           : (row.action ?? "—")}
@@ -262,7 +350,7 @@ const timelineColumns: AdminTableColumn<AdminAssignmentTimelineItem>[] = [
     key: "actor_id",
     header: "Người thực hiện",
     render: (row) => (
-      <span className="font-mono text-xs" style={{ color: "#6b7a8d" }}>
+      <span className="font-mono text-xs" style={{ color: "var(--color-admin-ink-subtle)" }}>
         {row.actor_id ?? "—"}
       </span>
     )
@@ -271,7 +359,7 @@ const timelineColumns: AdminTableColumn<AdminAssignmentTimelineItem>[] = [
     key: "created_at",
     header: "Thời điểm",
     render: (row) => (
-      <span className="text-xs" style={{ color: "#3d4d63" }}>
+      <span className="text-xs" style={{ color: "var(--color-admin-ink-muted)" }}>
         {formatDateTime(row.created_at)}
       </span>
     )

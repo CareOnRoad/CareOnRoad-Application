@@ -119,7 +119,7 @@ export default async function AdminUserDetailPage({
         />
 
         <Panel title="Thông tin tài khoản">
-          <div className="grid grid-cols-2 gap-5 md:grid-cols-4">
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-4">
             <DetailField label="Trạng thái">
               <StatusBadge status={profile.status} />
             </DetailField>
@@ -224,7 +224,7 @@ export default async function AdminUserDetailPage({
               message={devicesResult.error.message}
             />
           ) : devicesResult.data.items.length === 0 ? (
-            <p className="text-sm" style={{ color: "#3d4d63" }}>
+            <p className="text-sm" style={{ color: "var(--color-admin-ink-muted)" }}>
               Người dùng chưa đăng ký thiết bị nào.
             </p>
           ) : (
@@ -233,19 +233,19 @@ export default async function AdminUserDetailPage({
                 <div
                   key={device.id}
                   className="flex flex-wrap items-start justify-between gap-4 rounded-xl p-4"
-                  style={{ backgroundColor: "#f8fafc", border: "1px solid #e5e9ef" }}
+                  style={{ backgroundColor: "var(--color-admin-surface-row)", border: "1px solid var(--color-admin-border)" }}
                 >
                   <div className="flex flex-col gap-1">
                     <div className="flex items-center gap-2">
-                      <span className="text-sm font-semibold" style={{ color: "#162130" }}>
+                      <span className="text-sm font-semibold" style={{ color: "var(--color-admin-ink)" }}>
                         {device.platform || "Không rõ nền tảng"}
                       </span>
                       <BooleanBadge value={device.enabled} />
                     </div>
-                    <span className="text-xs" style={{ color: "#3d4d63" }}>
+                    <span className="text-xs" style={{ color: "var(--color-admin-ink-muted)" }}>
                       Vân tay: {device.device_key_fingerprint}
                     </span>
-                    <span className="text-xs" style={{ color: "#6b7a8d" }}>
+                    <span className="text-xs" style={{ color: "var(--color-admin-ink-subtle)" }}>
                       Đăng ký lần cuối: {formatDateTime(device.last_registered_at)}
                     </span>
                   </div>
@@ -299,7 +299,7 @@ const activityColumns: AdminTableColumn<AdminUserActivity>[] = [
     key: "action",
     header: "Hành động",
     render: (row) => (
-      <span className="font-mono text-xs" style={{ color: "#162130" }}>
+      <span className="font-mono text-xs" style={{ color: "var(--color-admin-ink)" }}>
         {row.action}
       </span>
     )
@@ -308,7 +308,7 @@ const activityColumns: AdminTableColumn<AdminUserActivity>[] = [
     key: "entity",
     header: "Đối tượng",
     render: (row) => (
-      <span className="text-xs" style={{ color: "#3d4d63" }}>
+      <span className="text-xs" style={{ color: "var(--color-admin-ink-muted)" }}>
         {row.entity_type}
         {row.entity_id ? ` · ${row.entity_id}` : ""}
       </span>
@@ -318,7 +318,7 @@ const activityColumns: AdminTableColumn<AdminUserActivity>[] = [
     key: "occurred_at",
     header: "Thời điểm",
     render: (row) => (
-      <span className="text-xs" style={{ color: "#3d4d63" }}>
+      <span className="text-xs" style={{ color: "var(--color-admin-ink-muted)" }}>
         {formatDateTime(row.occurred_at)}
       </span>
     )

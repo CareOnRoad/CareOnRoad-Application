@@ -59,7 +59,7 @@ export async function AssignmentDiagnosisPanel({
       title="Chẩn đoán kỹ thuật viên"
       description={`GET /api/v1/admin/assignments/${assignmentId}/diagnosis`}
     >
-      <div className="grid grid-cols-2 gap-5 md:grid-cols-4">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-4">
         <DetailField label="Mã chẩn đoán">
           <span className="font-mono text-xs">{diagnosis.id}</span>
         </DetailField>
@@ -96,12 +96,12 @@ export async function AssignmentDiagnosisPanel({
         <div className="flex flex-col gap-2">
           <span
             className="text-[11px] font-semibold uppercase tracking-wider"
-            style={{ color: "#3d4d63" }}
+            style={{ color: "var(--color-admin-ink-muted)" }}
           >
             Lịch sử chẩn đoán
           </span>
           {diagnosis.history.items.length === 0 ? (
-            <p className="text-sm" style={{ color: "#3d4d63" }}>
+            <p className="text-sm" style={{ color: "var(--color-admin-ink-muted)" }}>
               Chưa có lịch sử nào.
             </p>
           ) : (
@@ -118,12 +118,12 @@ export async function AssignmentDiagnosisPanel({
         <div className="flex flex-col gap-2">
           <span
             className="text-[11px] font-semibold uppercase tracking-wider"
-            style={{ color: "#3d4d63" }}
+            style={{ color: "var(--color-admin-ink-muted)" }}
           >
             Nhật ký giám sát
           </span>
           {diagnosis.supervision.items.length === 0 ? (
-            <p className="text-sm" style={{ color: "#3d4d63" }}>
+            <p className="text-sm" style={{ color: "var(--color-admin-ink-muted)" }}>
               Chưa có hành động giám sát nào.
             </p>
           ) : (
@@ -151,7 +151,7 @@ const historyColumns: AdminTableColumn<{
     key: "action",
     header: "Hành động",
     render: (row) => (
-      <span className="font-mono text-xs" style={{ color: "#162130" }}>
+      <span className="font-mono text-xs" style={{ color: "var(--color-admin-ink)" }}>
         {row.action}
       </span>
     )
@@ -160,7 +160,7 @@ const historyColumns: AdminTableColumn<{
     key: "actor_id",
     header: "Người thực hiện",
     render: (row) => (
-      <span className="font-mono text-xs" style={{ color: "#6b7a8d" }}>
+      <span className="font-mono text-xs" style={{ color: "var(--color-admin-ink-subtle)" }}>
         {row.actor_id}
       </span>
     )
@@ -169,7 +169,7 @@ const historyColumns: AdminTableColumn<{
     key: "created_at",
     header: "Thời điểm",
     render: (row) => (
-      <span className="text-xs" style={{ color: "#3d4d63" }}>
+      <span className="text-xs" style={{ color: "var(--color-admin-ink-muted)" }}>
         {formatDateTime(row.created_at)}
       </span>
     )
@@ -188,7 +188,7 @@ const supervisionColumns: AdminTableColumn<AdminSupervisionAction>[] = [
     key: "admin_id",
     header: "Quản trị viên",
     render: (row) => (
-      <span className="font-mono text-xs" style={{ color: "#6b7a8d" }}>
+      <span className="font-mono text-xs" style={{ color: "var(--color-admin-ink-subtle)" }}>
         {row.admin_id}
       </span>
     )
@@ -197,7 +197,7 @@ const supervisionColumns: AdminTableColumn<AdminSupervisionAction>[] = [
     key: "created_at",
     header: "Thời điểm",
     render: (row) => (
-      <span className="text-xs" style={{ color: "#3d4d63" }}>
+      <span className="text-xs" style={{ color: "var(--color-admin-ink-muted)" }}>
         {formatDateTime(row.created_at)}
       </span>
     )

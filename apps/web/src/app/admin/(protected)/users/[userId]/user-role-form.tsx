@@ -60,7 +60,7 @@ export function UserRoleForm({
         <label className="flex flex-col gap-1">
           <span
             className="text-[11px] font-semibold uppercase tracking-wider"
-            style={{ color: "#3d4d63" }}
+            style={{ color: "var(--color-admin-ink-muted)" }}
           >
             Vai trò
           </span>
@@ -68,11 +68,11 @@ export function UserRoleForm({
             name="role"
             defaultValue=""
             required
-            className="rounded-lg px-3 py-2 text-sm"
+            className="w-full min-w-0 rounded-lg px-3 py-2 text-sm"
             style={{
-              border: "1px solid #e5e9ef",
+              border: "1px solid var(--color-admin-border)",
               backgroundColor: "#fff",
-              color: "#162130"
+              color: "var(--color-admin-ink)"
             }}
           >
             <option value="" disabled>
@@ -84,7 +84,7 @@ export function UserRoleForm({
           </select>
         </label>
         {grantedRoles.length > 0 ? (
-          <p className="text-[11px]" style={{ color: "#6b7a8d" }}>
+          <p className="text-[11px]" style={{ color: "var(--color-admin-ink-subtle)" }}>
             Vai trò hiện có: {grantedRoles.join(", ")}
           </p>
         ) : null}
@@ -106,11 +106,11 @@ function ModeButton({
     <button
       type="button"
       onClick={onClick}
-      className="rounded-lg px-3 py-1.5 text-xs font-semibold"
+      className="inline-flex min-h-11 items-center rounded-lg px-3 py-1.5 text-xs font-semibold"
       style={
         active
-          ? { backgroundColor: "#162130", color: "#fff" }
-          : { backgroundColor: "#e5e9ef", color: "#162130" }
+          ? { backgroundColor: "var(--color-admin-ink)", color: "#fff" }
+          : { backgroundColor: "var(--color-admin-border)", color: "var(--color-admin-ink)" }
       }
     >
       {children}

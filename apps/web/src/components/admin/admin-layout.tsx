@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 
 import { AdminSignOutButton } from "@/app/admin/forbidden/sign-out-button";
-import { AdminNav } from "@/components/admin/admin-nav";
+import { AdminNav, AdminDrawer } from "@/components/admin/admin-nav";
 import type { AdminNavBadge } from "@/lib/admin/nav";
 
 /**
@@ -27,9 +27,9 @@ interface AdminLayoutProps {
   userName?: string;
 }
 
-const ink: CSSProperties = { color: "#162130" };
-const inkSubtle: CSSProperties = { color: "#3d4d63" };
-const accentGreen: CSSProperties = { color: "#00a23a" };
+const ink: CSSProperties = { color: "var(--color-admin-ink)" };
+const inkSubtle: CSSProperties = { color: "var(--color-admin-ink-muted)" };
+const accentGreen: CSSProperties = { color: "var(--color-success-border)" };
 
 /** Up to two initials from the signed-in display name, e.g. "Nguyễn Minh An" → "NA". */
 function initialsOf(userName: string) {
@@ -42,6 +42,38 @@ function initialsOf(userName: string) {
   return `${first}${last}`.toUpperCase();
 }
 
+/**
+ * The logo block at the top of the sidebar.
+ *
+ * It is rendered in the fixed sidebar on a wide screen and again at the top
+ * of the drawer on a narrow one, so it lives in its own component.
+ */
+function SidebarBrand() {
+  return (
+    <div className="flex flex-col gap-1 px-5 pb-6 pt-7">
+      <div className="flex items-center gap-2">
+        <span
+          className="grid h-9 w-9 place-items-center rounded-lg text-base font-bold"
+          style={{ backgroundColor: "var(--color-admin-ink)", color: "#fff" }}
+        >
+          CR
+        </span>
+        <div className="flex flex-col leading-tight">
+          <span className="text-base font-bold" style={ink}>
+            CareOnRoad
+          </span>
+          <span
+            className="text-[11px] font-semibold uppercase tracking-wider"
+            style={{ color: "var(--color-danger-border)" }}
+          >
+            Trung tâm Điều hành
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function AdminLayout({
   children,
   badges,
@@ -51,37 +83,20 @@ export function AdminLayout({
   return (
     <div
       className="flex min-h-screen w-full"
-      style={{ backgroundColor: "#f3f5f8", fontFamily: "'Work Sans', sans-serif" }}
+      style={{ backgroundColor: "var(--color-admin-surface)", fontFamily: "'Work Sans', sans-serif" }}
     >
-      {/* ===== Aside (Sidebar) ===== */}
+      {/* ===== Aside (Sidebar) =====
+          The column itself is hidden below 1024px: below that breakpoint the
+          navigation becomes a drawer (see `AdminNav`), so the content keeps
+          the full width instead of being squeezed next to a fixed column. */}
       <aside
-        className="flex w-[256px] shrink-0 flex-col overflow-y-auto"
+        className="hidden w-[256px] shrink-0 flex-col overflow-y-auto lg:flex"
         style={{
-          backgroundColor: "#f3f5f8",
-          borderRight: "1px solid #e5e9ef",
+          backgroundColor: "var(--color-admin-surface)",
+          borderRight: "1px solid var(--color-admin-border)",
         }}
       >
-        <div className="flex flex-col gap-1 px-5 pb-6 pt-7">
-          <div className="flex items-center gap-2">
-            <span
-              className="grid h-9 w-9 place-items-center rounded-lg text-base font-bold"
-              style={{ backgroundColor: "#162130", color: "#fff" }}
-            >
-              CR
-            </span>
-            <div className="flex flex-col leading-tight">
-              <span className="text-base font-bold" style={ink}>
-                CareOnRoad
-              </span>
-              <span
-                className="text-[11px] font-semibold uppercase tracking-wider"
-                style={{ color: "#fc555f" }}
-              >
-                Trung tâm Điều hành
-              </span>
-            </div>
-          </div>
-        </div>
+        <SidebarBrand />
 
         <AdminNav badges={badges} />
 
@@ -89,29 +104,35 @@ export function AdminLayout({
             aggregate, so any "42/50 on duty" figure here would be invented. */}
       </aside>
 
+      {/* The narrow-screen drawer. It sits OUTSIDE the aside — a `fixed`
+          overlay cannot escape the `hidden` sidebar column — and it is the
+          only navigation below 1024px (FR-016). */}
+      <AdminDrawer badges={badges} />
+
       {/* ===== Header + Main ===== */}
-      <div className="flex min-h-screen flex-1 flex-col">
-        {/* Topbar */}
+      <div className="flex min-h-screen min-w-0 flex-1 flex-col">
+        {/* Topbar. On a narrow viewport the floating menu button sits over
+            its left edge, so the breadcrumb gets extra left padding. */}
         <header
-          className="flex h-16 items-center justify-between gap-4 px-8"
+          className="flex h-16 items-center justify-between gap-4 px-4 pl-16 sm:px-6 sm:pl-16 lg:px-8 lg:pl-8"
           style={{
-            backgroundColor: "#fff",
-            borderBottom: "1px solid #e5e9ef"
+            backgroundColor: "var(--color-surface)",
+            borderBottom: "1px solid var(--color-admin-border)"
           }}
         >
-          <div className="flex flex-col leading-tight">
-            <span className="text-base font-semibold" style={ink}>
+          <div className="flex min-w-0 flex-col leading-tight">
+            <span className="truncate text-base font-semibold" style={ink}>
               {crumb[crumb.length - 1] ?? "Tổng quan Điều hành"}
             </span>
-            <span className="text-xs" style={accentGreen}>
+            <span className="truncate text-xs" style={accentGreen}>
               {crumb.length > 1
                 ? crumb.join(" / ")
                 : "Trực tiếp — Dữ liệu từ API vận hành"}
             </span>
           </div>
 
-          <div className="flex items-center gap-4">
-            <div className="flex flex-col text-right leading-tight">
+          <div className="flex shrink-0 items-center gap-4">
+            <div className="hidden flex-col text-right leading-tight sm:flex">
               <span className="text-sm font-semibold" style={ink}>
                 {userName}
               </span>
@@ -121,7 +142,7 @@ export function AdminLayout({
             </div>
             <span
               className="grid h-9 w-9 place-items-center rounded-full text-sm font-semibold"
-              style={{ backgroundColor: "#00a23a", color: "#fff" }}
+              style={{ backgroundColor: "var(--color-success-border)", color: "#fff" }}
               aria-hidden
             >
               {initialsOf(userName)}
@@ -130,8 +151,9 @@ export function AdminLayout({
           </div>
         </header>
 
-        {/* Main content slot */}
-        <main className="flex-1 px-8 py-6">{children}</main>
+        {/* Main content slot. The padding tightens on a narrow viewport so
+            a table still has room to breathe (FR-017). */}
+        <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8">{children}</main>
       </div>
     </div>
   );

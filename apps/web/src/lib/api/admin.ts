@@ -471,12 +471,30 @@ export function fetchAdminQuote(session: Session, quoteId: string) {
 /* Dashboard                                                                   */
 /* -------------------------------------------------------------------------- */
 
+/**
+ * The dashboard views the backend actually serves.
+ *
+ * The segment names MUST match the backend route directories under
+ * `apps/api/app/api/v1/admin/dashboard/`:
+ *
+ *   summary · dispatch · assignments · mechanics · requests · workers
+ *
+ * `requests` — NOT `service-requests`. The backend directory is
+ * `dashboard/requests/`, so asking for `dashboard/service-requests`
+ * returns 404. `scripts/audit-admin-web-paths.cjs` resolves this union to
+ * its literal members and fails the build when a member has no route.
+ *
+ * The `requests` view is kept in the contract even though the panel is
+ * hidden from the dashboard (the rescue flow was removed from the mobile
+ * app): the route and the read wrapper remain a valid contract with the
+ * backend, and `service-requests` supervision still runs for mechanics.
+ */
 export type AdminDashboardView =
   | "summary"
   | "dispatch"
   | "assignments"
   | "mechanics"
-  | "service-requests"
+  | "requests"
   | "workers";
 
 export function fetchAdminDashboard(
@@ -834,7 +852,24 @@ export function fetchAdminTraffic(
   );
 }
 
-/** The current Google Play rating and its append-only history. */
+/**
+ * The current Google Play rating and its append-only history.
+ *
+ * NOT CALLED BY THE UI — and that is deliberate, not an oversight.
+ *
+ * The backend route `app/api/v1/admin/traffic/app-store/route.ts` exports
+ * ONLY `POST`. A `GET` on it returns **405 Method Not Allowed**, so calling
+ * this wrapper would make the traffic page render an error for data the
+ * backend already exposes elsewhere.
+ *
+ * `GET /api/v1/admin/traffic` returns the CURRENT rating in its `rating`
+ * field, and the traffic page reads it from there. The append-only version
+ * HISTORY has no GET route, so it is not rendered.
+ *
+ * The wrapper is kept because it is a valid contract with the backend: the
+ * moment the backend exposes a GET on that route, this wrapper becomes
+ * usable again. Deleting it would throw away a correct client.
+ */
 export function fetchAdminAppStoreStats(
   session: Session
 ): Promise<AdminAppStoreStatsResponse> {

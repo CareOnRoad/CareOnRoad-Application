@@ -85,14 +85,14 @@ export function BackgroundJobsTable({ result }: { result: QueueResult }) {
       {failed ? (
         <p
           className="rounded-lg px-3 py-2 text-xs font-semibold"
-          style={{ backgroundColor: "rgba(147,0,10,0.10)", color: "#93000a" }}
+          style={{ backgroundColor: "var(--color-danger-tint-strong)", color: "var(--color-danger-strong)" }}
         >
           Không tải được danh sách tiến trình.
         </p>
       ) : rows.length === 0 ? (
         <p
           className="rounded-lg px-3 py-2 text-xs font-semibold"
-          style={{ backgroundColor: "rgba(0,162,58,0.12)", color: "#00a23a" }}
+          style={{ backgroundColor: "var(--color-success-tint)", color: "var(--color-success-border)" }}
         >
           Chưa có tiến trình nào được ghi nhận.
         </p>
@@ -102,7 +102,7 @@ export function BackgroundJobsTable({ result }: { result: QueueResult }) {
             <thead>
               <tr
                 className="border-b text-left text-xs uppercase tracking-wide text-ink-muted"
-                style={{ borderColor: "#e5e9ef" }}
+                style={{ borderColor: "var(--color-admin-border)" }}
               >
                 <th className="py-2 pr-3 font-semibold">Tiến trình</th>
                 <th className="py-2 pr-3 font-semibold">Kết quả</th>
@@ -120,12 +120,12 @@ export function BackgroundJobsTable({ result }: { result: QueueResult }) {
                   <tr
                     key={readString(row, "id") ?? index}
                     className="border-b align-middle"
-                    style={{ borderColor: "#e5e9ef" }}
+                    style={{ borderColor: "var(--color-admin-border)" }}
                   >
                     <td className="py-3 pr-3">
                       <code
                         className="rounded px-1.5 py-0.5 text-xs font-bold"
-                        style={{ backgroundColor: "#f3f5f8", color: "#162130" }}
+                        style={{ backgroundColor: "var(--color-admin-surface)", color: "var(--color-admin-ink)" }}
                       >
                         {readString(row, "worker_name") ?? "—"}
                       </code>
@@ -134,8 +134,8 @@ export function BackgroundJobsTable({ result }: { result: QueueResult }) {
                       <span
                         className="inline-flex items-center rounded-md px-2 py-1 text-[11px] font-semibold"
                         style={{
-                          backgroundColor: isFailed ? "rgba(147,0,10,0.10)" : "rgba(0,162,58,0.12)",
-                          color: isFailed ? "#93000a" : "#00a23a"
+                          backgroundColor: isFailed ? "var(--color-danger-tint-strong)" : "var(--color-success-tint)",
+                          color: isFailed ? "var(--color-danger-strong)" : "var(--color-success-border)"
                         }}
                       >
                         {isFailed ? "Thất bại" : "Thành công"}
@@ -144,12 +144,12 @@ export function BackgroundJobsTable({ result }: { result: QueueResult }) {
                     <td className="py-3 pr-3">
                       <span
                         className="font-mono text-[11px]"
-                        style={{ color: errorCode ? "#93000a" : "#3d4d63" }}
+                        style={{ color: errorCode ? "var(--color-danger-strong)" : "var(--color-admin-ink-muted)" }}
                       >
                         {errorCode ?? "—"}
                       </span>
                     </td>
-                    <td className="py-3 pr-3 text-sm" style={{ color: isFailed ? "#93000a" : "#162130" }}>
+                    <td className="py-3 pr-3 text-sm" style={{ color: isFailed ? "var(--color-danger-strong)" : "var(--color-admin-ink)" }}>
                       {formatCounters(row)}
                     </td>
                     <td className="py-3 pr-3 text-sm text-ink-muted">{formatDuration(row)}</td>

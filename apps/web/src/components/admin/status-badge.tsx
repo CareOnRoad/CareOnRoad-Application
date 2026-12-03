@@ -12,11 +12,11 @@ import type { ReactNode } from "react";
 type Tone = "neutral" | "success" | "warning" | "danger" | "info";
 
 const TONE_STYLES: Record<Tone, { background: string; color: string }> = {
-  neutral: { background: "#e5e9ef", color: "#162130" },
-  success: { background: "rgba(0,162,58,0.14)", color: "#007a2b" },
-  warning: { background: "rgba(252,175,58,0.18)", color: "#9a5b00" },
-  danger: { background: "rgba(252,85,95,0.16)", color: "#b3131d" },
-  info: { background: "rgba(61,109,204,0.14)", color: "#3d6dcc" }
+  neutral: { background: "var(--color-admin-border)", color: "var(--color-admin-ink)" },
+  success: { background: "var(--color-success-tint-strong)", color: "var(--color-success-strong)" },
+  warning: { background: "var(--color-warning-tint-strong)", color: "var(--color-warning-strong)" },
+  danger: { background: "var(--color-danger-tint-strong)", color: "var(--color-danger-text)" },
+  info: { background: "var(--color-info-tint-strong)", color: "var(--color-info-strong)" }
 };
 
 /**
@@ -210,10 +210,10 @@ export function DetailField({
 }) {
   return (
     <div className="flex flex-col gap-0.5">
-      <span className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: "#3d4d63" }}>
+      <span className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: "var(--color-admin-ink-muted)" }}>
         {label}
       </span>
-      <span className="text-sm" style={{ color: "#162130" }}>
+      <span className="text-sm" style={{ color: "var(--color-admin-ink)" }}>
         {children}
       </span>
     </div>

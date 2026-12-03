@@ -13,10 +13,28 @@
   --color-ink: #162130; /* dark text */
   --color-ink-muted: #4b5563;
   --color-ink-subtle: #6b7280;
+  --color-ink-subtle-alt: #6b7a8d;
+  --color-ink-disabled: #9aa7b6; /* disabled control text */
   --color-surface: #ffffff;
   --color-surface-muted: #f7f8fa;
+  --color-surface-raised: #f8fafc; /* raised row / callout surface */
+  --color-surface-sunken: #f1f4f8; /* sunken row / inset surface */
   --color-border: #c3c6d4;
   --color-border-soft: #e5e7eb;
+
+  /* Admin console neutrals.
+     The console had its own ink/border tones, slightly different from the
+     public palette above. They are kept as separate tokens so the token
+     migration changes NO colour (FR-014, FR-019). */
+  --color-admin-ink: #162130; /* primary text */
+  --color-admin-ink-muted: #3d4d63; /* secondary text — the console's most used tone */
+  --color-admin-ink-subtle: #6b7a8d; /* tertiary text */
+  --color-admin-ink-quiet: #6b7280; /* muted / unavailable value */
+  --color-admin-border: #e5e9ef; /* hairline border */
+  --color-admin-surface: #f3f5f8; /* app + sidebar background */
+  --color-admin-surface-row: #f8fafc; /* table row tint */
+  --color-admin-surface-inset: #f1f4f8; /* inset / header tint */
+  --color-admin-overlay: rgba(15, 23, 42, 0.45); /* modal scrim */
 
   /* Status */
   --color-info: #2f6fed;
@@ -24,6 +42,42 @@
   --color-success: #16a34a;
   --color-warning: #d97706;
   --color-danger: #b62034;
+
+  /* Admin console status palette.
+     The console renders status text, borders and soft backgrounds, so each
+     status needs a text tone, a stronger tone and a border tone. These are
+     the exact values the console used inline before the tokens were
+     introduced — the tokenisation must not change a single pixel of
+     colour (FR-014, FR-019). */
+  --color-info-strong: #3d6dcc; /* link / info text */
+  --color-info-border: #3d6dcc;
+  --color-success-strong: #007a2b; /* success text on a soft background */
+  --color-success-border: #00a23a;
+  --color-warning-strong: #9a5b00; /* warning text on a soft background */
+  --color-warning-border: #d97706;
+  --color-danger-strong: #93000a; /* danger text on a soft background */
+  --color-danger-border: #fc555f;
+  --color-danger-text: #b3131d; /* danger TEXT — distinct from --color-danger */
+
+  /* Soft (translucent) status backgrounds.
+     The alpha channel is part of the token: the translucency is what makes
+     the badge read as a tint rather than a solid block.
+
+     The names are suffixed `-tint` because `--color-info-soft`,
+     `--color-success-soft` and `--color-warning-soft` already belong to
+     the PUBLIC palette. Reusing those names here would silently override
+     the public tokens and repaint the marketing pages. */
+  --color-on-ink-tint: rgba(255, 255, 255, 0.15);
+  --color-info-tint: rgba(61, 109, 204, 0.12);
+  --color-info-tint-strong: rgba(61, 109, 204, 0.14);
+  --color-success-tint: rgba(0, 162, 58, 0.12);
+  --color-success-tint-strong: rgba(0, 162, 58, 0.14);
+  --color-warning-tint: rgba(217, 119, 6, 0.12);
+  --color-warning-tint-strong: rgba(252, 175, 58, 0.18);
+  --color-danger-tint-faint: rgba(252, 85, 95, 0.08);
+  --color-danger-tint: rgba(252, 85, 95, 0.12);
+  --color-danger-tint-strong: rgba(147, 0, 10, 0.1);
+  --color-danger-border-tint: rgba(252, 85, 95, 0.3);
 
   /* Gradients (from Figma `39:2280 Gradient`) */
   --gradient-mint: linear-gradient(
@@ -64,17 +118,39 @@
   --color-ink: var(--color-ink);
   --color-ink-muted: var(--color-ink-muted);
   --color-ink-subtle: var(--color-ink-subtle);
+  --color-ink-disabled: var(--color-ink-disabled);
 
   --color-surface: var(--color-surface);
   --color-surface-muted: var(--color-surface-muted);
+  --color-surface-raised: var(--color-surface-raised);
+  --color-surface-sunken: var(--color-surface-sunken);
   --color-border: var(--color-border);
   --color-border-soft: var(--color-border-soft);
 
+  /* Admin console neutrals — see the `:root` block for the rationale. */
+  --color-admin-ink: var(--color-admin-ink);
+  --color-admin-ink-muted: var(--color-admin-ink-muted);
+  --color-admin-ink-subtle: var(--color-admin-ink-subtle);
+  --color-admin-ink-quiet: var(--color-admin-ink-quiet);
+  --color-admin-border: var(--color-admin-border);
+  --color-admin-surface: var(--color-admin-surface);
+  --color-admin-surface-row: var(--color-admin-surface-row);
+  --color-admin-surface-inset: var(--color-admin-surface-inset);
+
   --color-info: var(--color-info);
   --color-info-soft: var(--color-info-soft);
+  --color-info-strong: var(--color-info-strong);
+  --color-info-border: var(--color-info-border);
   --color-success: var(--color-success);
+  --color-success-strong: var(--color-success-strong);
+  --color-success-border: var(--color-success-border);
   --color-warning: var(--color-warning);
+  --color-warning-strong: var(--color-warning-strong);
+  --color-warning-border: var(--color-warning-border);
   --color-danger: var(--color-danger);
+  --color-danger-strong: var(--color-danger-strong);
+  --color-danger-border: var(--color-danger-border);
+  --color-danger-text: var(--color-danger-text);
 
   --font-sans: var(--font-sans);
   --font-display: var(--font-display);

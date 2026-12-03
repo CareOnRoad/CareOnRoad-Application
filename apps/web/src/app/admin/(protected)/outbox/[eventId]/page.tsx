@@ -69,7 +69,7 @@ export default async function AdminOutboxEventDetailPage({
         />
 
         <Panel title="Thông tin sự kiện">
-          <div className="grid grid-cols-2 gap-5 md:grid-cols-4">
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-4">
             <DetailField label="Trạng thái">
               <StatusBadge status={event.status} />
             </DetailField>
@@ -92,7 +92,7 @@ export default async function AdminOutboxEventDetailPage({
               <BooleanBadge value={event.active_lease} />
             </DetailField>
             <DetailField label="Mã lỗi">
-              <span className="font-mono text-xs" style={{ color: "#b3131d" }}>
+              <span className="font-mono text-xs" style={{ color: "var(--color-danger-text)" }}>
                 {event.error_code ?? "—"}
               </span>
             </DetailField>
@@ -113,13 +113,13 @@ export default async function AdminOutboxEventDetailPage({
           <div className="flex flex-col gap-2">
             <span
               className="text-[11px] font-semibold uppercase tracking-wider"
-              style={{ color: "#3d4d63" }}
+              style={{ color: "var(--color-admin-ink-muted)" }}
             >
               Hành động được phép
             </span>
             <span className="flex flex-wrap gap-1">
               {event.next_action_codes.length === 0 ? (
-                <span className="text-xs" style={{ color: "#6b7a8d" }}>
+                <span className="text-xs" style={{ color: "var(--color-admin-ink-subtle)" }}>
                   Không có hành động nào khả dụng.
                 </span>
               ) : (

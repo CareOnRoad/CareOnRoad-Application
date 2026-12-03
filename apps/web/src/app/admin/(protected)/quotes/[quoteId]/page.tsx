@@ -70,7 +70,7 @@ export default async function AdminQuoteDetailPage({
         />
 
         <Panel title="Thông tin báo giá">
-          <div className="grid grid-cols-2 gap-5 md:grid-cols-4">
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-4">
             <DetailField label="Trạng thái">
               <StatusBadge status={quote.status} />
             </DetailField>
@@ -83,7 +83,7 @@ export default async function AdminQuoteDetailPage({
               <a
                 href={`/admin/service-requests/${quote.request_id}`}
                 className="font-mono text-xs underline-offset-2 hover:underline"
-                style={{ color: "#3d6dcc" }}
+                style={{ color: "var(--color-info-strong)" }}
               >
                 {quote.request_id}
               </a>
@@ -113,7 +113,7 @@ export default async function AdminQuoteDetailPage({
           description="GET /api/v1/admin/quotes/{id} → supervision"
         >
           {quote.supervision.items.length === 0 ? (
-            <p className="text-sm" style={{ color: "#3d4d63" }}>
+            <p className="text-sm" style={{ color: "var(--color-admin-ink-muted)" }}>
               Chưa có hành động giám sát nào trên báo giá này.
             </p>
           ) : (
@@ -136,7 +136,7 @@ const supervisionColumns: AdminTableColumn<AdminQuoteSupervisionAction>[] = [
     key: "action",
     header: "Hành động",
     render: (row) => (
-      <span className="font-mono text-xs" style={{ color: "#162130" }}>
+      <span className="font-mono text-xs" style={{ color: "var(--color-admin-ink)" }}>
         {row.action}
       </span>
     )
@@ -145,7 +145,7 @@ const supervisionColumns: AdminTableColumn<AdminQuoteSupervisionAction>[] = [
     key: "admin_id",
     header: "Quản trị viên",
     render: (row) => (
-      <span className="font-mono text-xs" style={{ color: "#6b7a8d" }}>
+      <span className="font-mono text-xs" style={{ color: "var(--color-admin-ink-subtle)" }}>
         {row.admin_id}
       </span>
     )
@@ -154,7 +154,7 @@ const supervisionColumns: AdminTableColumn<AdminQuoteSupervisionAction>[] = [
     key: "created_at",
     header: "Thời điểm",
     render: (row) => (
-      <span className="text-xs" style={{ color: "#3d4d63" }}>
+      <span className="text-xs" style={{ color: "var(--color-admin-ink-muted)" }}>
         {formatDateTime(row.created_at)}
       </span>
     )

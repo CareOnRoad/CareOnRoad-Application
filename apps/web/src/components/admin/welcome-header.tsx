@@ -20,7 +20,7 @@ export function WelcomeHeader({ userName }: { userName: string }) {
         <h1 className="text-3xl font-bold text-ink">Chào mừng trở lại, {userName}</h1>
         <p className="text-sm text-ink-muted">
           Số liệu dưới đây được đọc trực tiếp từ các hàng đợi vận hành
-          <code className="mx-1.5 rounded px-1.5 py-0.5 text-xs" style={{ backgroundColor: "#f3f5f8" }}>
+          <code className="mx-1.5 rounded px-1.5 py-0.5 text-xs" style={{ backgroundColor: "var(--color-admin-surface)" }}>
             /api/v1/admin/operations
           </code>
           của backend.
@@ -31,7 +31,7 @@ export function WelcomeHeader({ userName }: { userName: string }) {
         <span className="text-sm font-semibold text-ink">{generatedAt}</span>
         <span
           className="rounded-md px-2 py-0.5 text-[11px] font-semibold"
-          style={{ backgroundColor: "rgba(61,109,204,0.14)", color: "#3d6dcc" }}
+          style={{ backgroundColor: "var(--color-info-tint-strong)", color: "var(--color-info-strong)" }}
         >
           Dữ liệu trực tiếp — không phải số liệu mô phỏng
         </span>

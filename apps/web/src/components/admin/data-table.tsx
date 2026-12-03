@@ -50,7 +50,7 @@ export function DataTable<T>({
 }) {
   if (rows.length === 0) {
     return (
-      <p className="rounded-xl p-6 text-center text-sm" style={{ color: "#3d4d63" }}>
+      <p className="rounded-xl p-6 text-center text-sm" style={{ color: "var(--color-admin-ink-muted)" }}>
         {emptyLabel}
       </p>
     );
@@ -61,13 +61,13 @@ export function DataTable<T>({
       <table className="w-full border-collapse text-sm">
         {caption ? <caption className="sr-only">{caption}</caption> : null}
         <thead>
-          <tr style={{ borderBottom: "1px solid #e5e9ef" }}>
+          <tr style={{ borderBottom: "1px solid var(--color-admin-border)" }}>
             {columns.map((column) => (
               <th
                 key={column.key}
                 scope="col"
                 className={`px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-wider ${column.className ?? ""}`}
-                style={{ color: "#3d4d63" }}
+                style={{ color: "var(--color-admin-ink-muted)" }}
               >
                 {column.header}
               </th>
@@ -76,7 +76,7 @@ export function DataTable<T>({
         </thead>
         <tbody>
           {rows.map((row, index) => (
-            <tr key={rowKey(row, index)} style={{ borderBottom: "1px solid #f1f4f8" }}>
+            <tr key={rowKey(row, index)} style={{ borderBottom: "1px solid var(--color-admin-surface-inset)" }}>
               {columns.map((column) => (
                 <td key={column.key} className={`px-3 py-2.5 align-middle ${column.className ?? ""}`}>
                   {column.render(row)}
@@ -113,7 +113,7 @@ export function CursorPagination({
       className="flex flex-wrap items-center justify-between gap-3 pt-1 text-xs"
       aria-label="Phân trang"
     >
-      <span style={{ color: "#3d4d63" }}>
+      <span style={{ color: "var(--color-admin-ink-muted)" }}>
         Tối đa {page.limit} bản ghi/trang
         {page.has_more ? " · còn trang sau" : " · đã hết dữ liệu"}
       </span>
@@ -121,8 +121,8 @@ export function CursorPagination({
         {backHref ? (
           <Link
             href={backHref}
-            className="rounded-lg px-3 py-1.5 font-semibold"
-            style={{ backgroundColor: "#e5e9ef", color: "#162130" }}
+            className="inline-flex min-h-11 items-center rounded-lg px-3 py-1.5 font-semibold"
+            style={{ backgroundColor: "var(--color-admin-border)", color: "var(--color-admin-ink)" }}
           >
             {backLabel}
           </Link>
@@ -130,8 +130,8 @@ export function CursorPagination({
         {page.has_more && page.next_cursor ? (
           <Link
             href={buildHref(page.next_cursor)}
-            className="rounded-lg px-3 py-1.5 font-semibold text-white"
-            style={{ backgroundColor: "#162130" }}
+            className="inline-flex min-h-11 items-center rounded-lg px-3 py-1.5 font-semibold text-white"
+            style={{ backgroundColor: "var(--color-admin-ink)" }}
           >
             Trang sau →
           </Link>

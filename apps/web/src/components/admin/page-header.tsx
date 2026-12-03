@@ -34,16 +34,16 @@ export function PageHeader({
             <Link
               href={backHref}
               className="text-xs font-semibold underline-offset-2 hover:underline"
-              style={{ color: "#3d6dcc" }}
+              style={{ color: "var(--color-info-strong)" }}
             >
               ← {backLabel}
             </Link>
           ) : null}
-          <h1 className="text-xl font-bold" style={{ color: "#162130" }}>
+          <h1 className="text-xl font-bold" style={{ color: "var(--color-admin-ink)" }}>
             {title}
           </h1>
           {description ? (
-            <p className="text-sm" style={{ color: "#3d4d63" }}>
+            <p className="text-sm" style={{ color: "var(--color-admin-ink-muted)" }}>
               {description}
             </p>
           ) : null}
@@ -52,7 +52,7 @@ export function PageHeader({
       </div>
 
       {endpoint ? (
-        <p className="text-[11px] font-mono" style={{ color: "#6b7a8d" }}>
+        <p className="text-[11px] font-mono" style={{ color: "var(--color-admin-ink-subtle)" }}>
           Nguồn dữ liệu: {endpoint}
         </p>
       ) : null}
@@ -79,13 +79,13 @@ export function EmptyState({
   return (
     <div
       className="flex flex-col items-center gap-2 rounded-2xl bg-white p-10 text-center shadow-sm"
-      style={{ border: "1px solid #e5e9ef" }}
+      style={{ border: "1px solid var(--color-admin-border)" }}
     >
-      <p className="text-sm font-semibold" style={{ color: "#162130" }}>
+      <p className="text-sm font-semibold" style={{ color: "var(--color-admin-ink)" }}>
         {title}
       </p>
       {description ? (
-        <p className="max-w-md text-xs" style={{ color: "#3d4d63" }}>
+        <p className="max-w-md text-xs" style={{ color: "var(--color-admin-ink-muted)" }}>
           {description}
         </p>
       ) : null}
@@ -112,14 +112,14 @@ export function ErrorState({
   return (
     <div
       className="flex flex-col items-start gap-2 rounded-2xl p-5 shadow-sm"
-      style={{ background: "rgba(252,85,95,0.08)", border: "1px solid rgba(252,85,95,0.3)" }}
+      style={{ background: "var(--color-danger-tint-faint)", border: "1px solid var(--color-danger-border-tint)" }}
       role="alert"
     >
-      <p className="text-sm font-semibold" style={{ color: "#b3131d" }}>
+      <p className="text-sm font-semibold" style={{ color: "var(--color-danger-text)" }}>
         {title}
       </p>
       {message ? (
-        <p className="text-xs" style={{ color: "#3d4d63" }}>
+        <p className="text-xs" style={{ color: "var(--color-admin-ink-muted)" }}>
           {message}
         </p>
       ) : null}
@@ -143,16 +143,16 @@ export function Panel({
   return (
     <section
       className="flex flex-col gap-4 rounded-2xl bg-white p-5 shadow-sm"
-      style={{ border: "1px solid #e5e9ef" }}
+      style={{ border: "1px solid var(--color-admin-border)" }}
     >
       {title ? (
         <header className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-col gap-0.5">
-            <h2 className="text-base font-bold" style={{ color: "#162130" }}>
+            <h2 className="text-base font-bold" style={{ color: "var(--color-admin-ink)" }}>
               {title}
             </h2>
             {description ? (
-              <p className="text-xs" style={{ color: "#3d4d63" }}>
+              <p className="text-xs" style={{ color: "var(--color-admin-ink-muted)" }}>
                 {description}
               </p>
             ) : null}

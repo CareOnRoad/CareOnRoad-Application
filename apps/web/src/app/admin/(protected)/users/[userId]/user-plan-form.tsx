@@ -39,11 +39,11 @@ export function UserPlanForm({
     >
       <input type="hidden" name="userId" value={userId} />
 
-      <div className="flex flex-wrap items-end gap-3">
+      <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-end">
         <label className="flex flex-col gap-1">
           <span
             className="text-[11px] font-semibold uppercase tracking-wider"
-            style={{ color: "#3d4d63" }}
+            style={{ color: "var(--color-admin-ink-muted)" }}
           >
             Gói
           </span>
@@ -51,11 +51,11 @@ export function UserPlanForm({
             name="plan_code"
             value={planCode}
             onChange={(event) => setPlanCode(event.target.value as AdminPlanCode)}
-            className="rounded-lg px-3 py-2 text-sm"
+            className="w-full min-w-0 rounded-lg px-3 py-2 text-sm"
             style={{
-              border: "1px solid #e5e9ef",
+              border: "1px solid var(--color-admin-border)",
               backgroundColor: "#fff",
-              color: "#162130"
+              color: "var(--color-admin-ink)"
             }}
           >
             <option value="free">Miễn phí (free)</option>
@@ -67,7 +67,7 @@ export function UserPlanForm({
         <label className="flex flex-col gap-1">
           <span
             className="text-[11px] font-semibold uppercase tracking-wider"
-            style={{ color: "#3d4d63" }}
+            style={{ color: "var(--color-admin-ink-muted)" }}
           >
             Thời hạn
           </span>
@@ -75,11 +75,11 @@ export function UserPlanForm({
             name="duration"
             disabled={isFree}
             defaultValue="month"
-            className="rounded-lg px-3 py-2 text-sm disabled:opacity-50"
+            className="w-full min-w-0 rounded-lg px-3 py-2 text-sm disabled:opacity-50"
             style={{
-              border: "1px solid #e5e9ef",
-              backgroundColor: isFree ? "#f3f5f8" : "#fff",
-              color: "#162130"
+              border: "1px solid var(--color-admin-border)",
+              backgroundColor: isFree ? "var(--color-admin-surface)" : "#fff",
+              color: "var(--color-admin-ink)"
             }}
           >
             <option value="month">30 ngày</option>
@@ -88,7 +88,7 @@ export function UserPlanForm({
       </div>
 
       {isFree ? (
-        <p className="text-[11px]" style={{ color: "#6b7a8d" }}>
+        <p className="text-[11px]" style={{ color: "var(--color-admin-ink-subtle)" }}>
           Gói miễn phí không được đặt thời hạn — trường này bị vô hiệu hoá và sẽ không
           được gửi lên.
         </p>

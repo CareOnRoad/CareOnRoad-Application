@@ -93,7 +93,7 @@ const DETAIL_REASON_MESSAGES: Record<string, string> = {
   assignment_exists: "Yêu cầu này đã có kỹ thuật viên được phân công.",
   payment_unresolved: "Yêu cầu này đang có khoản thanh toán chưa xử lý.",
   quote_commitment: "Yêu cầu này đã có báo giá được cam kết.",
-  location_required: "Yêu cầu thiếu vị trí cứu hộ nên chưa thể điều phối.",
+  location_required: "Yêu cầu thiếu vị trí phục vụ nên chưa thể điều phối.",
   appointment_passed: "Thời gian hẹn đã qua nên không thể phân công.",
   mechanic_ineligible: "Kỹ thuật viên không đủ điều kiện nhận việc.",
   rider_or_motorcycle_ineligible: "Người dùng hoặc xe của người dùng không đủ điều kiện.",

@@ -30,6 +30,11 @@
     "preflight:schema": "pnpm --filter @careonroad/api preflight:schema",
     "preflight:test-db": "pnpm --filter @careonroad/api preflight:test-db",
     "asr:smoke": "pnpm --filter @careonroad/api asr:smoke",
+    "audit:admin-web-coverage": "node scripts/audit-admin-web-coverage.cjs",
+    "audit:admin-web-paths": "node scripts/audit-admin-web-paths.cjs",
+    "audit:admin-tokens": "node scripts/audit-admin-tokens.cjs",
+    "audit:admin-web": "pnpm run audit:admin-web-coverage && pnpm run audit:admin-web-paths",
+    "test:web": "pnpm --filter @careonroad/web test",
     "seed:mock": "pnpm --filter @careonroad/api seed:mock",
     "seed:mock:verify": "pnpm --filter @careonroad/api seed:mock:verify"
   }

@@ -32,7 +32,7 @@ import { getAdminSession } from "@/lib/admin/session";
 import type { CommandFormState } from "@/components/admin/command-form";
 
 /**
- * Server Actions for the "Yêu cầu cứu hộ" tab.
+ * Server Actions for the "Yêu cầu dịch vụ" tab.
  *
  * These commands are the ones the backend guards most tightly:
  *

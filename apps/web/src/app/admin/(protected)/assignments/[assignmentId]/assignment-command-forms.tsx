@@ -48,7 +48,7 @@ export function AssignmentCommandForms({
         <label className="flex flex-col gap-1">
           <span
             className="text-[11px] font-semibold uppercase tracking-wider"
-            style={{ color: "#3d4d63" }}
+            style={{ color: "var(--color-admin-ink-muted)" }}
           >
             Nội dung ghi chú
           </span>
@@ -58,11 +58,11 @@ export function AssignmentCommandForms({
             required
             maxLength={2000}
             placeholder="Ghi chú nội bộ về phân công này…"
-            className="rounded-lg px-3 py-2 text-sm outline-none"
+            className="w-full min-w-0 rounded-lg px-3 py-2 text-sm outline-none"
             style={{
-              border: "1px solid #e5e9ef",
+              border: "1px solid var(--color-admin-border)",
               backgroundColor: "#fff",
-              color: "#162130",
+              color: "var(--color-admin-ink)",
               resize: "vertical"
             }}
           />
@@ -103,7 +103,7 @@ export function AssignmentCommandForms({
         <label className="flex flex-col gap-1">
           <span
             className="text-[11px] font-semibold uppercase tracking-wider"
-            style={{ color: "#3d4d63" }}
+            style={{ color: "var(--color-admin-ink-muted)" }}
           >
             Mã kỹ thuật viên mới
           </span>
@@ -112,11 +112,11 @@ export function AssignmentCommandForms({
             name="mechanic_id"
             required
             placeholder="UUID kỹ thuật viên"
-            className="rounded-lg px-3 py-2 text-sm"
+            className="w-full min-w-0 rounded-lg px-3 py-2 text-sm"
             style={{
-              border: "1px solid #e5e9ef",
+              border: "1px solid var(--color-admin-border)",
               backgroundColor: "#fff",
-              color: "#162130"
+              color: "var(--color-admin-ink)"
             }}
           />
         </label>
@@ -125,7 +125,7 @@ export function AssignmentCommandForms({
       <div className="flex flex-col gap-3">
         <span
           className="text-[11px] font-semibold uppercase tracking-wider"
-          style={{ color: "#3d4d63" }}
+          style={{ color: "var(--color-admin-ink-muted)" }}
         >
           Xử lý phân công bị kẹt
         </span>
@@ -135,11 +135,11 @@ export function AssignmentCommandForms({
               key={mode}
               type="button"
               onClick={() => setStuckMode(mode)}
-              className="rounded-lg px-3 py-1.5 text-xs font-semibold"
+              className="inline-flex min-h-11 items-center rounded-lg px-3 py-1.5 text-xs font-semibold"
               style={
                 stuckMode === mode
-                  ? { backgroundColor: "#162130", color: "#fff" }
-                  : { backgroundColor: "#e5e9ef", color: "#162130" }
+                  ? { backgroundColor: "var(--color-admin-ink)", color: "#fff" }
+                  : { backgroundColor: "var(--color-admin-border)", color: "var(--color-admin-ink)" }
               }
             >
               {mode === "investigate"
@@ -173,7 +173,7 @@ export function AssignmentCommandForms({
             <label className="flex flex-col gap-1">
               <span
                 className="text-[11px] font-semibold uppercase tracking-wider"
-                style={{ color: "#3d4d63" }}
+                style={{ color: "var(--color-admin-ink-muted)" }}
               >
                 Mã kỹ thuật viên mới
               </span>
@@ -182,11 +182,11 @@ export function AssignmentCommandForms({
                 name="mechanic_id"
                 required
                 placeholder="UUID kỹ thuật viên"
-                className="rounded-lg px-3 py-2 text-sm"
+                className="w-full min-w-0 rounded-lg px-3 py-2 text-sm"
                 style={{
-                  border: "1px solid #e5e9ef",
+                  border: "1px solid var(--color-admin-border)",
                   backgroundColor: "#fff",
-                  color: "#162130"
+                  color: "var(--color-admin-ink)"
                 }}
               />
             </label>
@@ -196,9 +196,9 @@ export function AssignmentCommandForms({
             <label className="flex flex-col gap-1">
               <span
                 className="text-[11px] font-semibold uppercase tracking-wider"
-                style={{ color: "#3d4d63" }}
+                style={{ color: "var(--color-admin-ink-muted)" }}
               >
-                Kết quả điều tra <span style={{ color: "#b3131d" }}>*</span>
+                Kết quả điều tra <span style={{ color: "var(--color-danger-text)" }}>*</span>
               </span>
               <textarea
                 name="note"
@@ -206,11 +206,11 @@ export function AssignmentCommandForms({
                 required
                 maxLength={2000}
                 placeholder="Điều tra đã kiểm tra gì, kết luận ra gì…"
-                className="rounded-lg px-3 py-2 text-sm outline-none"
+                className="w-full min-w-0 rounded-lg px-3 py-2 text-sm outline-none"
                 style={{
-                  border: "1px solid #e5e9ef",
+                  border: "1px solid var(--color-admin-border)",
                   backgroundColor: "#fff",
-                  color: "#162130",
+                  color: "var(--color-admin-ink)",
                   resize: "vertical"
                 }}
               />

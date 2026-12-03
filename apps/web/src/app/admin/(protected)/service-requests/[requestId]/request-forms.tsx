@@ -108,7 +108,7 @@ export function RequestCommandForms({
         <label className="flex flex-col gap-1">
           <span
             className="text-[11px] font-semibold uppercase tracking-wider"
-            style={{ color: "#3d4d63" }}
+            style={{ color: "var(--color-admin-ink-muted)" }}
           >
             Mã kỹ thuật viên
           </span>
@@ -117,11 +117,11 @@ export function RequestCommandForms({
             name="mechanic_id"
             required
             placeholder="UUID kỹ thuật viên"
-            className="rounded-lg px-3 py-2 text-sm"
+            className="w-full min-w-0 rounded-lg px-3 py-2 text-sm"
             style={{
-              border: "1px solid #e5e9ef",
+              border: "1px solid var(--color-admin-border)",
               backgroundColor: "#fff",
-              color: "#162130"
+              color: "var(--color-admin-ink)"
             }}
           />
         </label>
@@ -148,7 +148,7 @@ export function RequestNoteForm({ requestId }: { requestId: string }) {
       <label className="flex flex-col gap-1">
         <span
           className="text-[11px] font-semibold uppercase tracking-wider"
-          style={{ color: "#3d4d63" }}
+          style={{ color: "var(--color-admin-ink-muted)" }}
         >
           Nội dung ghi chú
         </span>
@@ -158,11 +158,11 @@ export function RequestNoteForm({ requestId }: { requestId: string }) {
           required
           maxLength={2000}
           placeholder="Ghi chú nội bộ về yêu cầu này…"
-          className="rounded-lg px-3 py-2 text-sm outline-none"
+          className="w-full min-w-0 rounded-lg px-3 py-2 text-sm outline-none"
           style={{
-            border: "1px solid #e5e9ef",
+            border: "1px solid var(--color-admin-border)",
             backgroundColor: "#fff",
-            color: "#162130",
+            color: "var(--color-admin-ink)",
             resize: "vertical"
           }}
         />
@@ -203,11 +203,11 @@ export function RequestCancellationRepairForm({
         name="assignment_id"
         defaultValue={assignmentId ?? ""}
       />
-      <label className="flex items-center gap-2 text-sm" style={{ color: "#162130" }}>
+      <label className="flex items-center gap-2 text-sm" style={{ color: "var(--color-admin-ink)" }}>
         <input type="checkbox" name="dry_run" value="true" defaultChecked />
         Chỉ chạy thử (không ghi thay đổi vào cơ sở dữ liệu)
       </label>
-      <p className="text-[11px]" style={{ color: "#b3131d" }}>
+      <p className="text-[11px]" style={{ color: "var(--color-danger-text)" }}>
         Bỏ chọn &ldquo;chạy thử&rdquo; chỉ khi bạn đã xác nhận muốn sửa dữ liệu thật.
       </p>
     </CommandForm>
@@ -242,7 +242,7 @@ export function RequestReservationRepairForm({
       <label className="flex flex-col gap-1">
         <span
           className="text-[11px] font-semibold uppercase tracking-wider"
-          style={{ color: "#3d4d63" }}
+          style={{ color: "var(--color-admin-ink-muted)" }}
         >
           Thời lượng ước tính (phút)
         </span>
@@ -254,15 +254,15 @@ export function RequestReservationRepairForm({
           step={5}
           defaultValue={60}
           required
-          className="rounded-lg px-3 py-2 text-sm"
+          className="w-full min-w-0 rounded-lg px-3 py-2 text-sm"
           style={{
-            border: "1px solid #e5e9ef",
+            border: "1px solid var(--color-admin-border)",
             backgroundColor: "#fff",
-            color: "#162130"
+            color: "var(--color-admin-ink)"
           }}
         />
       </label>
-      <label className="flex items-center gap-2 text-sm" style={{ color: "#162130" }}>
+      <label className="flex items-center gap-2 text-sm" style={{ color: "var(--color-admin-ink)" }}>
         <input type="checkbox" name="dry_run" value="true" defaultChecked />
         Chỉ chạy thử (không ghi thay đổi vào cơ sở dữ liệu)
       </label>

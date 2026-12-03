@@ -121,7 +121,7 @@ export default async function AdminMechanicDetailPage({
         />
 
         <Panel title="Thông tin hồ sơ">
-          <div className="grid grid-cols-2 gap-5 md:grid-cols-4">
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-4">
             <DetailField label="Trạng thái hồ sơ">
               <StatusBadge status={status} />
             </DetailField>
@@ -254,7 +254,7 @@ export default async function AdminMechanicDetailPage({
               message={performanceResult.error.message}
             />
           ) : (
-            <div className="grid grid-cols-2 gap-5 md:grid-cols-4">
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-4">
               <DetailField label="Tổng phân công">
                 {performanceResult.data.assignments.total}
               </DetailField>
@@ -310,7 +310,7 @@ const historyColumns: AdminTableColumn<AdminMechanicWorkHistory>[] = [
     key: "assignment_id",
     header: "Phân công",
     render: (row) => (
-      <span className="font-mono text-xs" style={{ color: "#162130" }}>
+      <span className="font-mono text-xs" style={{ color: "var(--color-admin-ink)" }}>
         {row.assignment_id}
       </span>
     )
@@ -322,7 +322,7 @@ const historyColumns: AdminTableColumn<AdminMechanicWorkHistory>[] = [
       <a
         href={`/admin/service-requests/${row.request_id}`}
         className="font-mono text-xs underline-offset-2 hover:underline"
-        style={{ color: "#3d6dcc" }}
+        style={{ color: "var(--color-info-strong)" }}
       >
         {row.request_id}
       </a>
@@ -337,7 +337,7 @@ const historyColumns: AdminTableColumn<AdminMechanicWorkHistory>[] = [
     key: "accepted_at",
     header: "Nhận việc",
     render: (row) => (
-      <span className="text-xs" style={{ color: "#3d4d63" }}>
+      <span className="text-xs" style={{ color: "var(--color-admin-ink-muted)" }}>
         {formatDateTime(row.accepted_at)}
       </span>
     )
@@ -346,7 +346,7 @@ const historyColumns: AdminTableColumn<AdminMechanicWorkHistory>[] = [
     key: "completed_at",
     header: "Hoàn thành",
     render: (row) => (
-      <span className="text-xs" style={{ color: "#3d4d63" }}>
+      <span className="text-xs" style={{ color: "var(--color-admin-ink-muted)" }}>
         {row.completed_at ? formatDateTime(row.completed_at) : "—"}
       </span>
     )

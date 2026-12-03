@@ -64,7 +64,6 @@ export default async function AdminDashboardPage({
     { key: "dispatch", label: "Điều phối", endpoint: "/api/v1/admin/dashboard/dispatch" },
     { key: "assignments", label: "Phân công", endpoint: "/api/v1/admin/dashboard/assignments" },
     { key: "mechanics", label: "Kỹ thuật viên", endpoint: "/api/v1/admin/dashboard/mechanics" },
-    { key: "service-requests", label: "Yêu cầu cứu hộ", endpoint: "/api/v1/admin/dashboard/service-requests" },
     { key: "workers", label: "Worker", endpoint: "/api/v1/admin/dashboard/workers" }
   ] as const;
 
@@ -162,7 +161,7 @@ export default async function AdminDashboardPage({
                 {!result.ok ? (
                   <p
                     className="rounded-lg px-3 py-2 text-xs font-semibold"
-                    style={{ background: "rgba(252,85,95,0.1)", color: "#b3131d" }}
+                    style={{ background: "var(--color-danger-tint-faint)", color: "var(--color-danger-text)" }}
                   >
                     Không tải được — {result.error.message}
                   </p>
@@ -222,7 +221,7 @@ function GroupTable({
 
   if (entries.length === 0) {
     return (
-      <p className="text-xs" style={{ color: "#3d4d63" }}>
+      <p className="text-xs" style={{ color: "var(--color-admin-ink-muted)" }}>
         Không có nhóm dữ liệu trong khoảng thời gian này.
       </p>
     );
@@ -234,12 +233,12 @@ function GroupTable({
         <div key={group} className="flex flex-col gap-1.5">
           <span
             className="text-[11px] font-semibold uppercase tracking-wider"
-            style={{ color: "#3d4d63" }}
+            style={{ color: "var(--color-admin-ink-muted)" }}
           >
             {group}
           </span>
           {Object.keys(buckets).length === 0 ? (
-            <span className="text-xs" style={{ color: "#6b7a8d" }}>
+            <span className="text-xs" style={{ color: "var(--color-admin-ink-subtle)" }}>
               —
             </span>
           ) : (
@@ -250,7 +249,7 @@ function GroupTable({
                   className="flex items-center justify-between gap-2 text-xs"
                 >
                   <StatusBadge status={bucket} label={bucket} />
-                  <span className="font-semibold" style={{ color: "#162130" }}>
+                  <span className="font-semibold" style={{ color: "var(--color-admin-ink)" }}>
                     {count}
                   </span>
                 </li>
@@ -275,7 +274,7 @@ const stuckColumns: AdminTableColumn<AdminStuckWorkflow>[] = [
     key: "target",
     header: "Đối tượng",
     render: (row) => (
-      <span className="text-xs" style={{ color: "#3d4d63" }}>
+      <span className="text-xs" style={{ color: "var(--color-admin-ink-muted)" }}>
         {row.request_id ? `Yêu cầu ${row.request_id}` : null}
         {row.assignment_id ? ` · Phân công ${row.assignment_id}` : null}
         {!row.request_id && !row.assignment_id ? row.target_id : null}
@@ -286,7 +285,7 @@ const stuckColumns: AdminTableColumn<AdminStuckWorkflow>[] = [
     key: "age",
     header: "Thời gian kẹt",
     render: (row) => (
-      <span className="text-xs" style={{ color: "#3d4d63" }}>
+      <span className="text-xs" style={{ color: "var(--color-admin-ink-muted)" }}>
         {formatAge(row.age_seconds)}
       </span>
     )
@@ -295,7 +294,7 @@ const stuckColumns: AdminTableColumn<AdminStuckWorkflow>[] = [
     key: "failure_count",
     header: "Số lần lỗi",
     render: (row) => (
-      <span className="text-xs" style={{ color: "#3d4d63" }}>
+      <span className="text-xs" style={{ color: "var(--color-admin-ink-muted)" }}>
         {row.failure_count ?? 0}
       </span>
     )
@@ -326,7 +325,7 @@ const stuckColumns: AdminTableColumn<AdminStuckWorkflow>[] = [
     key: "detected_basis_at",
     header: "Mốc phát hiện",
     render: (row) => (
-      <span className="text-xs" style={{ color: "#3d4d63" }}>
+      <span className="text-xs" style={{ color: "var(--color-admin-ink-muted)" }}>
         {formatDateTime(row.detected_basis_at)}
       </span>
     )

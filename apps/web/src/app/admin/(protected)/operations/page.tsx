@@ -119,7 +119,7 @@ export default async function AdminOperationsPage({
               <div className="flex flex-wrap items-center gap-2">
                 <span
                   className="text-[11px] font-semibold uppercase tracking-wider"
-                  style={{ color: "#3d4d63" }}
+                  style={{ color: "var(--color-admin-ink-muted)" }}
                 >
                   Sống (live)
                 </span>
@@ -140,7 +140,7 @@ export default async function AdminOperationsPage({
                   <div className="flex flex-wrap items-center gap-2">
                     <span
                       className="text-[11px] font-semibold uppercase tracking-wider"
-                      style={{ color: "#3d4d63" }}
+                      style={{ color: "var(--color-admin-ink-muted)" }}
                     >
                       Sẵn sàng (ready)
                     </span>
@@ -161,9 +161,9 @@ export default async function AdminOperationsPage({
                       <li
                         key={check.name}
                         className="flex flex-wrap items-center gap-3 rounded-lg px-3 py-2 text-xs"
-                        style={{ backgroundColor: "#f8fafc" }}
+                        style={{ backgroundColor: "var(--color-admin-surface-row)" }}
                       >
-                        <span className="font-semibold" style={{ color: "#162130" }}>
+                        <span className="font-semibold" style={{ color: "var(--color-admin-ink)" }}>
                           {check.name}
                         </span>
                         <StatusBadge
@@ -238,7 +238,7 @@ const columns: AdminTableColumn<Record<string, unknown>>[] = [
     key: "summary",
     header: "Tóm tắt",
     render: (row) => (
-      <span className="font-mono text-xs" style={{ color: "#162130" }}>
+      <span className="font-mono text-xs" style={{ color: "var(--color-admin-ink)" }}>
         {summarize(row)}
       </span>
     )
@@ -251,7 +251,7 @@ const columns: AdminTableColumn<Record<string, unknown>>[] = [
       return typeof status === "string" ? (
         <StatusBadge status={status} label={status} />
       ) : (
-        <span style={{ color: "#6b7a8d" }}>—</span>
+        <span style={{ color: "var(--color-admin-ink-subtle)" }}>—</span>
       );
     }
   },
@@ -262,7 +262,7 @@ const columns: AdminTableColumn<Record<string, unknown>>[] = [
       const value =
         row.created_at ?? row.started_at ?? row.detected_basis_at ?? row.completed_at;
       return (
-        <span className="text-xs" style={{ color: "#3d4d63" }}>
+        <span className="text-xs" style={{ color: "var(--color-admin-ink-muted)" }}>
           {typeof value === "string" ? formatDateTime(value) : "—"}
         </span>
       );

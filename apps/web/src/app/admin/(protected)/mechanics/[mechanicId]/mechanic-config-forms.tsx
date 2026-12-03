@@ -1,6 +1,7 @@
 "use client";
 
 import { CommandForm } from "@/components/admin/command-form";
+import { SERVICE_TYPE_OPTIONS } from "@/lib/admin/service-types";
 
 import {
   forceMechanicUnavailableAction,
@@ -12,15 +13,15 @@ import {
  * The service-types replacement form.
  *
  * The backend REPLACES the whole set, so the form sends every checked value.
- * The list is the shared `serviceTypes` enum — the same vocabulary the
+ * The list comes from the shared `serviceTypes` enum — the same vocabulary the
  * dispatch policy uses, so a mechanic cannot be given a skill the dispatcher
  * does not know about.
+ *
+ * The options are derived from the enum instead of being hardcoded, because
+ * the backend validates the mutation with `z.array(z.enum(serviceTypes))`.
+ * The previous hardcoded list carried `standard`, which is NOT in the enum:
+ * an admin who ticked it got a **HTTP 400** and the skills were never saved.
  */
-const SERVICE_TYPES = [
-  { value: "emergency_rescue", label: "Cứu hộ khẩn cấp" },
-  { value: "periodic_maintenance", label: "Bảo dưỡng định kỳ" },
-  { value: "standard", label: "Tiêu chuẩn" }
-] as const;
 
 export function MechanicSkillsForm({
   mechanicId,
@@ -39,11 +40,11 @@ export function MechanicSkillsForm({
       <input type="hidden" name="mechanicId" value={mechanicId} />
       <fieldset className="flex flex-wrap gap-3">
         <legend className="sr-only">Loại dịch vụ</legend>
-        {SERVICE_TYPES.map((type) => (
+        {SERVICE_TYPE_OPTIONS.map((type) => (
           <label
             key={type.value}
-            className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm"
-            style={{ border: "1px solid #e5e9ef", color: "#162130" }}
+            className="flex items-center gap-2 w-full min-w-0 rounded-lg px-3 py-2 text-sm"
+            style={{ border: "1px solid var(--color-admin-border)", color: "var(--color-admin-ink)" }}
           >
             <input
               type="checkbox"
@@ -83,7 +84,7 @@ export function MechanicRadiusForm({
       <label className="flex flex-col gap-1">
         <span
           className="text-[11px] font-semibold uppercase tracking-wider"
-          style={{ color: "#3d4d63" }}
+          style={{ color: "var(--color-admin-ink-muted)" }}
         >
           Bán kính phục vụ (km)
         </span>
@@ -95,11 +96,11 @@ export function MechanicRadiusForm({
           step={0.5}
           defaultValue={currentRadiusKm}
           required
-          className="rounded-lg px-3 py-2 text-sm"
+          className="w-full min-w-0 rounded-lg px-3 py-2 text-sm"
           style={{
-            border: "1px solid #e5e9ef",
+            border: "1px solid var(--color-admin-border)",
             backgroundColor: "#fff",
-            color: "#162130"
+            color: "var(--color-admin-ink)"
           }}
         />
       </label>

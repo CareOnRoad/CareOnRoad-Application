@@ -61,7 +61,7 @@ export function QuoteDisputeForm({ requestId }: { requestId: string }) {
       <div className="flex flex-col gap-2">
         <span
           className="text-[11px] font-semibold uppercase tracking-wider"
-          style={{ color: "#3d4d63" }}
+          style={{ color: "var(--color-admin-ink-muted)" }}
         >
           Cách xử lý
         </span>
@@ -74,8 +74,8 @@ export function QuoteDisputeForm({ requestId }: { requestId: string }) {
               className="rounded-lg px-3 py-2 text-xs font-semibold"
               style={
                 resolution === item.value
-                  ? { backgroundColor: "#162130", color: "#fff" }
-                  : { backgroundColor: "#e5e9ef", color: "#162130" }
+                  ? { backgroundColor: "var(--color-admin-ink)", color: "#fff" }
+                  : { backgroundColor: "var(--color-admin-border)", color: "var(--color-admin-ink)" }
               }
             >
               {item.label}

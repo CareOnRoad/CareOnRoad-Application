@@ -101,6 +101,30 @@ const unusedReads = readNames.filter(
   (name) => !consumerSources.some((entry) => entry.source.includes(name))
 );
 
+/**
+ * Read wrappers that are intentionally not called by the UI.
+ *
+ * A wrapper can be correct and still have no caller: the backend route it
+ * targets may not support the HTTP method the wrapper uses. `fetchAdminAppStoreStats`
+ * is the concrete case — `GET /api/v1/admin/traffic/app-store` returns 405
+ * because the backend route only exports `POST`, so the traffic page reads the
+ * rating from `GET /api/v1/admin/traffic` instead.
+ *
+ * The wrapper is kept (it is a valid contract with the backend), so the
+ * coverage audit must not report it as dead code. Each entry names the reason
+ * so the exemption is reviewable rather than a blanket silence.
+ */
+const INTENTIONALLY_UNUSED_READS = new Map([
+  [
+    "fetchAdminAppStoreStats",
+    "GET /api/v1/admin/traffic/app-store returns 405 (backend route exports POST only)"
+  ]
+]);
+
+const unexpectedUnusedReads = unusedReads.filter(
+  (name) => !INTENTIONALLY_UNUSED_READS.has(name)
+);
+
 const actionNames = [];
 for (const entry of actionSources) {
   for (const match of entry.source.matchAll(/^export async function (\w+Action)/gm)) {
@@ -122,7 +146,14 @@ console.log("");
 console.log("=== UI layer ===");
 console.log("read wrappers:", readNames.length);
 console.log("read wrappers with no consumer:", unusedReads.length);
-for (const name of unusedReads) console.log("  -", name);
+for (const name of unusedReads) {
+  const reason = INTENTIONALLY_UNUSED_READS.get(name);
+  console.log(
+    reason
+      ? `  - ${name} (intentionally unused: ${reason})`
+      : `  - ${name}`
+  );
+}
 console.log("mutation wrappers:", commandNames.length);
 console.log("wrappers with no Server Action:", unusedCommands.length);
 for (const name of unusedCommands) console.log("  -", name);
@@ -131,3 +162,19 @@ console.log("Actions never rendered by a component:", unusedActions.length);
 for (const action of unusedActions) {
   console.log("  -", action.name, `(${path.relative(root, action.file)})`);
 }
+
+/**
+ * The audit is a GATE: it must fail when a backend admin route is
+ * unreachable from the web API layer, when a wrapper has no consumer, or
+ * when a Server Action is never rendered.
+ */
+const problems =
+  missingApi.length +
+  unexpectedUnusedReads.length +
+  unusedCommands.length +
+  unusedActions.length;
+
+console.log("");
+console.log(`total problems: ${problems}`);
+
+process.exitCode = problems > 0 ? 1 : 0;

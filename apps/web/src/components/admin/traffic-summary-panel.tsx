@@ -19,7 +19,7 @@ export function TrafficSummaryPanel({
   if (!traffic) {
     return (
       <div className="flex flex-col gap-3">
-        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-4">
           {["Tổng lượt truy cập", "Người truy cập duy nhất", "Hôm nay", "7 ngày gần nhất"].map(
             (label) => (
               <article
@@ -29,7 +29,7 @@ export function TrafficSummaryPanel({
                 <span className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
                   {label}
                 </span>
-                <span className="text-3xl font-bold" style={{ color: "#6b7280" }}>
+                <span className="text-3xl font-bold" style={{ color: "var(--color-admin-ink-quiet)" }}>
                   —
                 </span>
               </article>
@@ -38,7 +38,7 @@ export function TrafficSummaryPanel({
         </div>
         <p
           className="rounded-lg px-3 py-2 text-xs font-semibold"
-          style={{ background: "rgba(252,85,95,0.1)", color: "#b3131d" }}
+          style={{ background: "var(--color-danger-tint-faint)", color: "var(--color-danger-text)" }}
         >
           Không tải được số liệu lưu lượng — GET /api/v1/admin/traffic
         </p>
@@ -60,7 +60,7 @@ export function TrafficSummaryPanel({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-4">
         {stats.map((stat) => (
           <article
             key={stat.label}
@@ -69,7 +69,7 @@ export function TrafficSummaryPanel({
             <span className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
               {stat.label}
             </span>
-            <span className="text-3xl font-bold" style={{ color: "#162130" }}>
+            <span className="text-3xl font-bold" style={{ color: "var(--color-admin-ink)" }}>
               {new Intl.NumberFormat("vi-VN").format(stat.value)}
             </span>
           </article>
@@ -79,13 +79,13 @@ export function TrafficSummaryPanel({
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <section
           className="flex flex-col gap-3 rounded-2xl bg-white p-5 shadow-sm"
-          style={{ border: "1px solid #e5e9ef" }}
+          style={{ border: "1px solid var(--color-admin-border)" }}
         >
-          <h3 className="text-sm font-bold" style={{ color: "#162130" }}>
+          <h3 className="text-sm font-bold" style={{ color: "var(--color-admin-ink)" }}>
             Lượt truy cập theo ngày
           </h3>
           {traffic.daily.length === 0 ? (
-            <p className="text-xs" style={{ color: "#6b7a8d" }}>
+            <p className="text-xs" style={{ color: "var(--color-admin-ink-subtle)" }}>
               Chưa có dữ liệu trong khoảng thời gian này.
             </p>
           ) : (
@@ -94,7 +94,7 @@ export function TrafficSummaryPanel({
                 <li key={day.local_date} className="flex items-center gap-3">
                   <span
                     className="w-20 shrink-0 text-[11px]"
-                    style={{ color: "#6b7a8d" }}
+                    style={{ color: "var(--color-admin-ink-subtle)" }}
                   >
                     {day.local_date}
                   </span>
@@ -103,12 +103,12 @@ export function TrafficSummaryPanel({
                     style={{
                       width: `${barWidth(day.view_count, maxDaily)}%`,
                       minWidth: day.view_count > 0 ? "4px" : "0",
-                      backgroundColor: "#00a23a"
+                      backgroundColor: "var(--color-success-border)"
                     }}
                   />
                   <span
                     className="ml-auto text-[11px] font-semibold"
-                    style={{ color: "#162130" }}
+                    style={{ color: "var(--color-admin-ink)" }}
                   >
                     {day.view_count}
                   </span>
@@ -120,37 +120,37 @@ export function TrafficSummaryPanel({
 
         <section
           className="flex flex-col gap-3 rounded-2xl bg-white p-5 shadow-sm"
-          style={{ border: "1px solid #e5e9ef" }}
+          style={{ border: "1px solid var(--color-admin-border)" }}
         >
-          <h3 className="text-sm font-bold" style={{ color: "#162130" }}>
+          <h3 className="text-sm font-bold" style={{ color: "var(--color-admin-ink)" }}>
             Đánh giá Google Play
           </h3>
           <div className="flex flex-wrap items-baseline gap-3">
-            <span className="text-3xl font-bold" style={{ color: "#162130" }}>
+            <span className="text-3xl font-bold" style={{ color: "var(--color-admin-ink)" }}>
               {traffic.rating ? traffic.rating.value.toFixed(1) : "—"}
             </span>
-            <span className="text-sm" style={{ color: "#3d4d63" }}>
+            <span className="text-sm" style={{ color: "var(--color-admin-ink-muted)" }}>
               / 5 điểm
             </span>
             {traffic.rating ? (
-              <span className="text-xs" style={{ color: "#6b7a8d" }}>
+              <span className="text-xs" style={{ color: "var(--color-admin-ink-subtle)" }}>
                 {traffic.rating.rating_count} đánh giá
                 {traffic.rating.installs_band
                   ? ` · ${traffic.rating.installs_band} lượt cài đặt`
                   : ""}
               </span>
             ) : (
-              <span className="text-xs" style={{ color: "#6b7a8d" }}>
+              <span className="text-xs" style={{ color: "var(--color-admin-ink-subtle)" }}>
                 Chưa có đánh giá
               </span>
             )}
           </div>
 
-          <h3 className="mt-2 text-sm font-bold" style={{ color: "#162130" }}>
+          <h3 className="mt-2 text-sm font-bold" style={{ color: "var(--color-admin-ink)" }}>
             Đường dẫn phổ biến nhất
           </h3>
           {traffic.top_paths.length === 0 ? (
-            <p className="text-xs" style={{ color: "#6b7a8d" }}>
+            <p className="text-xs" style={{ color: "var(--color-admin-ink-subtle)" }}>
               Chưa có dữ liệu trong khoảng thời gian này.
             </p>
           ) : (
@@ -160,8 +160,8 @@ export function TrafficSummaryPanel({
                   key={path.path_bucket}
                   className="flex items-center justify-between gap-3 text-xs"
                 >
-                  <span style={{ color: "#3d4d63" }}>{path.path_bucket}</span>
-                  <span className="font-semibold" style={{ color: "#162130" }}>
+                  <span style={{ color: "var(--color-admin-ink-muted)" }}>{path.path_bucket}</span>
+                  <span className="font-semibold" style={{ color: "var(--color-admin-ink)" }}>
                     {path.view_count}
                   </span>
                 </li>

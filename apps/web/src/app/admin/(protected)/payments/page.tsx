@@ -106,7 +106,7 @@ const columns: AdminTableColumn<Record<string, unknown>>[] = [
     key: "request_code",
     header: "Mã yêu cầu",
     render: (row) => (
-      <span className="font-mono text-xs" style={{ color: "#162130" }}>
+      <span className="font-mono text-xs" style={{ color: "var(--color-admin-ink)" }}>
         {typeof row.request_code === "string" ? row.request_code : "—"}
       </span>
     )
@@ -115,7 +115,7 @@ const columns: AdminTableColumn<Record<string, unknown>>[] = [
     key: "id",
     header: "Mã đơn",
     render: (row) => (
-      <span className="font-mono text-[11px]" style={{ color: "#3d4d63" }}>
+      <span className="font-mono text-[11px]" style={{ color: "var(--color-admin-ink-muted)" }}>
         {typeof row.id === "string" ? row.id : "—"}
       </span>
     )
@@ -135,7 +135,7 @@ const columns: AdminTableColumn<Record<string, unknown>>[] = [
     key: "updated_at",
     header: "Cập nhật",
     render: (row) => (
-      <span className="text-xs" style={{ color: "#3d4d63" }}>
+      <span className="text-xs" style={{ color: "var(--color-admin-ink-muted)" }}>
         {formatDateTime(
           typeof row.updated_at === "string" ? row.updated_at : undefined
         )}
@@ -148,13 +148,13 @@ const columns: AdminTableColumn<Record<string, unknown>>[] = [
     render: (row) => {
       const id = typeof row.id === "string" ? row.id : "";
       if (!id) {
-        return <span style={{ color: "#6b7a8d" }}>—</span>;
+        return <span style={{ color: "var(--color-admin-ink-subtle)" }}>—</span>;
       }
       return (
         <Link
           href={`/admin/payments?order=${encodeURIComponent(id)}`}
           className="text-xs font-semibold underline-offset-2 hover:underline"
-          style={{ color: "#3d6dcc" }}
+          style={{ color: "var(--color-info-strong)" }}
         >
           Xử lý →
         </Link>
@@ -176,7 +176,7 @@ function PaymentLookup({ initialOrderId }: { initialOrderId?: string }) {
       {initialOrderId ? (
         <PaymentReviewResolver paymentOrderId={initialOrderId} />
       ) : (
-        <p className="text-sm" style={{ color: "#3d4d63" }}>
+        <p className="text-sm" style={{ color: "var(--color-admin-ink-muted)" }}>
           Chọn một đơn trong bảng trên, hoặc nhập mã đơn để xử lý.
         </p>
       )}
@@ -186,11 +186,11 @@ function PaymentLookup({ initialOrderId }: { initialOrderId?: string }) {
 
 function LookupForm({ initialOrderId }: { initialOrderId?: string }) {
   return (
-    <form className="flex flex-wrap items-end gap-3" method="get">
+    <form className="flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-end" method="get">
       <label className="flex flex-col gap-1">
         <span
           className="text-[11px] font-semibold uppercase tracking-wider"
-          style={{ color: "#3d4d63" }}
+          style={{ color: "var(--color-admin-ink-muted)" }}
         >
           Mã đơn thanh toán
         </span>
@@ -199,18 +199,18 @@ function LookupForm({ initialOrderId }: { initialOrderId?: string }) {
           name="order"
           defaultValue={initialOrderId ?? ""}
           placeholder="UUID của payment order"
-          className="rounded-lg px-3 py-2 text-sm"
+          className="w-full min-w-0 rounded-lg px-3 py-2 text-sm"
           style={{
-            border: "1px solid #e5e9ef",
+            border: "1px solid var(--color-admin-border)",
             backgroundColor: "#fff",
-            color: "#162130"
+            color: "var(--color-admin-ink)"
           }}
         />
       </label>
       <button
         type="submit"
         className="rounded-lg px-4 py-2 text-sm font-semibold text-white"
-        style={{ backgroundColor: "#162130" }}
+        style={{ backgroundColor: "var(--color-admin-ink)" }}
       >
         Mở đơn
       </button>
