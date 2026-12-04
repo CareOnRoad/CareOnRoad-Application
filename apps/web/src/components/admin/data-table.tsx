@@ -144,20 +144,27 @@ export function CursorPagination({
 /**
  * Builds a "next page" href that preserves every current filter.
  *
- * The cursor replaces the `cursor` param; everything else is carried over.
+ * The cursor replaces the `cursorParam` param; everything else is carried
+ * over.
+ *
+ * `cursorParam` exists because ONE admin page can hold SEVERAL independent
+ * cursor lists. `/admin/payments` renders two of them — the unified
+ * transaction table and the "Đơn cần soát xét" queue — and they MUST NOT
+ * share a cursor, otherwise paging one table corrupts the other.
  */
 export function buildCursorHref(
   searchParams: Record<string, string | undefined>,
-  cursor: string
+  cursor: string,
+  cursorParam = "cursor"
 ): string {
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(searchParams)) {
-    if (!value || key === "cursor") {
+    if (!value || key === cursorParam) {
       continue;
     }
     params.set(key, value);
   }
-  params.set("cursor", cursor);
+  params.set(cursorParam, cursor);
   return `?${params.toString()}`;
 }
 

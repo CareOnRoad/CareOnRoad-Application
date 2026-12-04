@@ -603,6 +603,45 @@
  `service_type` option list — the previous hardcoded list carried
  `standard`, which is not in the enum, and an admin who picked it got a
  rejected request and an empty screen.
+- **The transaction console (`/admin/payments`) is HONEST about missing
+ data.** payOS only returns `counterAccount*` for MB Bank, ACB and
+ KiênlongBank, and `GET /v2/payment-requests/{id}` never returns it at
+ all — so a transaction that never received a webhook can NEVER have its
+ sender data recovered. The console therefore renders FOUR DISTINCT
+ states, and they must stay distinct:
+ - `paymentSenderDisplay` in `apps/web/src/lib/admin/payment-transactions.ts`
+   is the single source of truth: `awaiting` → "Chờ thanh toán", `known` →
+   "Tên chủ TK • Số TK • Ngân hàng", `hidden` → "Ngân hàng ẩn số TK" +
+   whatever partial data exists + a note explaining the backfill limit, and
+   `none` → "Không có giao dịch chuyển khoản" for a DEAD order
+   (`canceled` / `expired` / `failed`).
+   NEVER collapse them into a "—", and NEVER invent an account number.
+   The `none` branch exists because "Ngân hàng ẩn số TK" on an order that
+   never moved money is a lie: it blames the bank for a missing transfer
+   that never happened.
+ - The receiver account number is MASKED by default (`****6789`) and only
+   revealed per row by the eye button in `ReceiverAccountCell`. The mask
+   logic lives in `maskAccountNumber` so the table and the drawer cannot
+   disagree.
+ - The raw payOS payload is rendered as a plain `<pre>` with
+   `JSON.stringify` — NEVER `dangerouslySetInnerHTML`.
+- **The transaction console keeps TWO independent cursors.** `/admin/payments`
+ renders two paginated lists — the unified transaction table (`?cursor=`) and
+ the "Đơn cần soát xét" queue (`?review_cursor=`). They MUST NOT share one
+ cursor param, or paging one table silently corrupts the other (both still
+ answer HTTP 200, so the failure is invisible). `buildCursorHref` therefore
+ takes a `cursorParam` argument; every multi-list admin page must pass its own
+ param name.
+- **Date filters are VIETNAM-DAY bounds, not bare dates.** The `<input
+ type="date">` yields `YYYY-MM-DD`, and the backend reads that as
+ `00:00:00Z` — so a `to` of `2026-12-04` would drop every transaction created
+ during that day, and a `from` would lose its first 7 hours. `paymentDateRange`
+ converts the bounds to `[00:00, 23:59:59.999]` in `Asia/Ho_Chi_Minh` before
+ the request leaves the page.
+- **A table row stays a table row.** The transaction table opens the drawer
+ from a real `<button>` in the first cell (the order code), NOT from
+ `role="button"` on the `<tr>` — a button role on a row breaks the row/column
+ semantics for assistive technology.
 - **Route parity is verified by a script:** `node scripts/audit-admin-web-coverage.cjs`
  fails if a backend admin route is unreachable from the web API layer, if a
  read/mutation wrapper has no consumer, or if a Server Action is never
@@ -626,14 +665,27 @@
  inline`; a hex literal in a component bypasses that system, so the console
  would drift away from its single source of truth.
 - **API layer (server-only):**
- - `src/lib/api/admin.ts` — 50 read wrappers (GET). One function per screen;
+ - `src/lib/api/admin.ts` — 52 read wrappers (GET). One function per screen;
    a typo becomes a type error instead of a runtime 404.
- - `src/lib/api/admin-commands.ts` — 37 mutation wrappers (POST/PUT/PATCH).
+ - `src/lib/api/admin-commands.ts` — 39 mutation wrappers (POST/PUT/PATCH).
   - `src/lib/api/admin-command-runner.ts` — the shared mutation runner. It
     sends `X-Idempotency-Key`, validates the response against the shared
     contract, and maps backend errors to Vietnamese messages.
   - `src/lib/api/server-client.ts` — the HTTP client, the `ApiClientError`
     hierarchy, and `classifyApiError`.
+- **Transaction console components (`src/components/admin/payment-transactions/`):**
+ - `payment-transactions-table.tsx` — the five-column table (FR-051). It is
+   a CLIENT component, unlike the shared server `DataTable`, because the
+   receiver cell owns its reveal state. The drawer is opened from a real
+   `<button>` in the first cell, NOT from `role="button"` on the `<tr>`.
+ - `receiver-account-cell.tsx` — the masked receiver account + eye toggle.
+   `ReceiverAccountText` is exported separately so the mask/reveal pair is
+   testable without a DOM.
+ - `payment-transaction-drawer.tsx` — the detail drawer (focus trap, `Esc`
+   close, labelled close button, read-only `raw_webhook_payload`). Its
+   `aria-labelledby` points at a `useId()` id, never a hard-coded one.
+ - `payment-transaction-filters.tsx` — a plain `method="get"` form, so the
+   filters live ON THE URL and survive pagination via `buildCursorHref`.
 - **Session:** `src/lib/auth/require-admin.ts` resolves the Supabase session
   and asks `GET /api/v1/auth/me` for the actor. The token NEVER reaches a
   Client Component. The `(protected)` layout guard is UX only — the backend

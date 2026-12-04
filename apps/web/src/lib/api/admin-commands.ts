@@ -53,7 +53,11 @@ import {
 import {
   adminDispatchConfigurationUpdateSchema
 } from "@careonroad/api-contract/admin/configuration";
-import { adminPaymentReviewResolveSchema } from "@careonroad/api-contract/admin/payments";
+import {
+  adminPaymentReviewResolveSchema,
+  adminPaymentSyncPayosResponseSchema,
+  adminPaymentSyncPayosSchema
+} from "@careonroad/api-contract/admin/payments";
 import {
   adminAppStoreStatsMutationSchema,
   adminAppStoreStatsResponseSchema
@@ -698,6 +702,31 @@ export function adminSendTestNotification(
 /* -------------------------------------------------------------------------- */
 /* Payments                                                                    */
 /* -------------------------------------------------------------------------- */
+
+/**
+ * Backfill the missing provider metadata from payOS.
+ *
+ * This is a METADATA-ONLY path: it never changes a payment status. It scans
+ * the orders that already have a `provider_order_code` but are still missing
+ * the sender information, and writes back whatever the provider returns.
+ *
+ * The UI MUST require an explicit two-step confirmation, because the command
+ * reaches out to the payment provider for every candidate order (FR-054).
+ */
+export function adminSyncPayosPayments(
+  session: Session,
+  body: z.infer<typeof adminPaymentSyncPayosSchema>,
+  idempotencyKey: string
+): Promise<AdminCommandResult<z.infer<typeof adminPaymentSyncPayosResponseSchema>>> {
+  return runAdminCommand({
+    path: "/api/v1/admin/payments/sync-payos",
+    body,
+    bodySchema: adminPaymentSyncPayosSchema,
+    responseSchema: adminPaymentSyncPayosResponseSchema,
+    idempotencyKey,
+    accessToken: session.accessToken
+  });
+}
 
 /**
  * Resolve a payment that needs review.

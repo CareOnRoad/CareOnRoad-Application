@@ -77,6 +77,12 @@ import {
   healthReadinessResponseSchema
 } from "@careonroad/api-contract/health";
 import {
+  adminPaymentTransactionDetailSchema,
+  adminPaymentTransactionListSchema,
+  type AdminPaymentTransactionDetail,
+  type AdminPaymentTransactionList
+} from "@careonroad/api-contract/admin/payments";
+import {
   adminTrafficResponseSchema,
   adminAppStoreStatsResponseSchema,
   type AdminTrafficResponse,
@@ -808,6 +814,69 @@ export function fetchAdminProviderBudgets(session: Session) {
   return apiFetch<z.infer<typeof adminProviderBudgetsSchema>>(
     "/api/v1/admin/configuration/provider-budgets",
     { accessToken: session.accessToken, schema: adminProviderBudgetsSchema }
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Payment transactions — the unified transaction console                       */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * The UNIFIED transaction list (feature 026).
+ *
+ * The endpoint merges the repair payments (`payment_orders`) and the plan
+ * purchases (`plan_subscriptions`) into one table, distinguished by `kind`.
+ * Both tables share the `payment_order_code_seq` sequence, so an admin MUST
+ * see incoming money from both sources together (Q-07).
+ *
+ * It is READ-ONLY: no `X-Idempotency-Key` is sent (FR-044).
+ */
+export function fetchAdminPaymentTransactions(
+  session: Session,
+  query: ListQuery & {
+    status?: string;
+    kind?: string;
+    plan_code?: string;
+    from?: string;
+    to?: string;
+    order_code?: number;
+    search?: string;
+  } = {}
+): Promise<AdminPaymentTransactionList> {
+  return apiFetch<AdminPaymentTransactionList>(
+    `/api/v1/admin/payments${buildQuery({
+      cursor: query.cursor,
+      limit: defaultLimit(query),
+      status: query.status,
+      kind: query.kind,
+      plan_code: query.plan_code,
+      from: query.from,
+      to: query.to,
+      order_code: query.order_code,
+      search: query.search
+    })}`,
+    {
+      accessToken: session.accessToken,
+      schema: adminPaymentTransactionListSchema
+    }
+  );
+}
+
+/**
+ * ONE transaction in full, including the raw verified payOS webhook payload.
+ *
+ * The raw payload is only exposed here, never in the list (FR-045/FR-046).
+ */
+export function fetchAdminPaymentTransactionDetail(
+  session: Session,
+  paymentId: string
+): Promise<AdminPaymentTransactionDetail> {
+  return apiFetch<AdminPaymentTransactionDetail>(
+    `/api/v1/admin/payments/${enc(paymentId)}`,
+    {
+      accessToken: session.accessToken,
+      schema: adminPaymentTransactionDetailSchema
+    }
   );
 }
 

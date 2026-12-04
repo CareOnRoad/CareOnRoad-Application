@@ -1,7 +1,7 @@
 # Tasks: Admin UI Token Recovery & PayOS Transaction Management
 
 **Feature**: `specs/026-admin-ui-tokens-and-payos-transactions`
-**Status**: Draft — chờ duyệt. **KHÔNG sửa code cho tới khi spec được duyệt.**
+**Status**: Ticket 1 ✅ · Ticket 2 ✅ (trừ T2-044 — áp migration hosted) · Ticket 3 ✅ (trừ T3-036 — kiểm thử tay)
 
 **Các ticket độc lập (có thể làm song song hoặc tuần tự):**
 
@@ -153,57 +153,83 @@
 
 ### Nhóm 3.1 — Tầng API web
 
-- [ ] **T3-001** `apps/web/src/lib/api/admin.ts` — thêm read wrapper: `listAdminPayments`, `getAdminPaymentDetail` (theo mẫu 50 wrapper hiện có).
-- [ ] **T3-002** `apps/web/src/lib/api/admin-commands.ts` — thêm mutation wrapper: `syncAdminPayosPayments` (gửi `X-Idempotency-Key` + `reason` qua runner chung).
-- [ ] **T3-003** `apps/web/src/lib/api/admin-command-runner.ts` — dùng runner chung (đã gửi idempotency key + validate contract + map lỗi tiếng Việt); chỉ bổ sung message riêng cho lỗi payOS nếu cần.
-- [ ] **T3-004** Cập nhật `apps/web/src/lib/admin/service-types.ts` (nếu có option trạng thái thanh toán) — **dùng enum từ `@careonroad/api-contract`**, không hardcode.
-- [ ] **T3-005** Xác minh `pnpm.cmd run audit:admin-web-paths` → 0 `MISSING_ROUTE` / `METHOD_NOT_ALLOWED`.
-- [ ] **T3-006** Xác minh `node scripts/audit-admin-web-coverage.cjs` → 0 vấn đề (wrapper có consumer; Server Action được render).
+- [x] **T3-001** `apps/web/src/lib/api/admin.ts` — thêm read wrapper: `listAdminPayments`, `getAdminPaymentDetail` (theo mẫu 50 wrapper hiện có).
+- [x] **T3-002** `apps/web/src/lib/api/admin-commands.ts` — thêm mutation wrapper: `syncAdminPayosPayments` (gửi `X-Idempotency-Key` + `reason` qua runner chung).
+- [x] **T3-003** `apps/web/src/lib/api/admin-command-runner.ts` — dùng runner chung (đã gửi idempotency key + validate contract + map lỗi tiếng Việt); chỉ bổ sung message riêng cho lỗi payOS nếu cần.
+- [x] **T3-004** Cập nhật `apps/web/src/lib/admin/service-types.ts` (nếu có option trạng thái thanh toán) — **dùng enum từ `@careonroad/api-contract`**, không hardcode.
+- [x] **T3-005** Xác minh `pnpm.cmd run audit:admin-web-paths` → 0 `MISSING_ROUTE` / `METHOD_NOT_ALLOWED`.
+- [x] **T3-006** Xác minh `node scripts/audit-admin-web-coverage.cjs` → 0 vấn đề (wrapper có consumer; Server Action được render).
 
 ### Nhóm 3.2 — Thành phần hiển thị
 
-- [ ] **T3-010** Component `admin/payment-transactions-table.tsx` (mới) — bảng giao dịch theo thứ tự cột FR-051:
+- [x] **T3-010** Component `admin/payment-transactions-table.tsx` (mới) — bảng giao dịch theo thứ tự cột FR-051:
   1. **Giao dịch:** thời gian sao kê, `orderCode`, mã tham chiếu ngân hàng.
   2. **Người chuyển:** dòng chính `Tên chủ TK • Số TK • Ngân hàng`; dòng phụ **Tên + Email/SĐT** tài khoản CareOnRoad.
   3. **Người nhận:** số tài khoản ngân hàng cá nhân liên kết payOS.
   4. **Gói dịch vụ / Số tiền:** tên gói (Advance/VIP) hoặc mã yêu cầu sửa chữa + số tiền VND.
   5. **Nội dung chuyển khoản + Trạng thái.**
-- [ ] **T3-011** Nhánh hiển thị "Người chuyển":
+- [x] **T3-011** Nhánh hiển thị "Người chuyển":
   - có đủ dữ liệu → `Tên chủ TK • Số TK • Ngân hàng`;
   - `counterAccountNumber` rỗng → nhãn **"Ngân hàng ẩn số TK"** + phần thông tin còn có;
   - chưa thanh toán → **"Chờ thanh toán"**.
-- [ ] **T3-012** Component `admin/payment-transaction-drawer.tsx` (mới) — Modal/Drawer chi tiết: mã đơn, trạng thái, số tiền, thời gian tạo/sao kê, người chuyển, người mua, tài khoản nhận, nội dung chuyển khoản, mã tham chiếu, `raw_webhook_payload` ở chế độ đọc (FR-055, FR-063).
-- [ ] **T3-013** Drawer dùng design token, có focus trap, đóng bằng `Esc` + nút đóng rõ ràng (theo mẫu `confirm-modal.tsx`) (FR-056).
-- [ ] **T3-014** Bộ lọc + ô tìm kiếm: trạng thái, khoảng thời gian, loại giao dịch, gói; lưu trên **URL** (searchParams) và giữ khi phân trang (FR-057).
-- [ ] **T3-015** Phân trang cursor dùng component `CursorPagination` hiện có.
-- [ ] **T3-016** Số tiền format `vi-VN` không làm tròn; thời gian theo `Asia/Ho_Chi_Minh` (FR-060).
-- [ ] **T3-017** Trạng thái dùng `StatusBadge` với tone đúng (FR-052).
+- [x] **T3-012** Component `admin/payment-transaction-drawer.tsx` (mới) — Modal/Drawer chi tiết: mã đơn, trạng thái, số tiền, thời gian tạo/sao kê, người chuyển, người mua, tài khoản nhận, nội dung chuyển khoản, mã tham chiếu, `raw_webhook_payload` ở chế độ đọc (FR-055, FR-063).
+- [x] **T3-013** Drawer dùng design token, có focus trap, đóng bằng `Esc` + nút đóng rõ ràng (theo mẫu `confirm-modal.tsx`) (FR-056).
+- [x] **T3-014** Bộ lọc + ô tìm kiếm: trạng thái, khoảng thời gian, loại giao dịch, gói; lưu trên **URL** (searchParams) và giữ khi phân trang (FR-057).
+- [x] **T3-015** Phân trang cursor dùng component `CursorPagination` hiện có.
+- [x] **T3-016** Số tiền format `vi-VN` không làm tròn; thời gian theo `Asia/Ho_Chi_Minh` (FR-060).
+- [x] **T3-017** Trạng thái dùng `StatusBadge` với tone đúng (FR-052).
 
 ### Nhóm 3.3 — Trang `/admin/payments`
 
-- [ ] **T3-020** `apps/web/src/app/admin/(protected)/payments/page.tsx`:
+- [x] **T3-020** `apps/web/src/app/admin/(protected)/payments/page.tsx`:
   - Thêm bảng giao dịch (đọc `GET /api/v1/admin/payments`).
   - **Giữ nguyên** panel "Đơn cần soát xét" + form resolve (FR-058).
   - Dùng `settle()` / `settleOrNotFound()` — lỗi **không** trông giống danh sách rỗng (FR-061).
-- [ ] **T3-021** Nút **"Đồng bộ dữ liệu từ PayOS"** → Server Action → `POST /api/v1/admin/payments/sync-payos`; có **bước xác nhận 2 bước** nêu rõ hậu quả (gọi payOS cho đơn cũ) (FR-053, FR-054).
-- [ ] **T3-022** Hiển thị **báo cáo kết quả** đồng bộ: đã đồng bộ / bỏ qua / lỗi (danh sách lỗi đã sanitize) (FR-053).
-- [ ] **T3-023** Hiển thị **giới hạn backfill** một cách trung thực: giao dịch cũ chưa từng nhận webhook → ghi chú "Ngân hàng ẩn số TK — dữ liệu chỉ có từ thời điểm nhận webhook" (FR-059).
-- [ ] **T3-024** Mọi ô nhập / nút / badge / bảng của trang mới tuân thủ Ticket 1 (token + tương phản) (FR-062).
-- [ ] **T3-025** Sidebar/nav **không** đổi (tái sử dụng tab "Thanh toán" hiện có) — không phá 14-tab nav.
+- [x] **T3-021** Nút **"Đồng bộ dữ liệu từ PayOS"** → Server Action → `POST /api/v1/admin/payments/sync-payos`; có **bước xác nhận 2 bước** nêu rõ hậu quả (gọi payOS cho đơn cũ) (FR-053, FR-054).
+- [x] **T3-022** Hiển thị **báo cáo kết quả** đồng bộ: đã đồng bộ / bỏ qua / lỗi (danh sách lỗi đã sanitize) (FR-053).
+- [x] **T3-023** Hiển thị **giới hạn backfill** một cách trung thực: giao dịch cũ chưa từng nhận webhook → ghi chú "Ngân hàng ẩn số TK — dữ liệu chỉ có từ thời điểm nhận webhook" (FR-059).
+- [x] **T3-024** Mọi ô nhập / nút / badge / bảng của trang mới tuân thủ Ticket 1 (token + tương phản) (FR-062).
+- [x] **T3-025** Sidebar/nav **không** đổi (tái sử dụng tab "Thanh toán" hiện có) — không phá 14-tab nav.
 
 ### Nhóm 3.4 — Xác minh Ticket 3
 
-- [ ] **T3-030** `pnpm.cmd run test:web` → pass (thêm test cho logic hiển thị người chuyển).
-- [ ] **T3-031** `pnpm.cmd --filter @careonroad/web run typecheck` → pass.
-- [ ] **T3-032** `pnpm.cmd run lint:web` → pass.
-- [ ] **T3-033** `pnpm.cmd run build` → pass.
-- [ ] **T3-034** `pnpm.cmd run audit:admin-web-paths` + `node scripts/audit-admin-web-coverage.cjs` → 0 vấn đề.
-- [ ] **T3-035** `pnpm.cmd run audit:admin-tokens` + `audit:admin-contrast` + `audit:admin-token-drift` → 0 vấn đề.
+- [x] **T3-030** `pnpm.cmd run test:web` → pass (thêm test cho logic hiển thị người chuyển).
+- [x] **T3-031** `pnpm.cmd --filter @careonroad/web run typecheck` → pass.
+- [x] **T3-032** `pnpm.cmd run lint:web` → pass.
+- [x] **T3-033** `pnpm.cmd run build` → pass.
+- [x] **T3-034** `pnpm.cmd run audit:admin-web-paths` + `node scripts/audit-admin-web-coverage.cjs` → 0 vấn đề.
+- [x] **T3-035** `pnpm.cmd run audit:admin-tokens` + `audit:admin-contrast` + `audit:admin-token-drift` → 0 vấn đề.
 - [ ] **T3-036** Kiểm thử tay: lọc, tìm kiếm, phân trang, đồng bộ, mở drawer, xử lý lỗi provider.
 
----
+### Nhóm 3.5 — Sửa sau code review (Ticket 3)
 
-## Out of Scope (không làm trong feature này)
+Kết quả `/code-review` (Standards + Spec) trên diff Ticket 3 đã bắt được 4 lỗi
+thật. Tất cả đã được sửa và có test bảo vệ:
+
+- [x] **T3-040** **Hai danh sách trên cùng một trang dùng chung `cursor`** — bảng
+  giao dịch và hàng đợi "Đơn cần soát xét" cùng đọc `?cursor=`, nên phân trang
+  bảng này làm hỏng phân trang bảng kia (mỗi bảng nhảy sang một trang không
+  liên quan, vẫn HTTP 200). Sửa: `buildCursorHref` nhận thêm tham số
+  `cursorParam`; trang `/admin/payments` dùng `cursor` cho bảng giao dịch và
+  `review_cursor` cho hàng đợi. Test: `build-cursor-href.test.ts`.
+- [x] **T3-041** **Bộ lọc "đến ngày" mất một ngày** — `<input type="date">` cho ra
+  `YYYY-MM-DD`, backend đọc thành `00:00:00Z`, nên mọi giao dịch tạo trong ngày
+  đó đều bị loại. Sửa: `paymentDateRange` chuyển `YYYY-MM-DD` thành khoảng
+  `[00:00, 23:59:59.999]` theo `Asia/Ho_Chi_Minh` trước khi gửi lên API.
+  Test: `payment-transactions.test.ts`.
+- [x] **T3-042** **`role="button"` trên `<tr>` phá ngữ nghĩa bảng** — dòng bảng
+  không còn là hàng cho trình đọc màn hình, và nút con mắt ở cột "Người nhận"
+  có thể bị kích hoạt ngoài ý muốn. Sửa: `<tr>` trở lại là hàng bảng thuần; mã
+  đơn ở cột 1 là một `<button>` thật (bấm chuột / Tab / Enter đều được).
+  Test: `payment-transactions-table.test.tsx`.
+- [x] **T3-043** **Đơn đã chết bị gọi nhầm là "Ngân hàng ẩn số TK"** — đơn
+  huỷ/hết hạn/thất bại chưa bao giờ có giao dịch chuyển khoản, nên nhãn đó là
+  lời nói dối. Sửa: thêm nhánh `none` → "Không có giao dịch chuyển khoản".
+- [x] **T3-044** Bộ lọc `order_code` (FR-044) chưa có ô nhập → thêm ô "Mã đơn
+  payOS"; chỉ gửi lên API khi là chữ số thuần.
+- [x] **T3-045** `aria-labelledby` của drawer dùng id cứng → dùng `useId()`.
+
+---
 
 - ❌ Dark mode.
 - ❌ Sửa `apps/mobile/**`.

@@ -2,10 +2,17 @@
 
 import { revalidatePath } from "next/cache";
 
-import { adminPaymentReviewResolveSchema } from "@careonroad/api-contract/admin/payments";
+import {
+  adminPaymentReviewResolveSchema,
+  adminPaymentSyncPayosSchema
+} from "@careonroad/api-contract/admin/payments";
 
-import { adminResolvePaymentReview } from "@/lib/api/admin-commands";
+import {
+  adminResolvePaymentReview,
+  adminSyncPayosPayments
+} from "@/lib/api/admin-commands";
 import { getAdminSession } from "@/lib/admin/session";
+import { formatSyncReport } from "@/lib/admin/payment-sync-report";
 
 import type { CommandFormState } from "@/components/admin/command-form";
 
@@ -91,4 +98,52 @@ export async function resolvePaymentReviewAction(
     revalidatePath("/admin/payments");
   }
   return toFormState(result);
+}
+
+/**
+ * Đồng bộ metadata từ payOS cho các đơn cũ còn thiếu thông tin người
+ * chuyển.
+ *
+ * Lệnh này KHÔNG đổi trạng thái thanh toán — nó chỉ backfill những gì
+ * provider trả về. Báo cáo được trả về cho admin để biết chính xác điều
+ * gì đã được ghi và điều gì đã lỗi (mã lỗi đã sanitize, không có message
+ * gốc của provider).
+ */
+export async function syncPayosPaymentsAction(
+  _previous: CommandFormState,
+  formData: FormData
+): Promise<CommandFormState> {
+  const { session } = await getAdminSession();
+
+  const parsed = adminPaymentSyncPayosSchema.safeParse({
+    reason: readReason(formData)
+  });
+
+  if (!parsed.success) {
+    return {
+      ok: false,
+      message: "Lý do không hợp lệ (cần từ 10 đến 500 ký tự)."
+    };
+  }
+
+  const result = await adminSyncPayosPayments(
+    session,
+    parsed.data,
+    readIdempotencyKey(formData)
+  );
+
+  if (!result.ok) {
+    return {
+      ok: false,
+      message: result.message,
+      ...(result.code ? { reason: result.code } : {})
+    };
+  }
+
+  revalidatePath("/admin/payments");
+
+  return {
+    ok: true,
+    message: formatSyncReport(result.data)
+  };
 }
