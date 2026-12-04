@@ -12,6 +12,7 @@ import {
   paymentTransactionTimestamp,
   SENDER_AWAITING_LABEL,
   SENDER_HIDDEN_LABEL,
+  SENDER_LEGACY_NOTE,
   SENDER_NONE_LABEL
 } from "@/lib/admin/payment-transactions";
 
@@ -108,6 +109,53 @@ describe("payment sender display", () => {
 
     expect(display.kind).toBe("awaiting");
     expect(display.primary).toBe(SENDER_AWAITING_LABEL);
+  });
+
+  it("identifies a legacy order by its CareOnRoad account", () => {
+    // Đơn cũ: KHÔNG có dữ liệu người chuyển, nhưng admin vẫn cần biết đó
+    // là ai. Định danh bằng tài khoản CareOnRoad là thông tin thật.
+    const display = paymentSenderDisplay(
+      "succeeded",
+      {},
+      { display_name: "Nguyễn Văn A", phone_masked: "09****6789" }
+    );
+
+    expect(display.kind).toBe("legacy");
+    expect(display.primary).toBe("Nguyễn Văn A · 09****6789");
+    expect(display.note).toBe(SENDER_LEGACY_NOTE);
+    expect(display.note).toContain("Dữ liệu trước nâng cấp");
+  });
+
+  it("does not blame the bank for a legacy order", () => {
+    // "Ngân hàng ẩn số TK" ám chỉ ngân hàng giấu số. Đơn cũ thì chưa TỪNG
+    // có dữ liệu ngân hàng — nói vậy là nói dối về nguyên nhân.
+    const display = paymentSenderDisplay(
+      "succeeded",
+      {},
+      { display_name: "Nguyễn Văn A" }
+    );
+
+    expect(display.primary).not.toBe(SENDER_HIDDEN_LABEL);
+    expect(display.note).not.toContain("webhook");
+  });
+
+  it("still hides the number when a legacy order has a buyer", () => {
+    const display = paymentSenderDisplay(
+      "succeeded",
+      { account_name: "Trần Thị B" },
+      { display_name: "Nguyễn Văn A" }
+    );
+
+    // Có dữ liệu người chuyển (dù thiếu số) → nhánh "hidden" vẫn thắng.
+    expect(display.kind).toBe("hidden");
+    expect(display.primary).toBe(SENDER_HIDDEN_LABEL);
+  });
+
+  it("falls back to the hidden label when a legacy order has no buyer either", () => {
+    const display = paymentSenderDisplay("succeeded", {}, undefined);
+
+    expect(display.kind).toBe("hidden");
+    expect(display.primary).toBe(SENDER_HIDDEN_LABEL);
   });
 });
 

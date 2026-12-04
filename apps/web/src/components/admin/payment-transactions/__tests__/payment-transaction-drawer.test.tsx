@@ -146,4 +146,24 @@ describe("payment transaction drawer", () => {
     expect(labelledBy?.[1]).toMatch(/^[^"]+$/);
     expect(html).toContain(`id="${labelledBy?.[1]}"`);
   });
+
+  it("shows the receiver account name and bank in the detail", () => {
+    const html = renderDrawer(
+      makeDetail({
+        receiver_account_name: "CAREONROAD MOTORCYCLE SERVICE",
+        receiver_bank_name: "MB Bank"
+      })
+    );
+
+    expect(html).toContain("CAREONROAD MOTORCYCLE SERVICE");
+    expect(html).toContain("MB Bank");
+  });
+
+  it("identifies a legacy order by its CareOnRoad account", () => {
+    const html = renderDrawer(
+      makeDetail({ sender: {}, buyer: { display_name: "Nguyễn Văn A" } })
+    );
+
+    expect(html).toContain("Dữ liệu trước nâng cấp (Chưa có thông tin ngân hàng)");
+  });
 });

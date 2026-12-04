@@ -48,6 +48,19 @@ export type PaymentOrder = {
    * audit / outbox / log (FR-026).
    */
   receiverAccountNumber?: string;
+  /**
+   * Tên chủ tài khoản NHẬN tiền.
+   *
+   * Nguồn chuẩn là env `PAYOS_RECEIVER_ACCOUNT_NAME`; cột này chỉ giữ bản
+   * chụp. Null ở đơn cũ trước nâng cấp — backend fallback về env khi đọc.
+   */
+  receiverAccountName?: string;
+  /**
+   * Tên ngân hàng NHẬN tiền.
+   *
+   * Nguồn chuẩn là env `PAYOS_RECEIVER_BANK_NAME`; cột này chỉ giữ bản chụp.
+   */
+  receiverBankName?: string;
   transferDescription?: string;
   providerReference?: string;
   /** Thời điểm hệ thống ghi nhận thanh toán. Không thay thế `succeededAt`. */
@@ -93,6 +106,16 @@ export type PaymentTransactionMetadataUpdate = {
   counterAccountBankId?: string;
   counterAccountBankName?: string;
   receiverAccountNumber?: string;
+  /**
+   * Tên chủ tài khoản NHẬN tiền — bản chụp từ env.
+   *
+   * `undefined` nghĩa là "bỏ qua" (không xoá dữ liệu đã có) — FR-033.
+   */
+  receiverAccountName?: string;
+  /**
+   * Tên ngân hàng NHẬN tiền — bản chụp từ env.
+   */
+  receiverBankName?: string;
   transferDescription?: string;
   providerReference?: string;
   paidAt?: Date;

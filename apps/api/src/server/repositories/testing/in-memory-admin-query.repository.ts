@@ -386,59 +386,77 @@ export class InMemoryAdminQueryRepository implements AdminQueryRepository {
     const requestCodeById = new Map(
       this.state.requests.map((request) => [request.id, request.requestCode])
     );
-    const repairs = (this.state.paymentOrders ?? []).map((order) => ({
-      id: order.id,
-      kind: "repair_payment" as const,
-      status: order.status,
-      providerOrderCode: order.providerOrderCode,
-      providerReference: order.providerReference,
-      amount: order.amount,
-      currency: "VND" as const,
-      transferDescription: order.transferDescription,
-      counterAccountName: order.counterAccountName,
-      counterAccountNumber: order.counterAccountNumber,
-      counterAccountBankId: order.counterAccountBankId,
-      counterAccountBankName: order.counterAccountBankName,
-      receiverAccountNumber: order.receiverAccountNumber,
-      paidAt: order.paidAt,
-      transactionDatetime: order.transactionDatetime,
-      rawWebhookPayload: order.rawWebhookPayload,
-      payerDisplayName: order.payerDisplayName,
-      payerEmail: order.payerEmail,
-      payerPhoneMasked: order.payerPhoneMasked,
-      requestCode: requestCodeById.get(order.requestId),
-      requestId: order.requestId,
-      assignmentId: order.assignmentId,
-      quoteId: order.quoteId,
-      riderId: order.riderId,
-      createdAt: order.createdAt
-    }));
-    const subscriptions = (this.state.planSubscriptions ?? []).map(
-      (subscription) => ({
-        id: subscription.id,
-        kind: "plan_subscription" as const,
-        status: subscription.status,
-        providerOrderCode: subscription.providerOrderCode,
-        providerReference: subscription.providerReference,
-        amount: subscription.amount,
+    // `app_users` là nguồn fallback cho đơn cũ: đơn tạo trước khi có cột
+    // `payer_display_name` thì giá trị snapshot là NULL, nên tên/SĐT người mua
+    // được lấy từ profile hiện tại.
+    const buyerById = new Map(
+      (this.state.users ?? []).map((user) => [user.id, user])
+    );
+    const repairs = (this.state.paymentOrders ?? []).map((order) => {
+      const buyer = buyerById.get(order.riderId);
+      return {
+        id: order.id,
+        kind: "repair_payment" as const,
+        status: order.status,
+        providerOrderCode: order.providerOrderCode,
+        providerReference: order.providerReference,
+        amount: order.amount,
         currency: "VND" as const,
-        transferDescription: subscription.transferDescription,
-        counterAccountName: subscription.counterAccountName,
-        counterAccountNumber: subscription.counterAccountNumber,
-        counterAccountBankId: subscription.counterAccountBankId,
-        counterAccountBankName: subscription.counterAccountBankName,
-        receiverAccountNumber: subscription.receiverAccountNumber,
-        paidAt: subscription.paidAt,
-        transactionDatetime: subscription.transactionDatetime,
-        rawWebhookPayload: subscription.rawWebhookPayload,
-        payerDisplayName: subscription.payerDisplayName,
-        payerEmail: subscription.payerEmail,
-        payerPhoneMasked: subscription.payerPhoneMasked,
-        userId: subscription.userId,
-        planCode: subscription.planCode,
-        subscriptionSource: subscription.source,
-        createdAt: subscription.createdAt
-      })
+        transferDescription: order.transferDescription,
+        counterAccountName: order.counterAccountName,
+        counterAccountNumber: order.counterAccountNumber,
+        counterAccountBankId: order.counterAccountBankId,
+        counterAccountBankName: order.counterAccountBankName,
+        receiverAccountNumber: order.receiverAccountNumber,
+        receiverAccountName: order.receiverAccountName,
+        receiverBankName: order.receiverBankName,
+        paidAt: order.paidAt,
+        transactionDatetime: order.transactionDatetime,
+        rawWebhookPayload: order.rawWebhookPayload,
+        payerDisplayName: order.payerDisplayName ?? buyer?.displayName,
+        payerEmail: order.payerEmail,
+        payerPhoneMasked: order.payerPhoneMasked ?? buyer?.phoneMasked,
+        requestCode: requestCodeById.get(order.requestId),
+        requestId: order.requestId,
+        assignmentId: order.assignmentId,
+        quoteId: order.quoteId,
+        riderId: order.riderId,
+        createdAt: order.createdAt
+      };
+    });
+    const subscriptions = (this.state.planSubscriptions ?? []).map(
+      (subscription) => {
+        const buyer = buyerById.get(subscription.userId);
+        return {
+          id: subscription.id,
+          kind: "plan_subscription" as const,
+          status: subscription.status,
+          providerOrderCode: subscription.providerOrderCode,
+          providerReference: subscription.providerReference,
+          amount: subscription.amount,
+          currency: "VND" as const,
+          transferDescription: subscription.transferDescription,
+          counterAccountName: subscription.counterAccountName,
+          counterAccountNumber: subscription.counterAccountNumber,
+          counterAccountBankId: subscription.counterAccountBankId,
+          counterAccountBankName: subscription.counterAccountBankName,
+          receiverAccountNumber: subscription.receiverAccountNumber,
+          receiverAccountName: subscription.receiverAccountName,
+          receiverBankName: subscription.receiverBankName,
+          paidAt: subscription.paidAt,
+          transactionDatetime: subscription.transactionDatetime,
+          rawWebhookPayload: subscription.rawWebhookPayload,
+          payerDisplayName:
+            subscription.payerDisplayName ?? buyer?.displayName,
+          payerEmail: subscription.payerEmail,
+          payerPhoneMasked:
+            subscription.payerPhoneMasked ?? buyer?.phoneMasked,
+          userId: subscription.userId,
+          planCode: subscription.planCode,
+          subscriptionSource: subscription.source,
+          createdAt: subscription.createdAt
+        };
+      }
     );
     return [...repairs, ...subscriptions];
   }

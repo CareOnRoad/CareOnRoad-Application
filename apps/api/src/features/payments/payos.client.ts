@@ -47,6 +47,10 @@ export class PayosClient implements PaymentProviderClient {
    * TUYỆT ĐỐI không ghi vào log / audit / outbox (FR-025, FR-071).
    */
   private readonly receiverAccountNumber?: string;
+  /** Tên chủ tài khoản nhận (từ env — payOS không trả trường này). */
+  private readonly receiverAccountName?: string;
+  /** Tên ngân hàng nhận (từ env — payOS không trả trường này). */
+  private readonly receiverBankName?: string;
 
   constructor(
     environment: PayosEnvironment = process.env,
@@ -61,6 +65,10 @@ export class PayosClient implements PaymentProviderClient {
     this.checksumKey = requireEnv(environment, "PAYOS_CHECKSUM_KEY");
     const receiverAccountNumber = environment.PAYOS_RECEIVER_ACCOUNT_NUMBER?.trim();
     this.receiverAccountNumber = receiverAccountNumber || undefined;
+    const receiverAccountName = environment.PAYOS_RECEIVER_ACCOUNT_NAME?.trim();
+    this.receiverAccountName = receiverAccountName || undefined;
+    const receiverBankName = environment.PAYOS_RECEIVER_BANK_NAME?.trim();
+    this.receiverBankName = receiverBankName || undefined;
   }
 
   async createPaymentLink(input: CreateProviderPaymentInput): Promise<ProviderPaymentLink> {
@@ -143,7 +151,9 @@ export class PayosClient implements PaymentProviderClient {
         ? data.paymentLinkId.trim()
         : undefined;
     const transactionMetadata = readPayosTransactionMetadata(data, {
-      receiverAccountNumber: this.receiverAccountNumber
+      receiverAccountNumber: this.receiverAccountNumber,
+      receiverAccountName: this.receiverAccountName,
+      receiverBankName: this.receiverBankName
     });
     return {
       kind: "valid",

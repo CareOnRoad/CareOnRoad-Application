@@ -182,6 +182,8 @@ export class InMemoryPaymentRepository implements PaymentRepository {
     order.counterAccountBankId = input.metadata.counterAccountBankId ?? order.counterAccountBankId;
     order.counterAccountBankName = input.metadata.counterAccountBankName ?? order.counterAccountBankName;
     order.receiverAccountNumber = input.metadata.receiverAccountNumber ?? order.receiverAccountNumber;
+    order.receiverAccountName = input.metadata.receiverAccountName ?? order.receiverAccountName;
+    order.receiverBankName = input.metadata.receiverBankName ?? order.receiverBankName;
     order.transferDescription = input.metadata.transferDescription ?? order.transferDescription;
     order.providerReference = input.metadata.providerReference ?? order.providerReference;
     order.paidAt = input.metadata.paidAt ?? order.paidAt;

@@ -159,11 +159,13 @@ export type PaymentBuyerLike = {
  *  - `known` — có đủ số tài khoản người chuyển.
  *  - `hidden` — ngân hàng nguồn không trả số tài khoản, hoặc giao dịch cũ
  *    chưa từng nhận webhook.
+ *  - `legacy` — đơn cũ KHÔNG có dữ liệu ngân hàng người chuyển, nhưng admin
+ *    vẫn cần một định danh: tài khoản CareOnRoad của người mua.
  *  - `none` — giao dịch đã chết, không có (và không thể có) dữ liệu người
  *    chuyển.
  */
 export type PaymentSenderDisplay = {
-  kind: "awaiting" | "known" | "hidden" | "none";
+  kind: "awaiting" | "known" | "hidden" | "legacy" | "none";
   /** Dòng chính. */
   primary: string;
   /** Dòng phụ (phần thông tin còn biết được). */
@@ -182,16 +184,25 @@ export const SENDER_NONE_LABEL = "Không có giao dịch chuyển khoản";
 export const SENDER_BACKFILL_NOTE =
   "Dữ liệu người chuyển chỉ có từ thời điểm nhận webhook payOS. " +
   "Giao dịch cũ chưa từng nhận webhook không thể khôi phục từ payOS.";
+/**
+ * Ghi chú cho đơn cũ: không có dữ liệu người chuyển, định danh bằng tài
+ * khoản CareOnRoad của người mua.
+ */
+export const SENDER_LEGACY_NOTE =
+  "Dữ liệu trước nâng cấp (Chưa có thông tin ngân hàng)";
 
 /**
  * Dựng dòng "Người chuyển" của một giao dịch.
  *
  * @param status  Trạng thái giao dịch.
  * @param sender  Hồ sơ người chuyển từ payOS (đã có thể thiếu trường).
+ * @param buyer   Hồ sơ người mua — dùng làm ĐỊNH DANH dự phòng cho đơn cũ
+ *                không có dữ liệu người chuyển.
  */
 export function paymentSenderDisplay(
   status: string,
-  sender: PaymentSenderLike | undefined
+  sender: PaymentSenderLike | undefined,
+  buyer?: PaymentBuyerLike | undefined
 ): PaymentSenderDisplay {
   const accountName = sender?.account_name?.trim();
   const accountNumber = sender?.account_number?.trim();
@@ -236,11 +247,44 @@ export function paymentSenderDisplay(
     };
   }
 
+  // Không có dữ liệu người chuyển, nhưng biết người mua là ai → định danh
+  // bằng tài khoản CareOnRoad. Đây là trạng thái "ĐƠN CŨ": giao dịch đã
+  // thành công nhưng tạo trước khi có bản chụp thông tin ngân hàng.
+  //
+  // Nó KHÁC "Ngân hàng ẩn số TK": ở đó, ngân hàng CỐ TÌM che số. Ở đây,
+  // dữ liệu chưa tồn tại. Gộp hai nhánh lại sẽ nói dối admin về lý do.
+  const buyerIdentity = buyerIdentityLabel(buyer);
+  if (buyerIdentity) {
+    return {
+      kind: "legacy",
+      primary: buyerIdentity,
+      note: SENDER_LEGACY_NOTE
+    };
+  }
+
   return {
     kind: "hidden",
     primary: SENDER_HIDDEN_LABEL,
     note: SENDER_BACKFILL_NOTE
   };
+}
+
+/**
+ * Định danh người mua dùng làm dự phòng cho dòng "Người chuyển".
+ *
+ * Tên tài khoản CareOnRoad là định danh đầu tiên; email/SĐT đã mask là
+ * phần bổ sung. Không có gì thì rỗng — để nhánh gọi xử lý.
+ */
+function buyerIdentityLabel(
+  buyer: PaymentBuyerLike | undefined
+): string | undefined {
+  const parts = [
+    buyer?.display_name?.trim(),
+    buyer?.email?.trim(),
+    buyer?.phone_masked?.trim()
+  ].filter((part): part is string => Boolean(part));
+
+  return parts.length > 0 ? parts.join(" · ") : undefined;
 }
 
 /**

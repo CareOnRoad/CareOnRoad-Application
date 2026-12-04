@@ -32,6 +32,8 @@ export type PayosTransactionMetadata = {
   counterAccountBankId?: string;
   counterAccountBankName?: string;
   receiverAccountNumber?: string;
+  receiverAccountName?: string;
+  receiverBankName?: string;
   transferDescription?: string;
   providerReference?: string;
   paidAt?: Date;
@@ -110,7 +112,12 @@ export function parsePayosTransactionDateTime(
  */
 export function readPayosTransactionMetadata(
   data: Record<string, unknown>,
-  options: { receiverAccountNumber?: string; receivedAt?: Date } = {}
+  options: {
+    receiverAccountNumber?: string;
+    receiverAccountName?: string;
+    receiverBankName?: string;
+    receivedAt?: Date;
+  } = {}
 ): PayosTransactionMetadata {
   const metadata: PayosTransactionMetadata = {};
 
@@ -139,6 +146,17 @@ export function readPayosTransactionMetadata(
   );
   if (receiverAccountNumber) {
     metadata.receiverAccountNumber = receiverAccountNumber;
+  }
+
+  // Tên chủ TK và ngân hàng nhận cũng đến từ env, không phải từ payOS.
+  const receiverAccountName = normalizePayosText(options.receiverAccountName);
+  if (receiverAccountName) {
+    metadata.receiverAccountName = receiverAccountName;
+  }
+
+  const receiverBankName = normalizePayosText(options.receiverBankName);
+  if (receiverBankName) {
+    metadata.receiverBankName = receiverBankName;
   }
 
   const transactionDatetime = parsePayosTransactionDateTime(

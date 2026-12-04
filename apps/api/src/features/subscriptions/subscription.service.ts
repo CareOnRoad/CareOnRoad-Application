@@ -993,6 +993,12 @@ function toSubscriptionTransactionMetadataUpdate(
     ...(metadata?.receiverAccountNumber
       ? { receiverAccountNumber: metadata.receiverAccountNumber }
       : {}),
+    ...(metadata?.receiverAccountName
+      ? { receiverAccountName: metadata.receiverAccountName }
+      : {}),
+    ...(metadata?.receiverBankName
+      ? { receiverBankName: metadata.receiverBankName }
+      : {}),
     ...(metadata?.transferDescription
       ? { transferDescription: metadata.transferDescription }
       : {}),

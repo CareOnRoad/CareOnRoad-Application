@@ -10,6 +10,8 @@ import {
 import type { VerifiedSupabaseIdentity } from "@/features/auth/auth.types";
 import type { PaymentProviderClient } from "@/features/payments/payment-provider";
 import { parsePayosTransactionDateTime } from "@/features/payments/payos-metadata";
+import type { PayosReceiverAccount } from "@/features/payments/payos-receiver";
+import { readPayosReceiverAccount } from "@/features/payments/payos-receiver";
 import type {
   AdminPaymentSyncCandidate,
   AdminPaymentTransactionKind,
@@ -53,8 +55,25 @@ export class AdminPaymentTransactionService {
       now?: () => Date;
       createId?: () => string;
       providerFactory?: () => PaymentProviderClient;
+      /**
+       * Tài khoản người nhận từ biến môi trường.
+       *
+       * payOS KHÔNG trả trường này, nên đơn cũ (tạo trước khi env được cấu
+       * hình) có cột `receiver_account_*` là NULL. Khi đọc, service fallback
+       * về giá trị này để cột "Người nhận" không trống (FR-025).
+       *
+       * Mặc định đọc từ `process.env`; test truyền vào giá trị cố định.
+       */
+      receiverAccount?: PayosReceiverAccount;
     } = {}
   ) {}
+
+  /**
+   * Tài khoản người nhận dùng làm fallback khi DB chưa có bản chụp.
+   */
+  private get receiverAccount(): PayosReceiverAccount {
+    return this.options.receiverAccount ?? readPayosReceiverAccount();
+  }
 
   /**
    * Danh sách giao dịch hợp nhất (read-only, không cần idempotency key).
@@ -83,7 +102,7 @@ export class AdminPaymentTransactionService {
         ...(query.search ? { search: query.search } : {})
       });
       return {
-        items: page.items.map((row) => toListItem(row)),
+        items: page.items.map((row) => toListItem(row, this.receiverAccount)),
         page: {
           limit: query.limit,
           has_more: Boolean(page.nextCursor),
@@ -120,7 +139,7 @@ export class AdminPaymentTransactionService {
           404
         );
       }
-      return toDetailItem(row);
+      return toDetailItem(row, this.receiverAccount);
     });
   }
 
@@ -306,6 +325,18 @@ export class AdminPaymentTransactionService {
             )
           }
         : {}),
+      // Tài khoản người nhận KHÔNG đến từ provider — nó đến từ env. Lệnh
+      // đồng bộ ghi luôn bản chụp này vào đơn, để đơn cũ tự dần được
+      // chuẩn hoá trong DB (không chỉ hiển thị đúng khi đọc).
+      ...(this.receiverAccount.accountNumber
+        ? { receiverAccountNumber: this.receiverAccount.accountNumber }
+        : {}),
+      ...(this.receiverAccount.accountName
+        ? { receiverAccountName: this.receiverAccount.accountName }
+        : {}),
+      ...(this.receiverAccount.bankName
+        ? { receiverBankName: this.receiverAccount.bankName }
+        : {}),
       paidAt: now
     };
     const hasAnyValue = Object.keys(metadata).length > 1;
@@ -411,8 +442,22 @@ function parseDateFilter(value: unknown): Date | undefined {
  * Ánh xạ một dòng giao dịch sang hình dạng của contract.
  *
  * `raw_webhook_payload` KHÔNG được trả ở cấp danh sách (FR-045).
+ *
+ * Tài khoản người nhận có FALLBACK về biến môi trường: payOS không bao giờ
+ * trả nó, nên một đơn tạo trước khi env được cấu hình có cột NULL — và
+ * cột "Người nhận" trống khiến admin không biết tiền vào tài khoản nào.
+ * Bản chụp trong DB vẫn THẮNG: nó là lịch sử của chính đơn đó.
  */
-function toListItem(row: AdminPaymentTransactionRow) {
+function toListItem(
+  row: AdminPaymentTransactionRow,
+  receiverAccount: PayosReceiverAccount
+) {
+  const receiverAccountNumber =
+    row.receiverAccountNumber ?? receiverAccount.accountNumber;
+  const receiverAccountName =
+    row.receiverAccountName ?? receiverAccount.accountName;
+  const receiverBankName = row.receiverBankName ?? receiverAccount.bankName;
+
   return {
     id: row.id,
     kind: row.kind,
@@ -449,9 +494,13 @@ function toListItem(row: AdminPaymentTransactionRow) {
       ...(row.payerEmail ? { email: row.payerEmail } : {}),
       ...(row.payerPhoneMasked ? { phone_masked: row.payerPhoneMasked } : {})
     },
-    ...(row.receiverAccountNumber
-      ? { receiver_account_number: row.receiverAccountNumber }
+    ...(receiverAccountNumber
+      ? { receiver_account_number: receiverAccountNumber }
       : {}),
+    ...(receiverAccountName
+      ? { receiver_account_name: receiverAccountName }
+      : {}),
+    ...(receiverBankName ? { receiver_bank_name: receiverBankName } : {}),
     ...(row.transactionDatetime
       ? { transaction_datetime: row.transactionDatetime.toISOString() }
       : {}),
@@ -469,9 +518,12 @@ function toListItem(row: AdminPaymentTransactionRow) {
  * Chi tiết một giao dịch — khác danh sách ở chỗ có `raw_webhook_payload`
  * (FR-046) và các khoá liên kết đầy đủ.
  */
-function toDetailItem(row: AdminPaymentTransactionRow) {
+function toDetailItem(
+  row: AdminPaymentTransactionRow,
+  receiverAccount: PayosReceiverAccount
+) {
   return {
-    ...toListItem(row),
+    ...toListItem(row, receiverAccount),
     ...(row.rawWebhookPayload !== undefined
       ? { raw_webhook_payload: row.rawWebhookPayload }
       : {}),

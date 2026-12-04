@@ -41,6 +41,8 @@ describe("payOS transaction metadata on webhook", () => {
         counterAccountBankId: "970422",
         counterAccountBankName: "MB BANK",
         receiverAccountNumber: "190020268888",
+        receiverAccountName: "CAREONROAD MOTORCYCLE SERVICE",
+        receiverBankName: "MB Bank",
         transferDescription: "COR100001",
         providerReference: "FT20260708001",
         paidAt: now,
@@ -57,6 +59,8 @@ describe("payOS transaction metadata on webhook", () => {
     expect(stored.counterAccountBankId).toBe("970422");
     expect(stored.counterAccountBankName).toBe("MB BANK");
     expect(stored.receiverAccountNumber).toBe("190020268888");
+    expect(stored.receiverAccountName).toBe("CAREONROAD MOTORCYCLE SERVICE");
+    expect(stored.receiverBankName).toBe("MB Bank");
     expect(stored.transferDescription).toBe("COR100001");
     expect(stored.providerReference).toBe("FT20260708001");
     expect(stored.paidAt).toEqual(now);
@@ -159,7 +163,9 @@ describe("payOS transaction metadata on webhook", () => {
       status: "00",
       transactionMetadata: {
         counterAccountNumber: "0123456789",
-        receiverAccountNumber: "190020268888"
+        receiverAccountNumber: "190020268888",
+        receiverAccountName: "CAREONROAD MOTORCYCLE SERVICE",
+        receiverBankName: "MB Bank"
       },
       rawPayload: { data: { orderCode: order.provider_order_code } }
     };
@@ -170,8 +176,10 @@ describe("payOS transaction metadata on webhook", () => {
     const outbox = JSON.stringify(snapshot.outboxEvents);
     expect(audit).not.toContain("190020268888");
     expect(audit).not.toContain("0123456789");
+    expect(audit).not.toContain("CAREONROAD MOTORCYCLE SERVICE");
     expect(outbox).not.toContain("190020268888");
     expect(outbox).not.toContain("0123456789");
+    expect(outbox).not.toContain("CAREONROAD MOTORCYCLE SERVICE");
   });
 });
 

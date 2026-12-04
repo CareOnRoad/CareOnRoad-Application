@@ -1,4 +1,4 @@
-export const REQUIRED_BACKEND_SCHEMA_VERSION = "202606250051";
+export const REQUIRED_BACKEND_SCHEMA_VERSION = "202606250054";
 
 // Catalog-only query: it also works when an application table/column is missing.
 const SCHEMA_CHECK_SQL = `select
@@ -31,6 +31,12 @@ const SCHEMA_CHECK_SQL = `select
       ('plan_subscriptions', 'expires_at', 'timestamp with time zone'),
       ('plan_subscriptions', 'provider_order_code', 'bigint'),
       ('plan_subscription_events', 'event_dedupe_key', 'text'),
+      ('payment_orders', 'receiver_account_name', 'text'),
+      ('payment_orders', 'receiver_bank_name', 'text'),
+      ('payment_orders', 'receiver_account_number', 'text'),
+      ('plan_subscriptions', 'receiver_account_name', 'text'),
+      ('plan_subscriptions', 'receiver_bank_name', 'text'),
+      ('plan_subscriptions', 'receiver_account_number', 'text'),
       ('web_traffic_daily', 'unique_visitors', 'integer'),
       ('web_traffic_daily_visitors', 'visitor_hash', 'text'),
       ('app_store_stats', 'rating', 'numeric(3,2)'),

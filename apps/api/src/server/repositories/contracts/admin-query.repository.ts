@@ -195,11 +195,26 @@ export type AdminPaymentTransactionRow = {
   counterAccountBankId?: string;
   counterAccountBankName?: string;
   receiverAccountNumber?: string;
+  /** Tên chủ tài khoản NHẬN — nguồn chuẩn là env `PAYOS_RECEIVER_ACCOUNT_NAME`. */
+  receiverAccountName?: string;
+  /** Tên ngân hàng NHẬN — nguồn chuẩn là env `PAYOS_RECEIVER_BANK_NAME`. */
+  receiverBankName?: string;
   paidAt?: Date;
   transactionDatetime?: Date;
   rawWebhookPayload?: unknown;
+  /**
+   * Tên tài khoản CareOnRoad của người mua.
+   *
+   * Đơn cũ tạo trước khi có cột `payer_display_name` có giá trị NULL; khi đó
+   * repository JOIN `app_users` và dùng `display_name` hiện tại làm fallback.
+   */
   payerDisplayName?: string;
   payerEmail?: string;
+  /**
+   * SĐT đã mask của người mua.
+   *
+   * Đơn cũ: fallback từ `app_users.phone_masked`.
+   */
   payerPhoneMasked?: string;
   requestCode?: string;
   requestId?: string;

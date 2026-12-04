@@ -15,15 +15,28 @@ import { maskAccountNumber } from "@/lib/admin/payment-transactions";
  * Vì vậy số đầy đủ chỉ xuất hiện sau khi admin bấm nút con mắt, và trạng
  * thái này chỉ sống trong chính dòng đó — không phải trạng thái chung của
  * trang, để việc mở một dòng không mở tất cả.
+ *
+ * Tên chủ tài khoản và tên ngân hàng KHÔNG bị che: chúng không đủ để rút
+ * tiền, và admin cần chúng để biết tiền vào đúng tài khoản nào.
  */
 export function ReceiverAccountCell({
-  accountNumber
+  accountNumber,
+  accountName,
+  bankName
 }: {
   accountNumber?: string | undefined;
+  /** Tên chủ tài khoản nhận tiền (từ env hoặc bản chụp trong DB). */
+  accountName?: string | undefined;
+  /** Tên ngân hàng nhận tiền (từ env hoặc bản chụp trong DB). */
+  bankName?: string | undefined;
 }) {
   const [revealed, setRevealed] = useState(false);
 
-  if (!accountNumber) {
+  const identity = [accountName, bankName].filter(
+    (part): part is string => Boolean(part?.trim())
+  );
+
+  if (!accountNumber && identity.length === 0) {
     return (
       <span className="text-xs" style={{ color: "var(--color-admin-ink-tertiary)" }}>
         —
@@ -36,22 +49,37 @@ export function ReceiverAccountCell({
     : "Hiện số tài khoản người nhận";
 
   return (
-    <span className="flex items-center gap-2">
-      <ReceiverAccountText accountNumber={accountNumber} revealed={revealed} />
-      <button
-        type="button"
-        onClick={() => setRevealed((value) => !value)}
-        aria-pressed={revealed}
-        aria-label={label}
-        title={label}
-        className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg"
-        style={{
-          border: "1px solid var(--color-admin-border)",
-          color: "var(--color-admin-ink-muted)"
-        }}
-      >
-        <EyeIcon revealed={revealed} />
-      </button>
+    <span className="flex flex-col gap-0.5">
+      {identity.length > 0 ? (
+        <span
+          className="text-xs font-semibold"
+          style={{ color: "var(--color-admin-ink)" }}
+        >
+          {identity.join(" • ")}
+        </span>
+      ) : null}
+      {accountNumber ? (
+        <span className="flex items-center gap-2">
+          <ReceiverAccountText
+            accountNumber={accountNumber}
+            revealed={revealed}
+          />
+          <button
+            type="button"
+            onClick={() => setRevealed((value) => !value)}
+            aria-pressed={revealed}
+            aria-label={label}
+            title={label}
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg"
+            style={{
+              border: "1px solid var(--color-admin-border)",
+              color: "var(--color-admin-ink-muted)"
+            }}
+          >
+            <EyeIcon revealed={revealed} />
+          </button>
+        </span>
+      ) : null}
     </span>
   );
 }

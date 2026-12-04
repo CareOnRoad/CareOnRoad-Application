@@ -97,6 +97,8 @@ export function PaymentTransactionsTable({
               <td className="px-3 py-2.5 align-middle">
                 <ReceiverAccountCell
                   accountNumber={transaction.receiver_account_number}
+                  accountName={transaction.receiver_account_name}
+                  bankName={transaction.receiver_bank_name}
                 />
               </td>
               <td className="px-3 py-2.5 align-middle">
@@ -206,7 +208,11 @@ function SenderCell({
 }: {
   transaction: AdminPaymentTransaction;
 }) {
-  const display = paymentSenderDisplay(transaction.status, transaction.sender);
+  const display = paymentSenderDisplay(
+    transaction.status,
+    transaction.sender,
+    transaction.buyer
+  );
   const buyer = paymentBuyerDisplay(
     transaction.buyer,
     transaction.subscription_source

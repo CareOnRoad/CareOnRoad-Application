@@ -95,6 +95,18 @@ export const adminPaymentTransactionSchema = z.object({
   buyer: adminPaymentBuyerSchema,
   /** Số tài khoản nhận tiền của CareOnRoad. */
   receiver_account_number: z.string().optional(),
+  /**
+   * Tên chủ tài khoản nhận tiền của CareOnRoad.
+   *
+   * Nguồn: env `PAYOS_RECEIVER_ACCOUNT_NAME` (fallback) hoặc bản chụp trong DB.
+   */
+  receiver_account_name: z.string().optional(),
+  /**
+   * Tên ngân hàng nhận tiền của CareOnRoad.
+   *
+   * Nguồn: env `PAYOS_RECEIVER_BANK_NAME` (fallback) hoặc bản chụp trong DB.
+   */
+  receiver_bank_name: z.string().optional(),
   /** Thời điểm ngân hàng báo giao dịch xảy ra. */
   transaction_datetime: z.string().optional(),
   /** Thời điểm hệ thống ghi nhận thanh toán. */

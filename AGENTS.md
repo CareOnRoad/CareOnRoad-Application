@@ -227,9 +227,17 @@
   (`ADD COLUMN IF NOT EXISTS` + `CREATE INDEX IF NOT EXISTS`), so a partial
   push can be replayed safely. It adds 13 columns to BOTH `payment_orders`
   and `plan_subscriptions`, plus `raw_webhook_payload` to `payment_events`
-  and `plan_subscription_events`. The webhook writes those columns but
-  NEVER changes the payment status; `POST /api/v1/admin/payments/sync-payos`
-  backfills them for old orders without a webhook.
+   and `plan_subscription_events`. The webhook writes those columns but
+   NEVER changes the payment status; `POST /api/v1/admin/payments/sync-payos`
+   backfills them for old orders without a webhook.
+ - The receiver account NAME and BANK are implemented through migration
+   `202606250054_payment_receiver_account_details.sql`; 054 must be applied
+   and verified on hosted/dev (readiness requires 054). It adds
+   `receiver_account_name` and `receiver_bank_name` to BOTH `payment_orders`
+   and `plan_subscriptions`, is fully idempotent (`ADD COLUMN IF NOT EXISTS`),
+   and lets a partial push be replayed safely. Together with 053 it makes
+   the receiving account readable as "Tên chủ TK • Số TK • Ngân hàng"
+   instead of a bare number.
   - **PII rules:** the buyer's email comes from the JWT claim and is stored
     ALREADY MASKED (`r***@gmail.com`) — the full email never reaches the
     database. `receiver_account_number` is snapshotted from the
@@ -604,18 +612,44 @@
  `standard`, which is not in the enum, and an admin who picked it got a
  rejected request and an empty screen.
 - **The transaction console (`/admin/payments`) is HONEST about missing
- data.** payOS only returns `counterAccount*` for MB Bank, ACB and
- KiênlongBank, and `GET /v2/payment-requests/{id}` never returns it at
- all — so a transaction that never received a webhook can NEVER have its
- sender data recovered. The console therefore renders FOUR DISTINCT
- states, and they must stay distinct:
- - `paymentSenderDisplay` in `apps/web/src/lib/admin/payment-transactions.ts`
+  data.** payOS only returns `counterAccount*` for MB Bank, ACB and
+  KiênlongBank, and `GET /v2/payment-requests/{id}` never returns it at
+  all — so a transaction that never received a webhook can NEVER have its
+  sender data recovered. The console therefore renders FIVE DISTINCT
+  states, and they must stay distinct:
+  - `paymentSenderDisplay` in `apps/web/src/lib/admin/payment-transactions.ts`
    is the single source of truth: `awaiting` → "Chờ thanh toán", `known` →
    "Tên chủ TK • Số TK • Ngân hàng", `hidden` → "Ngân hàng ẩn số TK" +
-   whatever partial data exists + a note explaining the backfill limit, and
+   whatever partial data exists + a note explaining the backfill limit,
+   `legacy` → the buyer's CareOnRoad account (name · masked phone/email) +
+   the note "Dữ liệu trước nâng cấp (Chưa có thông tin ngân hàng)", and
    `none` → "Không có giao dịch chuyển khoản" for a DEAD order
    (`canceled` / `expired` / `failed`).
    NEVER collapse them into a "—", and NEVER invent an account number.
+  - `legacy` is NOT `hidden`. `hidden` means the bank DID hide the number;
+   `legacy` means the data was NEVER captured (the order predates the
+   payOS metadata upgrade). Merging them would blame the bank for data
+   that never existed. `legacy` only applies to a SUCCEEDED/other live
+   order with no sender data at all AND a known buyer.
+ - **The receiver account FALLS BACK to the environment.** payOS never
+ returns the merchant's receiving account, so the only source is
+ `PAYOS_RECEIVER_ACCOUNT_NUMBER` / `PAYOS_RECEIVER_ACCOUNT_NAME` /
+ `PAYOS_RECEIVER_BANK_NAME`. A row created before those env vars existed
+ has NULL columns, so `toListItem`/`toDetailItem` in
+ `apps/api/src/features/admin/admin-payment-transaction.service.ts` fall
+ back to `readPayosReceiverAccount()`. The STORED SNAPSHOT still WINS over
+ the env: it is that order's own history, and the env is the CURRENT
+ config. The `sync-payos` command writes the env snapshot back into the
+ order (so old rows self-heal in the DB), but it NEVER changes the payment
+ status and NEVER writes the account number/name into audit, outbox or
+ logs.
+ - **Legacy orders identify the buyer through `app_users`.** An order
+ created before the `payer_display_name` snapshot column existed has
+ NULL, so the Postgres admin query LEFT JOINs `app_users` on
+ `rider_id` (`payment_orders`) or `user_id` (`plan_subscriptions`) and uses
+ `coalesce(order_row.payer_display_name, buyer_user.display_name)` (and
+ the same for `phone_masked`). Without that JOIN, old orders had no
+ buyer identity at all.
    The `none` branch exists because "Ngân hàng ẩn số TK" on an order that
    never moved money is a lie: it blames the bank for a missing transfer
    that never happened.
@@ -982,7 +1016,7 @@
 - `src/server/repositories/testing/*`
   - In-memory adapters used by focused service and route tests.
 - `supabase/migrations/202606250001_*` through
-  `202606250053_payos_transaction_metadata.sql`
+  `202606250054_payment_receiver_account_details.sql`
   - Authoritative versioned backend schema through Patch 9, admin/mechanic/payment
     features, backend roadmap P0 Features 1-8, P1 assignment recovery, and the
     payOS transaction metadata columns.

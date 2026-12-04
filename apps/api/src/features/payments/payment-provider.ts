@@ -90,6 +90,8 @@ export type ProviderTransactionMetadata = {
   counterAccountBankId?: string;
   counterAccountBankName?: string;
   receiverAccountNumber?: string;
+  receiverAccountName?: string;
+  receiverBankName?: string;
   transferDescription?: string;
   providerReference?: string;
   paidAt?: Date;

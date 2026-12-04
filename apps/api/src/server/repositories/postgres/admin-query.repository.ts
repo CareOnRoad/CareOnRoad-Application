@@ -140,6 +140,8 @@ type AdminPaymentTransactionSqlRow = {
   counter_account_bank_id: string | null;
   counter_account_bank_name: string | null;
   receiver_account_number: string | null;
+  receiver_account_name: string | null;
+  receiver_bank_name: string | null;
   paid_at: Date | null;
   transaction_datetime: Date | null;
   raw_webhook_payload: unknown;
@@ -535,6 +537,8 @@ export class PostgresAdminQueryRepository implements AdminQueryRepository {
         unified.counter_account_bank_id,
         unified.counter_account_bank_name,
         unified.receiver_account_number,
+        unified.receiver_account_name,
+        unified.receiver_bank_name,
         unified.paid_at,
         unified.transaction_datetime,
         unified.raw_webhook_payload,
@@ -572,12 +576,14 @@ export class PostgresAdminQueryRepository implements AdminQueryRepository {
           order_row.counter_account_bank_id,
           order_row.counter_account_bank_name,
           order_row.receiver_account_number,
+          order_row.receiver_account_name,
+          order_row.receiver_bank_name,
           order_row.paid_at,
           order_row.transaction_datetime,
           order_row.raw_webhook_payload,
-          order_row.payer_display_name,
+          coalesce(order_row.payer_display_name, buyer_user.display_name) as payer_display_name,
           order_row.payer_email,
-          order_row.payer_phone_masked,
+          coalesce(order_row.payer_phone_masked, buyer_user.phone_masked) as payer_phone_masked,
           request_row.request_code,
           order_row.request_id,
           order_row.assignment_id,
@@ -596,6 +602,7 @@ export class PostgresAdminQueryRepository implements AdminQueryRepository {
           order_row.created_at
         from payment_orders order_row
         left join service_requests request_row on request_row.id = order_row.request_id
+        left join app_users buyer_user on buyer_user.id = order_row.rider_id
         where (
           ${input.kind ?? null}::text is null
           or 'repair_payment' = ${input.kind ?? null}::text
@@ -615,12 +622,14 @@ export class PostgresAdminQueryRepository implements AdminQueryRepository {
           subscription.counter_account_bank_id,
           subscription.counter_account_bank_name,
           subscription.receiver_account_number,
+          subscription.receiver_account_name,
+          subscription.receiver_bank_name,
           subscription.paid_at,
           subscription.transaction_datetime,
           subscription.raw_webhook_payload,
-          subscription.payer_display_name,
+          coalesce(subscription.payer_display_name, buyer_user.display_name) as payer_display_name,
           subscription.payer_email,
-          subscription.payer_phone_masked,
+          coalesce(subscription.payer_phone_masked, buyer_user.phone_masked) as payer_phone_masked,
           null::text as request_code,
           null::uuid as request_id,
           null::uuid as assignment_id,
@@ -638,6 +647,7 @@ export class PostgresAdminQueryRepository implements AdminQueryRepository {
           subscription.expires_at,
           subscription.created_at
         from plan_subscriptions subscription
+        left join app_users buyer_user on buyer_user.id = subscription.user_id
         where (
           ${input.kind ?? null}::text is null
           or 'plan_subscription' = ${input.kind ?? null}::text
@@ -711,6 +721,8 @@ export class PostgresAdminQueryRepository implements AdminQueryRepository {
         unified.counter_account_bank_id,
         unified.counter_account_bank_name,
         unified.receiver_account_number,
+        unified.receiver_account_name,
+        unified.receiver_bank_name,
         unified.paid_at,
         unified.transaction_datetime,
         unified.raw_webhook_payload,
@@ -748,12 +760,14 @@ export class PostgresAdminQueryRepository implements AdminQueryRepository {
           order_row.counter_account_bank_id,
           order_row.counter_account_bank_name,
           order_row.receiver_account_number,
+          order_row.receiver_account_name,
+          order_row.receiver_bank_name,
           order_row.paid_at,
           order_row.transaction_datetime,
           order_row.raw_webhook_payload,
-          order_row.payer_display_name,
+          coalesce(order_row.payer_display_name, buyer_user.display_name) as payer_display_name,
           order_row.payer_email,
-          order_row.payer_phone_masked,
+          coalesce(order_row.payer_phone_masked, buyer_user.phone_masked) as payer_phone_masked,
           request_row.request_code,
           order_row.request_id,
           order_row.assignment_id,
@@ -772,6 +786,7 @@ export class PostgresAdminQueryRepository implements AdminQueryRepository {
           order_row.created_at
         from payment_orders order_row
         left join service_requests request_row on request_row.id = order_row.request_id
+        left join app_users buyer_user on buyer_user.id = order_row.rider_id
         where order_row.id = ${id}
         union all
         select
@@ -788,12 +803,14 @@ export class PostgresAdminQueryRepository implements AdminQueryRepository {
           subscription.counter_account_bank_id,
           subscription.counter_account_bank_name,
           subscription.receiver_account_number,
+          subscription.receiver_account_name,
+          subscription.receiver_bank_name,
           subscription.paid_at,
           subscription.transaction_datetime,
           subscription.raw_webhook_payload,
-          subscription.payer_display_name,
+          coalesce(subscription.payer_display_name, buyer_user.display_name) as payer_display_name,
           subscription.payer_email,
-          subscription.payer_phone_masked,
+          coalesce(subscription.payer_phone_masked, buyer_user.phone_masked) as payer_phone_masked,
           null::text as request_code,
           null::uuid as request_id,
           null::uuid as assignment_id,
@@ -811,6 +828,7 @@ export class PostgresAdminQueryRepository implements AdminQueryRepository {
           subscription.expires_at,
           subscription.created_at
         from plan_subscriptions subscription
+        left join app_users buyer_user on buyer_user.id = subscription.user_id
         where subscription.id = ${id}
       ) unified
       limit 1
@@ -1043,6 +1061,8 @@ function mapPaymentTransactionRow(
     counterAccountBankId: row.counter_account_bank_id ?? undefined,
     counterAccountBankName: row.counter_account_bank_name ?? undefined,
     receiverAccountNumber: row.receiver_account_number ?? undefined,
+    receiverAccountName: row.receiver_account_name ?? undefined,
+    receiverBankName: row.receiver_bank_name ?? undefined,
     paidAt: row.paid_at ?? undefined,
     transactionDatetime: row.transaction_datetime ?? undefined,
     rawWebhookPayload: row.raw_webhook_payload ?? undefined,

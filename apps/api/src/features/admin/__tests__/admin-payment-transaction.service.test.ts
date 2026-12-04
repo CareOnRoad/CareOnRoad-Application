@@ -9,6 +9,7 @@ import type {
   ProviderPaymentStatus,
   ProviderTransaction
 } from "@/features/payments/payment-provider";
+import type { PayosReceiverAccount } from "@/features/payments/payos-receiver";
 import { InMemoryUnitOfWork } from "@/server/repositories/testing/in-memory-unit-of-work";
 
 import { AdminPaymentTransactionService } from "../admin-payment-transaction.service";
@@ -32,7 +33,14 @@ function createUnitOfWork() {
   return new InMemoryUnitOfWork({
     users: [
       { id: admin, status: "active", createdAt: now, updatedAt: now },
-      { id: rider, status: "active", displayName: "Rider One", createdAt: now, updatedAt: now }
+      {
+        id: rider,
+        status: "active",
+        displayName: "Rider One",
+        phoneMasked: "***1234",
+        createdAt: now,
+        updatedAt: now
+      }
     ],
     userRoles: [
       { userId: admin, role: "admin" },
@@ -98,12 +106,14 @@ function createUnitOfWork() {
 
 function createService(
   unitOfWork: InMemoryUnitOfWork,
-  provider?: PaymentProviderClient
+  provider?: PaymentProviderClient,
+  receiverAccount?: PayosReceiverAccount
 ) {
   return new AdminPaymentTransactionService(unitOfWork, {
     now: () => now,
     createId: () => randomUUID(),
-    ...(provider ? { providerFactory: () => provider } : {})
+    ...(provider ? { providerFactory: () => provider } : {}),
+    ...(receiverAccount ? { receiverAccount } : {})
   });
 }
 
@@ -304,6 +314,117 @@ describe("AdminPaymentTransactionService.detail", () => {
     await expect(service.detail(identity(admin), "not-a-uuid")).rejects.toMatchObject({
       status: 400
     });
+  });
+});
+
+describe("AdminPaymentTransactionService — legacy orders (before the upgrade)", () => {
+  const receiver: PayosReceiverAccount = {
+    accountNumber: "0123456789",
+    accountName: "CAREONROAD MOTORCYCLE SERVICE",
+    bankName: "MB Bank"
+  };
+
+  it("falls back to the environment receiver account when the order has none", async () => {
+    // Đơn cũ: `receiver_account_number` NULL trong DB vì lúc tạo đơn env chưa
+    // được cấu hình. Cột "Người nhận" phải vẫn hiện đúng tài khoản nhận
+    // tiền hiện tại, thay vì một dấu gạch.
+    const unitOfWork = createUnitOfWork();
+    const service = createService(unitOfWork, undefined, receiver);
+
+    const result = await service.list(identity(admin), { kind: "repair_payment" });
+
+    expect(result.items[0]).toMatchObject({
+      receiver_account_number: "0123456789",
+      receiver_account_name: "CAREONROAD MOTORCYCLE SERVICE",
+      receiver_bank_name: "MB Bank"
+    });
+  });
+
+  it("prefers the stored snapshot over the environment", async () => {
+    // Bản chụp trong DB là lịch sử của đơn đó; env là cấu hình HIỆN TẠI.
+    // Khi cả hai có, bản chụp phải thắng — nếu không, một đơn cũ sẽ bị gán
+    // nhầm tài khoản nhận của hôm nay.
+    const unitOfWork = createUnitOfWork();
+    await unitOfWork.execute(async (repositories) =>
+      repositories.payments.updateTransactionMetadata({
+        id: repairOrderId,
+        updatedAt: now,
+        metadata: { receiverAccountNumber: "99998888" }
+      })
+    );
+    const service = createService(unitOfWork, undefined, receiver);
+
+    const result = await service.list(identity(admin), { kind: "repair_payment" });
+
+    expect(result.items[0]).toMatchObject({
+      receiver_account_number: "99998888"
+    });
+  });
+
+  it("leaves the receiver empty when neither the row nor the env knows it", async () => {
+    const unitOfWork = createUnitOfWork();
+    const service = createService(unitOfWork);
+
+    const result = await service.list(identity(admin), { kind: "repair_payment" });
+
+    expect(result.items[0]).not.toHaveProperty("receiver_account_number");
+  });
+
+  it("falls back to the linked CareOnRoad account when the payer snapshot is missing", async () => {
+    // Đơn cũ: `payer_display_name` NULL (tạo trước khi có cột snapshot).
+    // Backend phải lấy `display_name` + `phone_masked` từ `app_users` qua
+    // `rider_id` / `user_id` để admin vẫn đối chiếu được.
+    const unitOfWork = createUnitOfWork();
+    const service = createService(unitOfWork);
+
+    const result = await service.list(identity(admin), { kind: "plan_subscription" });
+
+    expect(result.items[0]).toMatchObject({
+      buyer: {
+        display_name: "Rider One",
+        phone_masked: "***1234"
+      }
+    });
+  });
+
+  it("writes the environment receiver account back during a payOS sync", async () => {
+    // Nút "Đồng bộ dữ liệu từ PayOS" phải cập nhật LUÔN các cột người nhận,
+    // để đơn cũ tự dần được chuẩn hoá trong DB.
+    const unitOfWork = createUnitOfWork();
+    const provider = new FakeProvider();
+    provider.transactions = [{ counterAccountNumber: "9988776655" }];
+    const service = createService(unitOfWork, provider, receiver);
+
+    await service.syncPayos(
+      identity(admin),
+      { reason: "backfill legacy orders" },
+      "sync-key-receiver"
+    );
+
+    const stored = unitOfWork.snapshot().paymentOrders[0]!;
+    expect(stored.receiverAccountNumber).toBe("0123456789");
+    expect(stored.receiverAccountName).toBe("CAREONROAD MOTORCYCLE SERVICE");
+    expect(stored.receiverBankName).toBe("MB Bank");
+  });
+
+  it("never writes the receiver account into the audit log", async () => {
+    const unitOfWork = createUnitOfWork();
+    const provider = new FakeProvider();
+    provider.transactions = [{ counterAccountNumber: "9988776655" }];
+    const service = createService(unitOfWork, provider, receiver);
+
+    await service.syncPayos(
+      identity(admin),
+      { reason: "backfill legacy orders" },
+      "sync-key-receiver-audit"
+    );
+
+    const audit = unitOfWork
+      .snapshot()
+      .auditLogs.find((row) => row.action === "payment.provider.sync");
+    const serialized = JSON.stringify(audit);
+    expect(serialized).not.toContain("0123456789");
+    expect(serialized).not.toContain("CAREONROAD MOTORCYCLE SERVICE");
   });
 });
 

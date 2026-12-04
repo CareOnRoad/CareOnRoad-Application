@@ -172,7 +172,11 @@ function PaymentTransactionBody({
 }: {
   transaction: AdminPaymentTransactionDetail;
 }) {
-  const sender = paymentSenderDisplay(transaction.status, transaction.sender);
+  const sender = paymentSenderDisplay(
+    transaction.status,
+    transaction.sender,
+    transaction.buyer
+  );
   const buyer = paymentBuyerDisplay(
     transaction.buyer,
     transaction.subscription_source
@@ -295,7 +299,15 @@ function PaymentTransactionBody({
         <DetailField label="Số tài khoản nhận tiền">
           <ReceiverAccountCell
             accountNumber={transaction.receiver_account_number}
+            accountName={transaction.receiver_account_name}
+            bankName={transaction.receiver_bank_name}
           />
+        </DetailField>
+        <DetailField label="Tên chủ tài khoản nhận">
+          {transaction.receiver_account_name ?? "—"}
+        </DetailField>
+        <DetailField label="Ngân hàng nhận">
+          {transaction.receiver_bank_name ?? "—"}
         </DetailField>
       </section>
 

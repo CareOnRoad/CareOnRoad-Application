@@ -152,6 +152,10 @@ export class InMemorySubscriptionRepository implements SubscriptionRepository {
       input.metadata.counterAccountBankName ?? subscription.counterAccountBankName;
     subscription.receiverAccountNumber =
       input.metadata.receiverAccountNumber ?? subscription.receiverAccountNumber;
+    subscription.receiverAccountName =
+      input.metadata.receiverAccountName ?? subscription.receiverAccountName;
+    subscription.receiverBankName =
+      input.metadata.receiverBankName ?? subscription.receiverBankName;
     subscription.transferDescription =
       input.metadata.transferDescription ?? subscription.transferDescription;
     subscription.providerReference =

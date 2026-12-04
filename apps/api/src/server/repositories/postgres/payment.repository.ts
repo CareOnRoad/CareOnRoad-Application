@@ -38,6 +38,8 @@ type PaymentOrderRow = {
   counter_account_bank_id: string | null;
   counter_account_bank_name: string | null;
   receiver_account_number: string | null;
+  receiver_account_name: string | null;
+  receiver_bank_name: string | null;
   transfer_description: string | null;
   provider_reference: string | null;
   paid_at: Date | null;
@@ -258,6 +260,8 @@ export class PostgresPaymentRepository implements PaymentRepository {
           counter_account_bank_id = coalesce(${input.metadata.counterAccountBankId ?? null}, counter_account_bank_id),
           counter_account_bank_name = coalesce(${input.metadata.counterAccountBankName ?? null}, counter_account_bank_name),
           receiver_account_number = coalesce(${input.metadata.receiverAccountNumber ?? null}, receiver_account_number),
+          receiver_account_name = coalesce(${input.metadata.receiverAccountName ?? null}, receiver_account_name),
+          receiver_bank_name = coalesce(${input.metadata.receiverBankName ?? null}, receiver_bank_name),
           transfer_description = coalesce(${input.metadata.transferDescription ?? null}, transfer_description),
           provider_reference = coalesce(${input.metadata.providerReference ?? null}, provider_reference),
           paid_at = coalesce(${input.metadata.paidAt ?? null}, paid_at),
@@ -345,6 +349,8 @@ function mapOrder(row: PaymentOrderRow): PaymentOrder {
     counterAccountBankId: row.counter_account_bank_id ?? undefined,
     counterAccountBankName: row.counter_account_bank_name ?? undefined,
     receiverAccountNumber: row.receiver_account_number ?? undefined,
+    receiverAccountName: row.receiver_account_name ?? undefined,
+    receiverBankName: row.receiver_bank_name ?? undefined,
     transferDescription: row.transfer_description ?? undefined,
     providerReference: row.provider_reference ?? undefined,
     paidAt: row.paid_at ?? undefined,

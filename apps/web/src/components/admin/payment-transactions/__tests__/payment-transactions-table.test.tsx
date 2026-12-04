@@ -173,6 +173,29 @@ describe("payment transactions table", () => {
     expect(html).toContain("Không có giao dịch chuyển khoản");
     expect(html).not.toContain("Ngân hàng ẩn số TK");
   });
+
+  it("identifies a legacy order by its CareOnRoad account", () => {
+    const html = renderTable([
+      makeTransaction({ sender: {}, buyer: { display_name: "Nguyễn Văn A" } })
+    ]);
+
+    expect(html).toContain("Nguyễn Văn A");
+    expect(html).toContain("Dữ liệu trước nâng cấp (Chưa có thông tin ngân hàng)");
+    expect(html).not.toContain("Ngân hàng ẩn số TK");
+  });
+
+  it("shows the receiver account name and bank next to the number", () => {
+    const html = renderTable([
+      makeTransaction({
+        receiver_account_number: "99998888",
+        receiver_account_name: "CAREONROAD MOTORCYCLE SERVICE",
+        receiver_bank_name: "MB Bank"
+      })
+    ]);
+
+    expect(html).toContain("CAREONROAD MOTORCYCLE SERVICE • MB Bank");
+    expect(html).toContain("****8888");
+  });
 });
 
 describe("receiver account visibility", () => {
