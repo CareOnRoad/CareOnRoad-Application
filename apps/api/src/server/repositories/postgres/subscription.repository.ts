@@ -7,7 +7,8 @@ import type {
   PlanSubscriptionEvent,
   PlanSubscriptionStatus,
   SubscriptionProvider,
-  SubscriptionRepository
+  SubscriptionRepository,
+  SubscriptionTransactionMetadataUpdate
 } from "../contracts/subscription.repository";
 
 type PlanSubscriptionRow = {
@@ -32,6 +33,19 @@ type PlanSubscriptionRow = {
   updated_at: Date;
   succeeded_at: Date | null;
   canceled_at: Date | null;
+  counter_account_name: string | null;
+  counter_account_number: string | null;
+  counter_account_bank_id: string | null;
+  counter_account_bank_name: string | null;
+  receiver_account_number: string | null;
+  transfer_description: string | null;
+  provider_reference: string | null;
+  paid_at: Date | null;
+  transaction_datetime: Date | null;
+  raw_webhook_payload: Record<string, unknown> | null;
+  payer_display_name: string | null;
+  payer_email: string | null;
+  payer_phone_masked: string | null;
 };
 
 type PlanSubscriptionEventRow = {
@@ -48,6 +62,7 @@ type PlanSubscriptionEventRow = {
   status: string | null;
   signature_valid: boolean;
   received_at: Date;
+  raw_webhook_payload: Record<string, unknown> | null;
 };
 
 export class PostgresSubscriptionRepository implements SubscriptionRepository {
@@ -65,7 +80,8 @@ export class PostgresSubscriptionRepository implements SubscriptionRepository {
       insert into plan_subscriptions (
         id, user_id, plan_code, source, provider, provider_order_code, status,
         currency, amount, period_days, non_refundable_acknowledged,
-        started_at, expires_at, succeeded_at, created_at, updated_at
+        started_at, expires_at, succeeded_at, created_at, updated_at,
+        payer_display_name, payer_email, payer_phone_masked
       )
       values (
         ${input.id}, ${input.userId}, ${input.planCode}, ${input.source},
@@ -73,7 +89,9 @@ export class PostgresSubscriptionRepository implements SubscriptionRepository {
         ${input.status ?? "created"}, ${input.currency ?? "VND"}, ${input.amount},
         ${input.periodDays}, ${input.nonRefundableAcknowledged},
         ${input.startedAt ?? null}, ${input.expiresAt ?? null}, ${input.succeededAt ?? null},
-        ${input.createdAt}, ${input.updatedAt}
+        ${input.createdAt}, ${input.updatedAt},
+        ${input.payerDisplayName ?? null}, ${input.payerEmail ?? null},
+        ${input.payerPhoneMasked ?? null}
       )
       returning *
     `;
@@ -188,6 +206,34 @@ export class PostgresSubscriptionRepository implements SubscriptionRepository {
     return rows[0] ? mapSubscription(rows[0]) : undefined;
   }
 
+  async updateTransactionMetadata(input: {
+    id: string;
+    updatedAt: Date;
+    metadata: SubscriptionTransactionMetadataUpdate;
+  }): Promise<PlanSubscription | undefined> {
+    const rows = await this.sql<PlanSubscriptionRow[]>`
+      update plan_subscriptions
+      set counter_account_name = coalesce(${input.metadata.counterAccountName ?? null}, counter_account_name),
+          counter_account_number = coalesce(${input.metadata.counterAccountNumber ?? null}, counter_account_number),
+          counter_account_bank_id = coalesce(${input.metadata.counterAccountBankId ?? null}, counter_account_bank_id),
+          counter_account_bank_name = coalesce(${input.metadata.counterAccountBankName ?? null}, counter_account_bank_name),
+          receiver_account_number = coalesce(${input.metadata.receiverAccountNumber ?? null}, receiver_account_number),
+          transfer_description = coalesce(${input.metadata.transferDescription ?? null}, transfer_description),
+          provider_reference = coalesce(${input.metadata.providerReference ?? null}, provider_reference),
+          paid_at = coalesce(${input.metadata.paidAt ?? null}, paid_at),
+          transaction_datetime = coalesce(${input.metadata.transactionDatetime ?? null}, transaction_datetime),
+          raw_webhook_payload = coalesce(${input.metadata.rawWebhookPayload
+            ? this.sql.json(
+                input.metadata.rawWebhookPayload as Parameters<TransactionSql["json"]>[0]
+              )
+            : null}, raw_webhook_payload),
+          updated_at = ${input.updatedAt}
+      where id = ${input.id}
+      returning *
+    `;
+    return rows[0] ? mapSubscription(rows[0]) : undefined;
+  }
+
   async findEventByDedupeKey(
     provider: SubscriptionProvider,
     eventDedupeKey: string
@@ -205,14 +251,19 @@ export class PostgresSubscriptionRepository implements SubscriptionRepository {
       insert into plan_subscription_events (
         id, provider, event_dedupe_key, subscription_id, provider_order_code,
         provider_payment_link_id, provider_reference, event_type, amount,
-        currency, status, signature_valid, received_at
+        currency, status, signature_valid, received_at, raw_webhook_payload
       )
       values (
         ${input.id}, ${input.provider}, ${input.eventDedupeKey},
         ${input.subscriptionId ?? null}, ${input.providerOrderCode ?? null},
         ${input.providerPaymentLinkId ?? null}, ${input.providerReference ?? null},
         ${input.eventType}, ${input.amount ?? null}, ${input.currency ?? null},
-        ${input.status ?? null}, ${input.signatureValid}, ${input.receivedAt}
+        ${input.status ?? null}, ${input.signatureValid}, ${input.receivedAt},
+        ${input.rawWebhookPayload
+          ? this.sql.json(
+              input.rawWebhookPayload as Parameters<TransactionSql["json"]>[0]
+            )
+          : null}
       )
       on conflict (provider, event_dedupe_key) do nothing
       returning *
@@ -246,7 +297,20 @@ function mapSubscription(row: PlanSubscriptionRow): PlanSubscription {
     createdAt: row.created_at,
     updatedAt: row.updated_at,
     succeededAt: row.succeeded_at ?? undefined,
-    canceledAt: row.canceled_at ?? undefined
+    canceledAt: row.canceled_at ?? undefined,
+    counterAccountName: row.counter_account_name ?? undefined,
+    counterAccountNumber: row.counter_account_number ?? undefined,
+    counterAccountBankId: row.counter_account_bank_id ?? undefined,
+    counterAccountBankName: row.counter_account_bank_name ?? undefined,
+    receiverAccountNumber: row.receiver_account_number ?? undefined,
+    transferDescription: row.transfer_description ?? undefined,
+    providerReference: row.provider_reference ?? undefined,
+    paidAt: row.paid_at ?? undefined,
+    transactionDatetime: row.transaction_datetime ?? undefined,
+    rawWebhookPayload: row.raw_webhook_payload ?? undefined,
+    payerDisplayName: row.payer_display_name ?? undefined,
+    payerEmail: row.payer_email ?? undefined,
+    payerPhoneMasked: row.payer_phone_masked ?? undefined
   };
 }
 
@@ -264,6 +328,7 @@ function mapEvent(row: PlanSubscriptionEventRow): PlanSubscriptionEvent {
     currency: row.currency ?? undefined,
     status: row.status ?? undefined,
     signatureValid: row.signature_valid,
-    receivedAt: row.received_at
+    receivedAt: row.received_at,
+    rawWebhookPayload: row.raw_webhook_payload ?? undefined
   };
 }

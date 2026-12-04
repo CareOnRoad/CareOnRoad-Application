@@ -15,6 +15,13 @@ export type VerifiedSupabaseIdentity = {
   issuer: string;
   audience: string[];
   displayName?: string;
+  /**
+   * Email từ claim `email` của JWT.
+   *
+   * Dùng để mask thành `payer_email` khi tạo đơn. Email đầy đủ KHÔNG được
+   * ghi vào database, log, audit hay outbox (FR-028).
+   */
+  email?: string;
 };
 
 export type RequestActor = {

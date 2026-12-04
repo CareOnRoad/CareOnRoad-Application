@@ -207,7 +207,7 @@ export class InMemoryUnitOfWork implements UnitOfWork {
           assignments: draft.assignments,
           quotes: draft.quotes, users: draft.users, mechanicProfiles: draft.mechanicProfiles, notifications: draft.notifications,
           outboxEvents: draft.outboxEvents, reminderRules: draft.reminderRules, reminderOccurrences: draft.reminderOccurrences,
-          paymentOrders: draft.paymentOrders, workerRuns: draft.workerRuns
+          paymentOrders: draft.paymentOrders, planSubscriptions: draft.planSubscriptions, workerRuns: draft.workerRuns
         }),
         adminInternalNotes: new InMemoryAdminInternalNoteRepository(
           draft.adminInternalNotes

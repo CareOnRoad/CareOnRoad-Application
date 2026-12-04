@@ -6,6 +6,10 @@ import { findingId, ASSIGNMENT_STALE_MINUTES, APPOINTMENT_GRACE_MINUTES, REMINDE
 import type {
   AdminQueryPage,
   AdminInternalNoteQuery,
+  AdminPaymentSyncCandidate,
+  AdminPaymentTransactionCursor,
+  AdminPaymentTransactionQuery,
+  AdminPaymentTransactionRow,
   AdminQueryRepository,
   AdminRequestAssignmentSummary,
   AdminRequestCursor,
@@ -30,7 +34,7 @@ import type {
 } from "../contracts/service-request.repository";
 import { cloneAdminInternalNote } from "./in-memory-admin-internal-note.repository";
 
-type InMemoryAdminQueryState = Partial<Pick<InMemoryFoundationState, "users" | "mechanicProfiles" | "notifications" | "outboxEvents" | "reminderRules" | "reminderOccurrences" | "paymentOrders" | "workerRuns">> & {
+type InMemoryAdminQueryState = Partial<Pick<InMemoryFoundationState, "users" | "mechanicProfiles" | "notifications" | "outboxEvents" | "reminderRules" | "reminderOccurrences" | "paymentOrders" | "planSubscriptions" | "workerRuns">> & {
   notes: AdminInternalNote[];
   requests: ServiceRequest[];
   requestHistory: RequestStatusHistory[];
@@ -313,6 +317,163 @@ export class InMemoryAdminQueryRepository implements AdminQueryRepository {
       (quote) => ({ timestamp: new Date(quote.createdAt), id: quote.id })
     );
   }
+
+  async listPaymentTransactions(
+    input: AdminPaymentTransactionQuery
+  ): Promise<
+    AdminQueryPage<AdminPaymentTransactionRow, AdminPaymentTransactionCursor>
+  > {
+    const rows = this.unifiedTransactions()
+      .filter((row) => !input.status || row.status === input.status)
+      .filter((row) => !input.kind || row.kind === input.kind)
+      .filter((row) => !input.planCode || row.planCode === input.planCode)
+      .filter(
+        (row) =>
+          input.orderCode === undefined ||
+          row.providerOrderCode === input.orderCode
+      )
+      .filter((row) => !input.from || row.createdAt >= input.from)
+      .filter((row) => !input.to || row.createdAt <= input.to)
+      .filter((row) => !input.search || matchesSearch(row, input.search))
+      .filter((row) =>
+        beforeCursor(row.createdAt, row.id, input.cursor as AdminRequestCursor | undefined)
+      )
+      .sort(
+        (left, right) =>
+          right.createdAt.getTime() - left.createdAt.getTime() ||
+          right.id.localeCompare(left.id)
+      );
+    return page(
+      rows,
+      input.limit,
+      (row) => row,
+      (row) => ({ timestamp: new Date(row.createdAt), id: row.id })
+    );
+  }
+
+  async getPaymentTransaction(
+    id: string
+  ): Promise<AdminPaymentTransactionRow | undefined> {
+    return this.unifiedTransactions().find((row) => row.id === id);
+  }
+
+  async listPaymentSyncCandidates(input: {
+    limit: number;
+  }): Promise<AdminPaymentSyncCandidate[]> {
+    return this.unifiedTransactions()
+      .filter((row) => row.providerOrderCode !== undefined)
+      .filter((row) => !hasSenderMetadata(row))
+      .sort(
+        (left, right) =>
+          (right.providerOrderCode ?? 0) - (left.providerOrderCode ?? 0)
+      )
+      .slice(0, input.limit)
+      .map((row) => ({
+        id: row.id,
+        kind: row.kind,
+        providerOrderCode: row.providerOrderCode!,
+        hasSenderMetadata: false
+      }));
+  }
+
+  /**
+   * Hợp nhất `payment_orders` + `plan_subscriptions` thành một danh sách.
+   *
+   * Hai bảng dùng chung sequence order code nên admin cần xem tiền vào từ
+   * cả hai nguồn trong một bảng (Q-07).
+   */
+  private unifiedTransactions(): AdminPaymentTransactionRow[] {
+    const requestCodeById = new Map(
+      this.state.requests.map((request) => [request.id, request.requestCode])
+    );
+    const repairs = (this.state.paymentOrders ?? []).map((order) => ({
+      id: order.id,
+      kind: "repair_payment" as const,
+      status: order.status,
+      providerOrderCode: order.providerOrderCode,
+      providerReference: order.providerReference,
+      amount: order.amount,
+      currency: "VND" as const,
+      transferDescription: order.transferDescription,
+      counterAccountName: order.counterAccountName,
+      counterAccountNumber: order.counterAccountNumber,
+      counterAccountBankId: order.counterAccountBankId,
+      counterAccountBankName: order.counterAccountBankName,
+      receiverAccountNumber: order.receiverAccountNumber,
+      paidAt: order.paidAt,
+      transactionDatetime: order.transactionDatetime,
+      rawWebhookPayload: order.rawWebhookPayload,
+      payerDisplayName: order.payerDisplayName,
+      payerEmail: order.payerEmail,
+      payerPhoneMasked: order.payerPhoneMasked,
+      requestCode: requestCodeById.get(order.requestId),
+      requestId: order.requestId,
+      assignmentId: order.assignmentId,
+      quoteId: order.quoteId,
+      riderId: order.riderId,
+      createdAt: order.createdAt
+    }));
+    const subscriptions = (this.state.planSubscriptions ?? []).map(
+      (subscription) => ({
+        id: subscription.id,
+        kind: "plan_subscription" as const,
+        status: subscription.status,
+        providerOrderCode: subscription.providerOrderCode,
+        providerReference: subscription.providerReference,
+        amount: subscription.amount,
+        currency: "VND" as const,
+        transferDescription: subscription.transferDescription,
+        counterAccountName: subscription.counterAccountName,
+        counterAccountNumber: subscription.counterAccountNumber,
+        counterAccountBankId: subscription.counterAccountBankId,
+        counterAccountBankName: subscription.counterAccountBankName,
+        receiverAccountNumber: subscription.receiverAccountNumber,
+        paidAt: subscription.paidAt,
+        transactionDatetime: subscription.transactionDatetime,
+        rawWebhookPayload: subscription.rawWebhookPayload,
+        payerDisplayName: subscription.payerDisplayName,
+        payerEmail: subscription.payerEmail,
+        payerPhoneMasked: subscription.payerPhoneMasked,
+        userId: subscription.userId,
+        planCode: subscription.planCode,
+        subscriptionSource: subscription.source,
+        createdAt: subscription.createdAt
+      })
+    );
+    return [...repairs, ...subscriptions];
+  }
+}
+
+/**
+ * Tìm kiếm theo mã đơn, email đã mask, tên người mua hoặc tên người chuyển.
+ */
+function matchesSearch(
+  row: AdminPaymentTransactionRow,
+  search: string
+): boolean {
+  const needle = search.toLowerCase();
+  return [
+    row.providerOrderCode?.toString(),
+    row.payerEmail,
+    row.payerDisplayName,
+    row.payerPhoneMasked,
+    row.counterAccountName,
+    row.counterAccountNumber,
+    row.requestCode,
+    row.transferDescription
+  ].some((value) => value?.toLowerCase().includes(needle));
+}
+
+/**
+ * Một đơn đã có thông tin người chuyển thì không cần gọi provider nữa
+ * (FR-042).
+ */
+function hasSenderMetadata(row: AdminPaymentTransactionRow): boolean {
+  return Boolean(
+    row.counterAccountNumber ||
+      row.providerReference ||
+      row.transactionDatetime
+  );
 }
 
 function beforeCursor(

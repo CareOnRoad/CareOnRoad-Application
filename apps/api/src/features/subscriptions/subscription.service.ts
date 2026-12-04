@@ -18,7 +18,10 @@ import {
 } from "@/features/plans/plan-catalog";
 import { prepareIdempotency } from "@/lib/idempotency";
 import type { ApiErrorCode } from "@/lib/api-error";
-import type { PlanSubscription } from "@/server/repositories/contracts/subscription.repository";
+import type {
+  PlanSubscription,
+  SubscriptionTransactionMetadataUpdate
+} from "@/server/repositories/contracts/subscription.repository";
 import type { FoundationRepositories, UnitOfWork } from "@/server/repositories/contracts/unit-of-work";
 import type { ApplicationActor } from "@/server/repositories/contracts/user.repository";
 
@@ -32,6 +35,7 @@ import {
   createSubscriptionOrderSchema,
   subscriptionOrderIdParamSchema
 } from "./subscription.schemas";
+import { maskEmail } from "@/features/payments/payos-metadata";
 
 const IDEMPOTENCY_TTL_MS = 24 * 60 * 60 * 1000;
 const DEFAULT_SUBSCRIPTION_EXPIRY_MS = 30 * 60 * 1000;
@@ -341,7 +345,8 @@ export class SubscriptionService {
         periodDays: entry.periodDays,
         nonRefundableAcknowledged: true,
         createdAt: now,
-        updatedAt: now
+        updatedAt: now,
+        ...captureSubscriptionPayerIdentity(actor, identity)
       });
       await appendSubscriptionAuditOutbox(repositories, {
         action: "subscription.order.created",
@@ -687,6 +692,14 @@ export class SubscriptionService {
       await repositories.subscriptions.createEvent(
         toSubscriptionEvent({ event, now, createId: () => this.createId(), subscriptionId: subscription.id })
       );
+      // Ghi metadata ngân hàng vào đơn gói, KHÔNG đụng vào state machine.
+      // Đơn gói dùng CHUNG sequence order code với repair payments nên webhook
+      // giao dịch gói cũng phải ghi được metadata (FR-031).
+      await repositories.subscriptions.updateTransactionMetadata({
+        id: subscription.id,
+        updatedAt: now,
+        metadata: toSubscriptionTransactionMetadataUpdate(event, now)
+      });
 
       if (subscription.status === "succeeded") {
         return { received: true, matched: true, status: "duplicate" };
@@ -946,7 +959,51 @@ function toSubscriptionEvent(input: {
     currency: "VND" as const,
     status: input.event.status,
     signatureValid: true,
-    receivedAt: input.now
+    receivedAt: input.now,
+    // Payload gốc đã verify chữ ký. Chỉ đọc ở endpoint chi tiết — không
+    // ghi vào audit / outbox / log (FR-071).
+    ...(input.event.rawPayload ? { rawWebhookPayload: input.event.rawPayload } : {})
+  };
+}
+
+/**
+ * Chuyển metadata của webhook đã verify thành bản cập nhật cho đơn gói.
+ *
+ * Chỉ trường có giá trị mới được đưa vào — `undefined` nghĩa là "bỏ qua",
+ * nên một lần sync sau không xoá dữ liệu đã có (FR-033).
+ */
+function toSubscriptionTransactionMetadataUpdate(
+  event: Extract<VerifiedPaymentEvent, { kind: "valid" }>,
+  now: Date
+): SubscriptionTransactionMetadataUpdate {
+  const metadata = event.transactionMetadata;
+  return {
+    ...(metadata?.counterAccountName
+      ? { counterAccountName: metadata.counterAccountName }
+      : {}),
+    ...(metadata?.counterAccountNumber
+      ? { counterAccountNumber: metadata.counterAccountNumber }
+      : {}),
+    ...(metadata?.counterAccountBankId
+      ? { counterAccountBankId: metadata.counterAccountBankId }
+      : {}),
+    ...(metadata?.counterAccountBankName
+      ? { counterAccountBankName: metadata.counterAccountBankName }
+      : {}),
+    ...(metadata?.receiverAccountNumber
+      ? { receiverAccountNumber: metadata.receiverAccountNumber }
+      : {}),
+    ...(metadata?.transferDescription
+      ? { transferDescription: metadata.transferDescription }
+      : {}),
+    ...(metadata?.providerReference
+      ? { providerReference: metadata.providerReference }
+      : {}),
+    ...(metadata?.paidAt ? { paidAt: metadata.paidAt } : { paidAt: now }),
+    ...(metadata?.transactionDatetime
+      ? { transactionDatetime: metadata.transactionDatetime }
+      : {}),
+    ...(event.rawPayload ? { rawWebhookPayload: event.rawPayload } : {})
   };
 }
 
@@ -964,6 +1021,28 @@ function normalizeIdempotencyKey(idempotencyKey: string): string {
 
 function createSubscriptionDescription(orderCode: number): string {
   return `GOP${String(orderCode).slice(-8)}`;
+}
+
+/**
+ * Chụp thông tin người mua tại thời điểm tạo đơn gói (FR-027, FR-028).
+ *
+ * Email lấy từ claim JWT và mask trước khi lưu; email đầy đủ không bao giờ
+ * chạm database. `admin_grant` không có email nên chỉ ghi tên + SĐT đã mask.
+ */
+function captureSubscriptionPayerIdentity(
+  actor: { displayName?: string; phoneMasked?: string },
+  identity: VerifiedSupabaseIdentity
+): {
+  payerDisplayName?: string;
+  payerEmail?: string;
+  payerPhoneMasked?: string;
+} {
+  const payerEmail = identity.email ? maskEmail(identity.email) : undefined;
+  return {
+    ...(actor.displayName ? { payerDisplayName: actor.displayName } : {}),
+    ...(payerEmail ? { payerEmail } : {}),
+    ...(actor.phoneMasked ? { payerPhoneMasked: actor.phoneMasked } : {})
+  };
 }
 
 /**

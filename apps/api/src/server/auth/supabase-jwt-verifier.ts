@@ -35,11 +35,13 @@ export class SupabaseJwtVerifier {
         algorithms: this.algorithms
       });
       const displayName = extractDisplayName(result.payload.user_metadata);
+      const email = extractEmail(result.payload.email);
       const parsed = verifiedIdentitySchema.safeParse({
         subject: result.payload.sub,
         issuer: result.payload.iss,
         audience: normalizeAudience(result.payload.aud),
-        ...(displayName ? { displayName } : {})
+        ...(displayName ? { displayName } : {}),
+        ...(email ? { email } : {})
       });
       if (!parsed.success) {
         throw new Error("Invalid verified claims.");
@@ -92,4 +94,19 @@ function extractDisplayName(metadata: unknown): string | undefined {
   }
 
   return undefined;
+}
+
+/**
+ * Đọc claim `email` của JWT.
+ *
+ * Claim này là nguồn duy nhất của email người dùng mà backend được phép
+ * đọc — không join `auth.users` (FR-027, A-05).
+ */
+function extractEmail(value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined;
+  const normalized = value.trim();
+  if (normalized.length < 3 || normalized.length > 320) return undefined;
+  // Chỉ nhận dạng thống dương ràng buộc để tránh lưu chuỗi rác.
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized)) return undefined;
+  return normalized;
 }

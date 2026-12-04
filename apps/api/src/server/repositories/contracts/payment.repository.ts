@@ -29,6 +29,37 @@ export type PaymentOrder = {
   expiresAt?: Date;
   succeededAt?: Date;
   canceledAt?: Date;
+  /**
+   * Metadata của giao dịch ngân hàng, lấy từ webhook payOS đã verify.
+   *
+   * Mọi trường đều tuỳ chọn: payOS chỉ trả `counterAccount*` cho MB / ACB /
+   * KiênlongBank, và một chuỗi rỗng được chuẩn hoá thành `undefined`
+   * (FR-034) chứ không phải `""`.
+   */
+  counterAccountName?: string;
+  counterAccountNumber?: string;
+  counterAccountBankId?: string;
+  counterAccountBankName?: string;
+  /**
+   * Bản chụp số tài khoản nhận tiền tại thời điểm webhook về.
+   *
+   * Nguồn chuẩn vẫn là biến môi trường `PAYOS_RECEIVER_ACCOUNT_NUMBER`;
+   * trường này chỉ là bản chụp lịch sử và KHÔNG BAO GIỜ được ghi vào
+   * audit / outbox / log (FR-026).
+   */
+  receiverAccountNumber?: string;
+  transferDescription?: string;
+  providerReference?: string;
+  /** Thời điểm hệ thống ghi nhận thanh toán. Không thay thế `succeededAt`. */
+  paidAt?: Date;
+  /** Thời gian giao dịch do ngân hàng báo (đã quy đổi về UTC). */
+  transactionDatetime?: Date;
+  /** Payload payOS gốc đã verify. Chỉ đọc ở endpoint chi tiết (FR-045). */
+  rawWebhookPayload?: Record<string, unknown>;
+  payerDisplayName?: string;
+  /** Email người mua ĐÃ mask (vd `r***@gmail.com`). Không lưu email đầy đủ. */
+  payerEmail?: string;
+  payerPhoneMasked?: string;
 };
 
 export type PaymentEvent = {
@@ -45,6 +76,28 @@ export type PaymentEvent = {
   status?: string;
   signatureValid: boolean;
   receivedAt: Date;
+  /** Payload payOS gốc đã verify. Không ghi vào audit / outbox / log. */
+  rawWebhookPayload?: Record<string, unknown>;
+};
+
+/**
+ * Metadata ngân hàng ghi vào đơn.
+ *
+ * Quy tắc quan trọng (FR-033): trường nào đã có giá trị thì KHÔNG bị
+ * ghi đè bằng `undefined` bởi một lần đồng bộ sau. Vì vậy mọi trường đều
+ * là `undefined` (bỏ qua) thay vì `null` (xoá).
+ */
+export type PaymentTransactionMetadataUpdate = {
+  counterAccountName?: string;
+  counterAccountNumber?: string;
+  counterAccountBankId?: string;
+  counterAccountBankName?: string;
+  receiverAccountNumber?: string;
+  transferDescription?: string;
+  providerReference?: string;
+  paidAt?: Date;
+  transactionDatetime?: Date;
+  rawWebhookPayload?: Record<string, unknown>;
 };
 
 export type CreatePaymentOrder = Omit<
@@ -59,10 +112,26 @@ export type CreatePaymentOrder = Omit<
   | "reviewReason"
   | "succeededAt"
   | "canceledAt"
+  | "counterAccountName"
+  | "counterAccountNumber"
+  | "counterAccountBankId"
+  | "counterAccountBankName"
+  | "receiverAccountNumber"
+  | "transferDescription"
+  | "providerReference"
+  | "paidAt"
+  | "transactionDatetime"
+  | "rawWebhookPayload"
+  | "payerDisplayName"
+  | "payerEmail"
+  | "payerPhoneMasked"
 > & {
   provider?: PaymentProvider;
   currency?: "VND";
   status?: PaymentOrderStatus;
+  payerDisplayName?: string;
+  payerEmail?: string;
+  payerPhoneMasked?: string;
 };
 
 export type CreatePaymentEvent = PaymentEvent;
@@ -107,6 +176,17 @@ export interface PaymentRepository {
     reviewReason?: string;
     succeededAt?: Date;
     canceledAt?: Date;
+  }): Promise<PaymentOrder | undefined>;
+  /**
+   * Ghi metadata ngân hàng vào đơn mà KHÔNG đụng vào state machine.
+   *
+   * Trường `undefined` được bỏ qua, nên một lần sync sau không xoá dữ liệu
+   * đã có (FR-033).
+   */
+  updateTransactionMetadata(input: {
+    id: string;
+    updatedAt: Date;
+    metadata: PaymentTransactionMetadataUpdate;
   }): Promise<PaymentOrder | undefined>;
   findEventByDedupeKey(
     provider: PaymentProvider,

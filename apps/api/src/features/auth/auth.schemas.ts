@@ -9,7 +9,15 @@ export const verifiedIdentitySchema = z.object({
   subject: z.string().uuid(),
   issuer: z.string().url(),
   audience: z.array(z.string().min(1)).min(1),
-  displayName: z.string().trim().min(1).max(120).optional()
+  displayName: z.string().trim().min(1).max(120).optional(),
+  /**
+   * Email từ claim `email` của JWT.
+   *
+   * Chỉ dùng để MASK rồi ghi vào `payer_email` lúc tạo đơn (FR-027/FR-028).
+   * Backend KHÔNG join `auth.users` — đọc bảng đó bằng service role là mở
+   * đường lộ PII.
+   */
+  email: z.string().trim().min(3).max(320).optional()
 });
 
 export const bootstrapProfileSchema = z

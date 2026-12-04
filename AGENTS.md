@@ -219,6 +219,23 @@
   Mobile passes deep-link `return_url`/`cancel_url` (`careonroad`/`exp`/`exps`
   schemes only) so payOS returns the rider into the app instead of a blank
   web page.
+- payOS transaction metadata (sender bank details, transfer description,
+  statement timestamp, raw webhook payload) is implemented through migration
+  `202606250053_payos_transaction_metadata.sql`; 053 must be applied and
+  verified on hosted/dev before enabling `/api/v1/admin/payments/**`
+  (readiness requires 053). The migration is fully idempotent
+  (`ADD COLUMN IF NOT EXISTS` + `CREATE INDEX IF NOT EXISTS`), so a partial
+  push can be replayed safely. It adds 13 columns to BOTH `payment_orders`
+  and `plan_subscriptions`, plus `raw_webhook_payload` to `payment_events`
+  and `plan_subscription_events`. The webhook writes those columns but
+  NEVER changes the payment status; `POST /api/v1/admin/payments/sync-payos`
+  backfills them for old orders without a webhook.
+  - **PII rules:** the buyer's email comes from the JWT claim and is stored
+    ALREADY MASKED (`r***@gmail.com`) — the full email never reaches the
+    database. `receiver_account_number` is snapshotted from the
+    `PAYOS_RECEIVER_ACCOUNT_NUMBER` env var and is never written to
+    audit/outbox/log. The raw webhook payload is only exposed through the
+    authenticated Admin detail endpoint.
 - Run `pnpm.cmd run preflight:schema` before release. This read-only gate checks
   source migration history and runtime schema objects; readiness also rejects
   missing schema. See `apps/api/SCHEMA-RELEASE-CHECKLIST.md` for test isolation and
@@ -524,6 +541,38 @@
     Not Allowed**, so the web console must read the current rating from
     `GET /api/v1/admin/traffic` instead. The append-only version HISTORY
     has no GET route, so the admin console cannot render it today.
+- `GET /api/v1/admin/payments`
+  - Admin-only UNIFIED transaction list. It merges repair payments
+    (`payment_orders`) and plan purchases (`plan_subscriptions`) into one
+    list, distinguished by `kind` (`repair_payment` | `plan_subscription`).
+    Both tables share the `payment_order_code_seq` sequence, so an admin
+    must see incoming money from both sources in one table.
+  - Filters: `status`, `kind`, `plan_code`, `from`, `to`, `order_code`,
+    `search` (order code, request code, transfer description, masked payer
+    email/name/phone, sender account). Cursor pagination via `cursor` +
+    `limit` (max 100). Envelope: `{ items, page: { limit, has_more,
+    next_cursor } }`.
+  - **The list NEVER returns `raw_webhook_payload`** (FR-045). Only
+    `GET /api/v1/admin/payments/{id}` returns it.
+- `GET /api/v1/admin/payments/{paymentId}`
+  - Admin-only detail for ONE transaction, found across both tables. Adds
+    the raw payOS webhook payload plus the full relation keys (`request_id`,
+    `assignment_id`, `quote_id`, `rider_id` / `user_id`, `checkout_url`,
+    `qr_code`).
+- `POST /api/v1/admin/payments/sync-payos`
+  - Admin-only BACKFILL of sender metadata for orders that never received a
+    webhook. Requires `X-Idempotency-Key` plus a `reason` (10-500 chars).
+  - Scans only orders that HAVE a `provider_order_code` and are still
+    MISSING sender metadata (batch limit 50, max 200). Each `orderCode` is
+    fetched from the provider EXACTLY ONCE per run.
+  - **It NEVER changes the payment status** — this is a metadata-only
+    path, not a status sync.
+  - A provider failure on one order is ISOLATED: it increments `failed`
+    and adds a sanitized `{ order_code, error_code }` entry; the raw
+    provider message is never returned.
+  - Returns `{ scanned, updated, skipped, failed, errors[] }` and writes a
+    sanitized `payment.provider.sync` audit entry (no account numbers, no
+    email, no payload).
 
 ## Admin Web Console (`apps/web`)
 
@@ -881,9 +930,10 @@
 - `src/server/repositories/testing/*`
   - In-memory adapters used by focused service and route tests.
 - `supabase/migrations/202606250001_*` through
-  `202606250032_live_location_tracking.sql`
+  `202606250053_payos_transaction_metadata.sql`
   - Authoritative versioned backend schema through Patch 9, admin/mechanic/payment
-    features, backend roadmap P0 Features 1-8, and P1 assignment recovery.
+    features, backend roadmap P0 Features 1-8, P1 assignment recovery, and the
+    payOS transaction metadata columns.
 
 ## Environment Variables
 
@@ -942,6 +992,13 @@
 - `PAYOS_CANCEL_URL`
 - `PAYOS_SUBSCRIPTION_RETURN_URL` (optional; falls back to `PAYOS_RETURN_URL`)
 - `PAYOS_SUBSCRIPTION_CANCEL_URL` (optional; falls back to `PAYOS_CANCEL_URL`)
+- `PAYOS_RECEIVER_ACCOUNT_NUMBER` (backend-only; the receiving bank account
+  number. It is snapshotted onto `payment_orders.receiver_account_number` /
+  `plan_subscriptions.receiver_account_number` at webhook time and is only
+  ever exposed through the authenticated Admin API — never written to
+  audit/outbox/log)
+- `PAYOS_RECEIVER_ACCOUNT_NAME` (optional; display name of the receiving account)
+- `PAYOS_RECEIVER_BANK_NAME` (optional; display name of the receiving bank)
 - `GOONG_API_KEY` (backend-only; Goong Maps REST — autocomplete / place detail
   / direction for `GET /api/v1/places/nearby` and
   `GET /api/v1/places/directions` — never expose it to the mobile client)

@@ -5,7 +5,8 @@ import type {
   PlanSubscriptionEvent,
   PlanSubscriptionStatus,
   SubscriptionProvider,
-  SubscriptionRepository
+  SubscriptionRepository,
+  SubscriptionTransactionMetadataUpdate
 } from "../contracts/subscription.repository";
 
 export class InMemorySubscriptionRepository implements SubscriptionRepository {
@@ -133,6 +134,37 @@ export class InMemorySubscriptionRepository implements SubscriptionRepository {
     return cloneSubscription(subscription);
   }
 
+  async updateTransactionMetadata(input: {
+    id: string;
+    updatedAt: Date;
+    metadata: SubscriptionTransactionMetadataUpdate;
+  }): Promise<PlanSubscription | undefined> {
+    const subscription = this.subscriptions.find((item) => item.id === input.id);
+    if (!subscription) return undefined;
+    // Trường `undefined` nghĩa là "bỏ qua", không phải "xoá" (FR-033).
+    subscription.counterAccountName =
+      input.metadata.counterAccountName ?? subscription.counterAccountName;
+    subscription.counterAccountNumber =
+      input.metadata.counterAccountNumber ?? subscription.counterAccountNumber;
+    subscription.counterAccountBankId =
+      input.metadata.counterAccountBankId ?? subscription.counterAccountBankId;
+    subscription.counterAccountBankName =
+      input.metadata.counterAccountBankName ?? subscription.counterAccountBankName;
+    subscription.receiverAccountNumber =
+      input.metadata.receiverAccountNumber ?? subscription.receiverAccountNumber;
+    subscription.transferDescription =
+      input.metadata.transferDescription ?? subscription.transferDescription;
+    subscription.providerReference =
+      input.metadata.providerReference ?? subscription.providerReference;
+    subscription.paidAt = input.metadata.paidAt ?? subscription.paidAt;
+    subscription.transactionDatetime =
+      input.metadata.transactionDatetime ?? subscription.transactionDatetime;
+    subscription.rawWebhookPayload =
+      input.metadata.rawWebhookPayload ?? subscription.rawWebhookPayload;
+    subscription.updatedAt = input.updatedAt;
+    return cloneSubscription(subscription);
+  }
+
   async findEventByDedupeKey(
     provider: SubscriptionProvider,
     eventDedupeKey: string
@@ -165,7 +197,11 @@ function cloneSubscription(subscription: PlanSubscription): PlanSubscription {
     createdAt: new Date(subscription.createdAt),
     updatedAt: new Date(subscription.updatedAt),
     succeededAt: subscription.succeededAt ? new Date(subscription.succeededAt) : undefined,
-    canceledAt: subscription.canceledAt ? new Date(subscription.canceledAt) : undefined
+    canceledAt: subscription.canceledAt ? new Date(subscription.canceledAt) : undefined,
+    paidAt: subscription.paidAt ? new Date(subscription.paidAt) : undefined,
+    transactionDatetime: subscription.transactionDatetime
+      ? new Date(subscription.transactionDatetime)
+      : undefined
   };
 }
 

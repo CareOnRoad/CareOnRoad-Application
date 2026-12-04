@@ -9,7 +9,8 @@ import { hashIdempotencyRequest, prepareIdempotency } from "@/lib/idempotency";
 import type {
   PaymentEvent,
   PaymentOrder,
-  PaymentOrderStatus
+  PaymentOrderStatus,
+  PaymentTransactionMetadataUpdate
 } from "@/server/repositories/contracts/payment.repository";
 import type { FoundationRepositories, UnitOfWork } from "@/server/repositories/contracts/unit-of-work";
 import type { Assignment } from "@/server/repositories/contracts/assignment.repository";
@@ -17,6 +18,7 @@ import type { Quote } from "@/server/repositories/contracts/quote.repository";
 import type { ApiErrorCode } from "@/lib/api-error";
 
 import { createPaymentOrderInputSchema, paymentOrderIdParamSchema, resolvePaymentReviewInputSchema } from "./payment.schemas";
+import { maskEmail } from "./payos-metadata";
 import type { PaymentProviderClient, ProviderPaymentStatus, VerifiedPaymentEvent } from "./payment-provider";
 
 const IDEMPOTENCY_TTL_MS = 24 * 60 * 60 * 1000;
@@ -266,7 +268,8 @@ export class PaymentService {
         description: createPaymentDescription(providerOrderCode),
         createdAt: now,
         updatedAt: now,
-        expiresAt
+        expiresAt,
+        ...capturePayerIdentity(actor, identity)
       });
 
       await appendPaymentAuditOutbox(repositories, {
@@ -647,6 +650,14 @@ export class PaymentService {
       await repositories.payments.createEvent(
         toPaymentEvent({ event, order, now, createId })
       );
+      // Ghi metadata ngân hàng vào đơn, KHÔNG đụng vào state machine.
+      // Đây là nơi duy nhất `counterAccount*` / `paidAt` / payload gốc được
+      // lưu (FR-024, FR-031).
+      await repositories.payments.updateTransactionMetadata({
+        id: order.id,
+        updatedAt: now,
+        metadata: toTransactionMetadataUpdate(event, now)
+      });
       if (order.status === "succeeded") {
         return { received: true, matched: true, status: "duplicate" };
       }
@@ -756,6 +767,30 @@ export function toPaymentOrderResponse(order: PaymentOrder): PaymentOrderRespons
     expires_at: order.expiresAt?.toISOString(),
     succeeded_at: order.succeededAt?.toISOString(),
     canceled_at: order.canceledAt?.toISOString()
+  };
+}
+
+/**
+ * Chụp thông tin người mua tại thời điểm tạo đơn (FR-027, FR-028).
+ *
+ * - `payer_display_name` — tên hiển thị của tài khoản CareOnRoad.
+ * - `payer_email` — email từ claim JWT, đã MASK (`r***@gmail.com`).
+ *   Email đầy đủ không bao giờ được ghi vào database.
+ * - `payer_phone_masked` — số điện thoại đã mask (dạng `***1234`).
+ */
+function capturePayerIdentity(
+  actor: { displayName?: string; phoneMasked?: string },
+  identity: VerifiedSupabaseIdentity
+): {
+  payerDisplayName?: string;
+  payerEmail?: string;
+  payerPhoneMasked?: string;
+} {
+  const payerEmail = identity.email ? maskEmail(identity.email) : undefined;
+  return {
+    ...(actor.displayName ? { payerDisplayName: actor.displayName } : {}),
+    ...(payerEmail ? { payerEmail } : {}),
+    ...(actor.phoneMasked ? { payerPhoneMasked: actor.phoneMasked } : {})
   };
 }
 
@@ -875,6 +910,50 @@ function toPaymentEvent(input: {
     currency: input.event.currency === "VND" ? "VND" : undefined,
     status: input.event.status,
     signatureValid: true,
-    receivedAt: input.now
+    receivedAt: input.now,
+    // Payload gốc đã verify chữ ký. Chỉ đọc ở endpoint chi tiết — không
+    // ghi vào audit / outbox / log (FR-071).
+    ...(input.event.rawPayload ? { rawWebhookPayload: input.event.rawPayload } : {})
+  };
+}
+
+/**
+ * Chuyển metadata của webhook đã verify thành bản cập nhật cho đơn.
+ *
+ * Chỉ trường có giá trị mới được đưa vào — `undefined` nghĩa là "bỏ qua",
+ * nên một lần sync sau không xoá dữ liệu đã có (FR-033).
+ */
+function toTransactionMetadataUpdate(
+  event: Extract<VerifiedPaymentEvent, { kind: "valid" }>,
+  now: Date
+): PaymentTransactionMetadataUpdate {
+  const metadata = event.transactionMetadata;
+  return {
+    ...(metadata?.counterAccountName
+      ? { counterAccountName: metadata.counterAccountName }
+      : {}),
+    ...(metadata?.counterAccountNumber
+      ? { counterAccountNumber: metadata.counterAccountNumber }
+      : {}),
+    ...(metadata?.counterAccountBankId
+      ? { counterAccountBankId: metadata.counterAccountBankId }
+      : {}),
+    ...(metadata?.counterAccountBankName
+      ? { counterAccountBankName: metadata.counterAccountBankName }
+      : {}),
+    ...(metadata?.receiverAccountNumber
+      ? { receiverAccountNumber: metadata.receiverAccountNumber }
+      : {}),
+    ...(metadata?.transferDescription
+      ? { transferDescription: metadata.transferDescription }
+      : {}),
+    ...(metadata?.providerReference
+      ? { providerReference: metadata.providerReference }
+      : {}),
+    ...(metadata?.paidAt ? { paidAt: metadata.paidAt } : { paidAt: now }),
+    ...(metadata?.transactionDatetime
+      ? { transactionDatetime: metadata.transactionDatetime }
+      : {}),
+    ...(event.rawPayload ? { rawWebhookPayload: event.rawPayload } : {})
   };
 }

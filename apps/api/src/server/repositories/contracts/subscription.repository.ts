@@ -34,6 +34,25 @@ export type PlanSubscription = {
   updatedAt: Date;
   succeededAt?: Date;
   canceledAt?: Date;
+  /**
+   * Metadata của giao dịch ngân hàng, lấy từ webhook payOS đã verify.
+   *
+   * Xem `PaymentOrder` — cùng bộ trường, cùng quy tắc chuẩn hoá.
+   */
+  counterAccountName?: string;
+  counterAccountNumber?: string;
+  counterAccountBankId?: string;
+  counterAccountBankName?: string;
+  receiverAccountNumber?: string;
+  transferDescription?: string;
+  providerReference?: string;
+  paidAt?: Date;
+  transactionDatetime?: Date;
+  rawWebhookPayload?: Record<string, unknown>;
+  payerDisplayName?: string;
+  /** Email người mua ĐÃ mask. `admin_grant` thì không có (FR-027). */
+  payerEmail?: string;
+  payerPhoneMasked?: string;
 };
 
 export type PlanSubscriptionEvent = {
@@ -50,6 +69,27 @@ export type PlanSubscriptionEvent = {
   status?: string;
   signatureValid: boolean;
   receivedAt: Date;
+  /** Payload payOS gốc đã verify. Không ghi vào audit / outbox / log. */
+  rawWebhookPayload?: Record<string, unknown>;
+};
+
+/**
+ * Metadata ngân hàng ghi vào đơn gói.
+ *
+ * Quy tắc "không ghi đè bằng rỗng" giống `PaymentTransactionMetadataUpdate`:
+ * `undefined` nghĩa là bỏ qua, không phải xoá.
+ */
+export type SubscriptionTransactionMetadataUpdate = {
+  counterAccountName?: string;
+  counterAccountNumber?: string;
+  counterAccountBankId?: string;
+  counterAccountBankName?: string;
+  receiverAccountNumber?: string;
+  transferDescription?: string;
+  providerReference?: string;
+  paidAt?: Date;
+  transactionDatetime?: Date;
+  rawWebhookPayload?: Record<string, unknown>;
 };
 
 export type CreatePlanSubscription = Omit<
@@ -61,10 +101,26 @@ export type CreatePlanSubscription = Omit<
   | "checkoutUrl"
   | "qrCode"
   | "failureCode"
+  | "counterAccountName"
+  | "counterAccountNumber"
+  | "counterAccountBankId"
+  | "counterAccountBankName"
+  | "receiverAccountNumber"
+  | "transferDescription"
+  | "providerReference"
+  | "paidAt"
+  | "transactionDatetime"
+  | "rawWebhookPayload"
+  | "payerDisplayName"
+  | "payerEmail"
+  | "payerPhoneMasked"
 > & {
   provider?: SubscriptionProvider;
   currency?: "VND";
   status?: PlanSubscriptionStatus;
+  payerDisplayName?: string;
+  payerEmail?: string;
+  payerPhoneMasked?: string;
 };
 
 export type CreatePlanSubscriptionEvent = PlanSubscriptionEvent;
@@ -106,6 +162,17 @@ export interface SubscriptionRepository {
     expiresAt?: Date;
     succeededAt?: Date;
     canceledAt?: Date;
+  }): Promise<PlanSubscription | undefined>;
+  /**
+   * Ghi metadata ngân hàng vào đơn gói mà KHÔNG đụng vào state machine.
+   *
+   * Trường `undefined` được bỏ qua, nên một lần sync sau không xoá dữ liệu
+   * đã có (FR-033).
+   */
+  updateTransactionMetadata(input: {
+    id: string;
+    updatedAt: Date;
+    metadata: SubscriptionTransactionMetadataUpdate;
   }): Promise<PlanSubscription | undefined>;
   findEventByDedupeKey(
     provider: SubscriptionProvider,

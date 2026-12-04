@@ -56,7 +56,8 @@ const expectedMigrations = [
   "202606250049_plan_subscriptions.sql",
   "202606250050_reservation_overlap_guard_repair.sql",
   "202606250051_web_traffic_and_app_store_stats.sql",
-  "202606250052_expo_push_provider.sql"
+  "202606250052_expo_push_provider.sql",
+  "202606250053_payos_transaction_metadata.sql"
 ] as const;
 
 const migrationSql = expectedMigrations
@@ -181,9 +182,13 @@ describe("complete migration set", () => {
       "admin_operation_config_versions_reject_truncate",
       "dispatch_rounds_policy_guard",
       "reminder_rules_owner_guard"
-      ,"notification_delivery_receipts_notification_status_idx",
+      ,      "notification_delivery_receipts_notification_status_idx",
       "notifications_user_unread_created_idx"
       ,"assignment_live_locations_expiry_idx"
+      ,"payment_orders_status_created_idx"
+      ,"payment_orders_paid_at_idx"
+      ,"plan_subscriptions_status_created_idx"
+      ,"plan_subscriptions_paid_at_idx"
     ]) {
       expect(migrationSql).toContain(requiredSql);
     }

@@ -6,6 +6,11 @@ import type { AdminInternalNote } from "../contracts/admin-internal-note.reposit
 import type {
   AdminQueryPage,
   AdminInternalNoteQuery,
+  AdminPaymentSyncCandidate,
+  AdminPaymentTransactionCursor,
+  AdminPaymentTransactionKind,
+  AdminPaymentTransactionQuery,
+  AdminPaymentTransactionRow,
   AdminQueryRepository,
   AdminRequestAssignmentSummary,
   AdminRequestCursor,
@@ -112,6 +117,50 @@ type AdminMediaSummaryRow = {
   content_type: string;
   size_bytes: string | null;
   created_by: string;
+  created_at: Date;
+};
+
+/**
+ * Dòng giao dịch đã hợp nhất từ `payment_orders` + `plan_subscriptions`.
+ *
+ * Cột `status`/`currency` được ép về `text` ở tầng SQL vì hai bảng dùng
+ * hai enum PostgreSQL khác nhau.
+ */
+type AdminPaymentTransactionSqlRow = {
+  id: string;
+  kind: AdminPaymentTransactionKind;
+  status: string;
+  provider_order_code: string | null;
+  provider_reference: string | null;
+  amount: string;
+  currency: string;
+  transfer_description: string | null;
+  counter_account_name: string | null;
+  counter_account_number: string | null;
+  counter_account_bank_id: string | null;
+  counter_account_bank_name: string | null;
+  receiver_account_number: string | null;
+  paid_at: Date | null;
+  transaction_datetime: Date | null;
+  raw_webhook_payload: unknown;
+  payer_display_name: string | null;
+  payer_email: string | null;
+  payer_phone_masked: string | null;
+  request_code: string | null;
+  request_id: string | null;
+  assignment_id: string | null;
+  quote_id: string | null;
+  rider_id: string | null;
+  user_id: string | null;
+  plan_code: string | null;
+  subscription_source: string | null;
+  checkout_url: string | null;
+  qr_code: string | null;
+  failure_code: string | null;
+  review_reason: string | null;
+  succeeded_at: Date | null;
+  canceled_at: Date | null;
+  expires_at: Date | null;
   created_at: Date;
 };
 
@@ -466,6 +515,361 @@ export class PostgresAdminQueryRepository implements AdminQueryRepository {
     };
   }
 
+  async listPaymentTransactions(
+    input: AdminPaymentTransactionQuery
+  ): Promise<
+    AdminQueryPage<AdminPaymentTransactionRow, AdminPaymentTransactionCursor>
+  > {
+    const rows = await this.sql<AdminPaymentTransactionSqlRow[]>`
+      select
+        unified.id,
+        unified.kind,
+        unified.status,
+        unified.provider_order_code,
+        unified.provider_reference,
+        unified.amount,
+        unified.currency,
+        unified.transfer_description,
+        unified.counter_account_name,
+        unified.counter_account_number,
+        unified.counter_account_bank_id,
+        unified.counter_account_bank_name,
+        unified.receiver_account_number,
+        unified.paid_at,
+        unified.transaction_datetime,
+        unified.raw_webhook_payload,
+        unified.payer_display_name,
+        unified.payer_email,
+        unified.payer_phone_masked,
+        unified.request_code,
+        unified.request_id,
+        unified.assignment_id,
+        unified.quote_id,
+        unified.rider_id,
+        unified.user_id,
+        unified.plan_code,
+        unified.subscription_source,
+        unified.checkout_url,
+        unified.qr_code,
+        unified.failure_code,
+        unified.review_reason,
+        unified.succeeded_at,
+        unified.canceled_at,
+        unified.expires_at,
+        unified.created_at
+      from (
+        select
+          order_row.id,
+          'repair_payment'::text as kind,
+          order_row.status::text as status,
+          order_row.provider_order_code,
+          order_row.provider_reference,
+          order_row.amount,
+          order_row.currency::text as currency,
+          order_row.transfer_description,
+          order_row.counter_account_name,
+          order_row.counter_account_number,
+          order_row.counter_account_bank_id,
+          order_row.counter_account_bank_name,
+          order_row.receiver_account_number,
+          order_row.paid_at,
+          order_row.transaction_datetime,
+          order_row.raw_webhook_payload,
+          order_row.payer_display_name,
+          order_row.payer_email,
+          order_row.payer_phone_masked,
+          request_row.request_code,
+          order_row.request_id,
+          order_row.assignment_id,
+          order_row.quote_id,
+          order_row.rider_id,
+          null::uuid as user_id,
+          null::text as plan_code,
+          null::text as subscription_source,
+          order_row.checkout_url,
+          order_row.qr_code,
+          order_row.failure_code,
+          order_row.review_reason,
+          order_row.succeeded_at,
+          order_row.canceled_at,
+          order_row.expires_at,
+          order_row.created_at
+        from payment_orders order_row
+        left join service_requests request_row on request_row.id = order_row.request_id
+        where (
+          ${input.kind ?? null}::text is null
+          or 'repair_payment' = ${input.kind ?? null}::text
+        )
+        union all
+        select
+          subscription.id,
+          'plan_subscription'::text as kind,
+          subscription.status::text as status,
+          subscription.provider_order_code,
+          subscription.provider_reference,
+          subscription.amount,
+          subscription.currency::text as currency,
+          subscription.transfer_description,
+          subscription.counter_account_name,
+          subscription.counter_account_number,
+          subscription.counter_account_bank_id,
+          subscription.counter_account_bank_name,
+          subscription.receiver_account_number,
+          subscription.paid_at,
+          subscription.transaction_datetime,
+          subscription.raw_webhook_payload,
+          subscription.payer_display_name,
+          subscription.payer_email,
+          subscription.payer_phone_masked,
+          null::text as request_code,
+          null::uuid as request_id,
+          null::uuid as assignment_id,
+          null::uuid as quote_id,
+          null::uuid as rider_id,
+          subscription.user_id,
+          subscription.plan_code::text as plan_code,
+          subscription.source::text as subscription_source,
+          subscription.checkout_url,
+          subscription.qr_code,
+          subscription.failure_code,
+          null::text as review_reason,
+          subscription.succeeded_at,
+          subscription.canceled_at,
+          subscription.expires_at,
+          subscription.created_at
+        from plan_subscriptions subscription
+        where (
+          ${input.kind ?? null}::text is null
+          or 'plan_subscription' = ${input.kind ?? null}::text
+        )
+      ) unified
+      where (
+        ${input.status ?? null}::text is null
+        or unified.status = ${input.status ?? null}::text
+      )
+      and (
+        ${input.planCode ?? null}::text is null
+        or unified.plan_code = ${input.planCode ?? null}::text
+      )
+      and (
+        ${input.orderCode ?? null}::bigint is null
+        or unified.provider_order_code = ${input.orderCode ?? null}::bigint
+      )
+      and (
+        ${input.from ?? null}::timestamptz is null
+        or unified.created_at >= ${input.from ?? null}
+      )
+      and (
+        ${input.to ?? null}::timestamptz is null
+        or unified.created_at <= ${input.to ?? null}
+      )
+      and (
+        ${input.search ?? null}::text is null
+        or unified.provider_order_code::text like '%' || ${input.search ?? null} || '%'
+        or coalesce(unified.payer_email, '') ilike '%' || ${input.search ?? null} || '%'
+        or coalesce(unified.payer_display_name, '') ilike '%' || ${input.search ?? null} || '%'
+        or coalesce(unified.payer_phone_masked, '') ilike '%' || ${input.search ?? null} || '%'
+        or coalesce(unified.counter_account_name, '') ilike '%' || ${input.search ?? null} || '%'
+        or coalesce(unified.counter_account_number, '') ilike '%' || ${input.search ?? null} || '%'
+        or coalesce(unified.request_code, '') ilike '%' || ${input.search ?? null} || '%'
+        or coalesce(unified.transfer_description, '') ilike '%' || ${input.search ?? null} || '%'
+      )
+      and (
+        ${input.cursor?.timestamp ?? null}::timestamptz is null
+        or (unified.created_at, unified.id) <
+          (${input.cursor?.timestamp ?? null}, ${input.cursor?.id ?? null}::uuid)
+      )
+      order by unified.created_at desc, unified.id desc
+      limit ${input.limit + 1}
+    `;
+    const hasMore = rows.length > input.limit;
+    const selected = rows.slice(0, input.limit);
+    const last = selected.at(-1);
+    return {
+      items: selected.map(mapPaymentTransactionRow),
+      ...(hasMore && last
+        ? { nextCursor: { timestamp: last.created_at, id: last.id } }
+        : {})
+    };
+  }
+
+  async getPaymentTransaction(
+    id: string
+  ): Promise<AdminPaymentTransactionRow | undefined> {
+    const rows = await this.sql<AdminPaymentTransactionSqlRow[]>`
+      select
+        unified.id,
+        unified.kind,
+        unified.status,
+        unified.provider_order_code,
+        unified.provider_reference,
+        unified.amount,
+        unified.currency,
+        unified.transfer_description,
+        unified.counter_account_name,
+        unified.counter_account_number,
+        unified.counter_account_bank_id,
+        unified.counter_account_bank_name,
+        unified.receiver_account_number,
+        unified.paid_at,
+        unified.transaction_datetime,
+        unified.raw_webhook_payload,
+        unified.payer_display_name,
+        unified.payer_email,
+        unified.payer_phone_masked,
+        unified.request_code,
+        unified.request_id,
+        unified.assignment_id,
+        unified.quote_id,
+        unified.rider_id,
+        unified.user_id,
+        unified.plan_code,
+        unified.subscription_source,
+        unified.checkout_url,
+        unified.qr_code,
+        unified.failure_code,
+        unified.review_reason,
+        unified.succeeded_at,
+        unified.canceled_at,
+        unified.expires_at,
+        unified.created_at
+      from (
+        select
+          order_row.id,
+          'repair_payment'::text as kind,
+          order_row.status::text as status,
+          order_row.provider_order_code,
+          order_row.provider_reference,
+          order_row.amount,
+          order_row.currency::text as currency,
+          order_row.transfer_description,
+          order_row.counter_account_name,
+          order_row.counter_account_number,
+          order_row.counter_account_bank_id,
+          order_row.counter_account_bank_name,
+          order_row.receiver_account_number,
+          order_row.paid_at,
+          order_row.transaction_datetime,
+          order_row.raw_webhook_payload,
+          order_row.payer_display_name,
+          order_row.payer_email,
+          order_row.payer_phone_masked,
+          request_row.request_code,
+          order_row.request_id,
+          order_row.assignment_id,
+          order_row.quote_id,
+          order_row.rider_id,
+          null::uuid as user_id,
+          null::text as plan_code,
+          null::text as subscription_source,
+          order_row.checkout_url,
+          order_row.qr_code,
+          order_row.failure_code,
+          order_row.review_reason,
+          order_row.succeeded_at,
+          order_row.canceled_at,
+          order_row.expires_at,
+          order_row.created_at
+        from payment_orders order_row
+        left join service_requests request_row on request_row.id = order_row.request_id
+        where order_row.id = ${id}
+        union all
+        select
+          subscription.id,
+          'plan_subscription'::text as kind,
+          subscription.status::text as status,
+          subscription.provider_order_code,
+          subscription.provider_reference,
+          subscription.amount,
+          subscription.currency::text as currency,
+          subscription.transfer_description,
+          subscription.counter_account_name,
+          subscription.counter_account_number,
+          subscription.counter_account_bank_id,
+          subscription.counter_account_bank_name,
+          subscription.receiver_account_number,
+          subscription.paid_at,
+          subscription.transaction_datetime,
+          subscription.raw_webhook_payload,
+          subscription.payer_display_name,
+          subscription.payer_email,
+          subscription.payer_phone_masked,
+          null::text as request_code,
+          null::uuid as request_id,
+          null::uuid as assignment_id,
+          null::uuid as quote_id,
+          null::uuid as rider_id,
+          subscription.user_id,
+          subscription.plan_code::text as plan_code,
+          subscription.source::text as subscription_source,
+          subscription.checkout_url,
+          subscription.qr_code,
+          subscription.failure_code,
+          null::text as review_reason,
+          subscription.succeeded_at,
+          subscription.canceled_at,
+          subscription.expires_at,
+          subscription.created_at
+        from plan_subscriptions subscription
+        where subscription.id = ${id}
+      ) unified
+      limit 1
+    `;
+    return rows[0] ? mapPaymentTransactionRow(rows[0]) : undefined;
+  }
+
+  async listPaymentSyncCandidates(input: {
+    limit: number;
+  }): Promise<AdminPaymentSyncCandidate[]> {
+    type SyncCandidateRow = {
+      id: string;
+      kind: string;
+      provider_order_code: string;
+      has_sender_metadata: boolean;
+    };
+    const rows = await this.sql<SyncCandidateRow[]>`
+      select
+        candidate.id,
+        candidate.kind,
+        candidate.provider_order_code,
+        candidate.has_sender_metadata
+      from (
+        select
+          order_row.id,
+          'repair_payment'::text as kind,
+          order_row.provider_order_code,
+          (
+            order_row.counter_account_number is not null
+            or order_row.provider_reference is not null
+            or order_row.transaction_datetime is not null
+          ) as has_sender_metadata
+        from payment_orders order_row
+        where order_row.provider_order_code is not null
+        union all
+        select
+          subscription.id,
+          'plan_subscription'::text as kind,
+          subscription.provider_order_code,
+          (
+            subscription.counter_account_number is not null
+            or subscription.provider_reference is not null
+            or subscription.transaction_datetime is not null
+          ) as has_sender_metadata
+        from plan_subscriptions subscription
+        where subscription.provider_order_code is not null
+      ) candidate
+      where not candidate.has_sender_metadata
+      order by candidate.provider_order_code desc
+      limit ${input.limit}
+    `;
+    return rows.map((row) => ({
+      id: row.id,
+      kind: row.kind as AdminPaymentTransactionKind,
+      providerOrderCode: Number(row.provider_order_code),
+      hasSenderMetadata: row.has_sender_metadata
+    }));
+  }
+
   private async getDispatchSummary(
     requestId: string
   ): Promise<AdminRequestDispatchSummary | undefined> {
@@ -616,6 +1020,50 @@ function mapMediaSummary(row: AdminMediaSummaryRow): AdminRequestMediaSummary {
     contentType: row.content_type,
     sizeBytes: row.size_bytes === null ? undefined : Number(row.size_bytes),
     createdBy: row.created_by,
+    createdAt: row.created_at
+  };
+}
+
+function mapPaymentTransactionRow(
+  row: AdminPaymentTransactionSqlRow
+): AdminPaymentTransactionRow {
+  return {
+    id: row.id,
+    kind: row.kind as AdminPaymentTransactionKind,
+    status: row.status,
+    providerOrderCode: row.provider_order_code
+      ? Number(row.provider_order_code)
+      : undefined,
+    providerReference: row.provider_reference ?? undefined,
+    amount: Number(row.amount),
+    currency: "VND",
+    transferDescription: row.transfer_description ?? undefined,
+    counterAccountName: row.counter_account_name ?? undefined,
+    counterAccountNumber: row.counter_account_number ?? undefined,
+    counterAccountBankId: row.counter_account_bank_id ?? undefined,
+    counterAccountBankName: row.counter_account_bank_name ?? undefined,
+    receiverAccountNumber: row.receiver_account_number ?? undefined,
+    paidAt: row.paid_at ?? undefined,
+    transactionDatetime: row.transaction_datetime ?? undefined,
+    rawWebhookPayload: row.raw_webhook_payload ?? undefined,
+    payerDisplayName: row.payer_display_name ?? undefined,
+    payerEmail: row.payer_email ?? undefined,
+    payerPhoneMasked: row.payer_phone_masked ?? undefined,
+    requestCode: row.request_code ?? undefined,
+    requestId: row.request_id ?? undefined,
+    assignmentId: row.assignment_id ?? undefined,
+    quoteId: row.quote_id ?? undefined,
+    riderId: row.rider_id ?? undefined,
+    userId: row.user_id ?? undefined,
+    planCode: row.plan_code ?? undefined,
+    subscriptionSource: row.subscription_source ?? undefined,
+    checkoutUrl: row.checkout_url ?? undefined,
+    qrCode: row.qr_code ?? undefined,
+    failureCode: row.failure_code ?? undefined,
+    reviewReason: row.review_reason ?? undefined,
+    succeededAt: row.succeeded_at ?? undefined,
+    canceledAt: row.canceled_at ?? undefined,
+    expiresAt: row.expires_at ?? undefined,
     createdAt: row.created_at
   };
 }

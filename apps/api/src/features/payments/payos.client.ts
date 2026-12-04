@@ -1,4 +1,8 @@
 import { createPayosSignature, verifyPayosSignature } from "./payos-signature";
+import {
+  readPayosTransactionMetadata,
+  readPayosTransactions
+} from "./payos-metadata";
 import type {
   CreateProviderPaymentInput,
   PaymentProviderClient,
@@ -34,6 +38,15 @@ export class PayosClient implements PaymentProviderClient {
   private readonly clientId: string;
   private readonly apiKey: string;
   private readonly checksumKey: string;
+  /**
+   * Số tài khoản nhận tiền cấu hình trong backend.
+   *
+   * payOS KHÔNG trả trường này trong bất kỳ response nào, nên nó chỉ có thể
+   * đến từ biến môi trường. Giá trị này chỉ được dùng để ghi vào cột
+   * `receiver_account_number` của đơn và trả về qua API Admin đã xác thực —
+   * TUYỆT ĐỐI không ghi vào log / audit / outbox (FR-025, FR-071).
+   */
+  private readonly receiverAccountNumber?: string;
 
   constructor(
     environment: PayosEnvironment = process.env,
@@ -46,6 +59,8 @@ export class PayosClient implements PaymentProviderClient {
     this.clientId = requireEnv(environment, "PAYOS_CLIENT_ID");
     this.apiKey = requireEnv(environment, "PAYOS_API_KEY");
     this.checksumKey = requireEnv(environment, "PAYOS_CHECKSUM_KEY");
+    const receiverAccountNumber = environment.PAYOS_RECEIVER_ACCOUNT_NUMBER?.trim();
+    this.receiverAccountNumber = receiverAccountNumber || undefined;
   }
 
   async createPaymentLink(input: CreateProviderPaymentInput): Promise<ProviderPaymentLink> {
@@ -127,6 +142,9 @@ export class PayosClient implements PaymentProviderClient {
       typeof data.paymentLinkId === "string" && data.paymentLinkId.trim()
         ? data.paymentLinkId.trim()
         : undefined;
+    const transactionMetadata = readPayosTransactionMetadata(data, {
+      receiverAccountNumber: this.receiverAccountNumber
+    });
     return {
       kind: "valid",
       eventDedupeKey:
@@ -137,7 +155,9 @@ export class PayosClient implements PaymentProviderClient {
       currency,
       paymentLinkId,
       providerReference,
-      status: typeof data.code === "string" ? data.code : "unknown"
+      status: typeof data.code === "string" ? data.code : "unknown",
+      transactionMetadata,
+      rawPayload: toRawPayload(payload)
     };
   }
 
@@ -219,6 +239,17 @@ function asRecord(value: unknown): Record<string, unknown> {
     : {};
 }
 
+/**
+ * Chuẩn hoá payload gốc thành object để lưu vào `raw_webhook_payload`.
+ *
+ * Một payload không phải object (chuỗi, số, mảng) không có ý nghĩa để đối
+ * soát, nên nó được bỏ qua thay vì ghi vào database.
+ */
+function toRawPayload(value: unknown): Record<string, unknown> | undefined {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return undefined;
+  return value as Record<string, unknown>;
+}
+
 function requireString(value: unknown, field: string): string {
   if (typeof value !== "string" || !value.trim()) {
     throw new PayosProviderError(`payOS response is missing ${field}.`);
@@ -244,6 +275,7 @@ function toProviderStatus(data: Record<string, unknown>): ProviderPaymentStatus 
   if (!Number.isSafeInteger(orderCode) || !Number.isSafeInteger(amount)) {
     throw new PayosProviderError("payOS status response is invalid.");
   }
+  const transactions = readPayosTransactions(data.transactions);
   return {
     orderCode,
     amount,
@@ -253,6 +285,7 @@ function toProviderStatus(data: Record<string, unknown>): ProviderPaymentStatus 
     currency: "VND",
     status: normalizeProviderStatus(data.status),
     paymentLinkId:
-      typeof data.id === "string" && data.id.trim() ? data.id.trim() : undefined
+      typeof data.id === "string" && data.id.trim() ? data.id.trim() : undefined,
+    transactions: transactions.length > 0 ? transactions : undefined
   };
 }

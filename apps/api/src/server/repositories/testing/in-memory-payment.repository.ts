@@ -5,7 +5,8 @@ import type {
   PaymentOrder,
   PaymentProvider,
   PaymentRepository,
-  PaymentOrderStatus
+  PaymentOrderStatus,
+  PaymentTransactionMetadataUpdate
 } from "../contracts/payment.repository";
 
 const ACTIVE_PAYMENT_STATUSES = new Set<PaymentOrderStatus>(["created", "pending", "failed"]);
@@ -165,6 +166,31 @@ export class InMemoryPaymentRepository implements PaymentRepository {
     return cloneOrder(order);
   }
 
+  async updateTransactionMetadata(input: {
+    id: string;
+    updatedAt: Date;
+    metadata: PaymentTransactionMetadataUpdate;
+  }): Promise<PaymentOrder | undefined> {
+    const order = this.orders.find((item) => item.id === input.id);
+    if (!order) {
+      return undefined;
+    }
+    // Trường `undefined` nghĩa là "bỏ qua", không phải "xoá" — một lần
+    // sync sau không được làm mất dữ liệu đã có (FR-033).
+    order.counterAccountName = input.metadata.counterAccountName ?? order.counterAccountName;
+    order.counterAccountNumber = input.metadata.counterAccountNumber ?? order.counterAccountNumber;
+    order.counterAccountBankId = input.metadata.counterAccountBankId ?? order.counterAccountBankId;
+    order.counterAccountBankName = input.metadata.counterAccountBankName ?? order.counterAccountBankName;
+    order.receiverAccountNumber = input.metadata.receiverAccountNumber ?? order.receiverAccountNumber;
+    order.transferDescription = input.metadata.transferDescription ?? order.transferDescription;
+    order.providerReference = input.metadata.providerReference ?? order.providerReference;
+    order.paidAt = input.metadata.paidAt ?? order.paidAt;
+    order.transactionDatetime = input.metadata.transactionDatetime ?? order.transactionDatetime;
+    order.rawWebhookPayload = input.metadata.rawWebhookPayload ?? order.rawWebhookPayload;
+    order.updatedAt = input.updatedAt;
+    return cloneOrder(order);
+  }
+
   async findEventByDedupeKey(
     provider: PaymentProvider,
     eventDedupeKey: string
@@ -196,7 +222,11 @@ function cloneOrder(order: PaymentOrder): PaymentOrder {
     updatedAt: new Date(order.updatedAt),
     expiresAt: order.expiresAt ? new Date(order.expiresAt) : undefined,
     succeededAt: order.succeededAt ? new Date(order.succeededAt) : undefined,
-    canceledAt: order.canceledAt ? new Date(order.canceledAt) : undefined
+    canceledAt: order.canceledAt ? new Date(order.canceledAt) : undefined,
+    paidAt: order.paidAt ? new Date(order.paidAt) : undefined,
+    transactionDatetime: order.transactionDatetime
+      ? new Date(order.transactionDatetime)
+      : undefined
   };
 }
 
