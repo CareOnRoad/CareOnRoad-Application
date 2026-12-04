@@ -24,7 +24,7 @@ interface MetricCard {
 
 const toneStyles: Record<MetricCard["tone"], { bg: string; fg: string; dot: string }> = {
   green: { bg: "var(--color-success-tint)", fg: "var(--color-success-border)", dot: "var(--color-success-border)" },
-  blue: { bg: "var(--color-info-soft)", fg: "var(--color-info-strong)", dot: "var(--color-info-strong)" },
+  blue: { bg: "var(--color-info-tint)", fg: "var(--color-info-strong)", dot: "var(--color-info-strong)" },
   red: { bg: "var(--color-danger-tint-strong)", fg: "var(--color-danger-strong)", dot: "var(--color-danger-strong)" },
   amber: { bg: "var(--color-warning-tint)", fg: "var(--color-warning-border)", dot: "var(--color-warning-border)" }
 };
@@ -93,9 +93,9 @@ export function MetricsBento({
         return (
           <article
             key={m.key}
-            className="flex flex-col gap-3 rounded-2xl bg-white p-5 shadow-sm"
+            className="flex flex-col gap-3 rounded-2xl bg-admin-surface-card p-5 shadow-sm"
           >
-            <span className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
+            <span className="text-xs font-semibold uppercase tracking-wider text-admin-ink-muted">
               {m.title}
             </span>
             <div className="flex items-baseline gap-2">
@@ -105,7 +105,7 @@ export function MetricsBento({
               >
                 {formatCount(m.stat)}
               </span>
-              <span className="text-xs text-ink-muted">{m.hint}</span>
+              <span className="text-xs text-admin-ink-muted">{m.hint}</span>
             </div>
             <span
               className="mt-auto inline-flex w-fit items-center gap-1.5 rounded-md px-2 py-0.5 text-[11px] font-semibold"

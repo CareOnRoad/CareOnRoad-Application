@@ -15,7 +15,7 @@ import Link from "next/link";
  */
 export default function AdminNotFound() {
   return (
-    <div className="flex flex-col items-start gap-4 rounded-2xl bg-white p-8 shadow-sm" style={{ border: "1px solid var(--color-admin-border)" }}>
+    <div className="flex flex-col items-start gap-4 rounded-2xl bg-admin-surface-card p-8 shadow-sm" style={{ border: "1px solid var(--color-admin-border)" }}>
       <div className="flex flex-col gap-1">
         <h1 className="text-lg font-bold" style={{ color: "var(--color-admin-ink)" }}>
           Không tìm thấy dữ liệu
@@ -28,7 +28,7 @@ export default function AdminNotFound() {
 
       <Link
         href="/admin/dashboard"
-        className="rounded-lg px-4 py-2 text-sm font-semibold text-white"
+        className="rounded-lg px-4 py-2 text-sm font-semibold text-on-ink"
         style={{ backgroundColor: "var(--color-admin-ink)" }}
       >
         ← Về tổng quan

@@ -29,7 +29,7 @@ interface AdminLayoutProps {
 
 const ink: CSSProperties = { color: "var(--color-admin-ink)" };
 const inkSubtle: CSSProperties = { color: "var(--color-admin-ink-muted)" };
-const accentGreen: CSSProperties = { color: "var(--color-success-border)" };
+const accentGreen: CSSProperties = { color: "var(--color-success-fg)" };
 
 /** Up to two initials from the signed-in display name, e.g. "Nguyễn Minh An" → "NA". */
 function initialsOf(userName: string) {
@@ -54,7 +54,7 @@ function SidebarBrand() {
       <div className="flex items-center gap-2">
         <span
           className="grid h-9 w-9 place-items-center rounded-lg text-base font-bold"
-          style={{ backgroundColor: "var(--color-admin-ink)", color: "#fff" }}
+          style={{ backgroundColor: "var(--color-admin-ink)", color: "var(--color-on-ink)" }}
         >
           CR
         </span>
@@ -64,7 +64,7 @@ function SidebarBrand() {
           </span>
           <span
             className="text-[11px] font-semibold uppercase tracking-wider"
-            style={{ color: "var(--color-danger-border)" }}
+            style={{ color: "var(--color-danger-fg)" }}
           >
             Trung tâm Điều hành
           </span>
@@ -116,7 +116,7 @@ export function AdminLayout({
         <header
           className="flex h-16 items-center justify-between gap-4 px-4 pl-16 sm:px-6 sm:pl-16 lg:px-8 lg:pl-8"
           style={{
-            backgroundColor: "var(--color-surface)",
+            backgroundColor: "var(--color-admin-surface-card)",
             borderBottom: "1px solid var(--color-admin-border)"
           }}
         >
@@ -142,7 +142,7 @@ export function AdminLayout({
             </div>
             <span
               className="grid h-9 w-9 place-items-center rounded-full text-sm font-semibold"
-              style={{ backgroundColor: "var(--color-success-border)", color: "#fff" }}
+              style={{ backgroundColor: "var(--color-success-strong)", color: "var(--color-on-ink)" }}
               aria-hidden
             >
               {initialsOf(userName)}

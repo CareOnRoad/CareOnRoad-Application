@@ -31,10 +31,17 @@
   --color-admin-ink-subtle: #6b7a8d; /* tertiary text */
   --color-admin-ink-quiet: #6b7280; /* muted / unavailable value */
   --color-admin-border: #e5e9ef; /* hairline border */
+  --color-admin-border-strong: #8a94a3; /* control boundary (input / select edge) */
   --color-admin-surface: #f3f5f8; /* app + sidebar background */
+  --color-admin-surface-card: #ffffff; /* card / panel surface */
   --color-admin-surface-row: #f8fafc; /* table row tint */
   --color-admin-surface-inset: #f1f4f8; /* inset / header tint */
   --color-admin-overlay: rgba(15, 23, 42, 0.45); /* modal scrim */
+  --color-admin-ink-tertiary: #5f6d80; /* tertiary text — AA on every surface */
+  --color-admin-ink-disabled: #5f6d80; /* disabled control text */
+  --color-admin-accent-fg: #b62034; /* brand accent text (console subtitle) */
+  --color-on-ink: #ffffff; /* text ON a solid dark surface */
+  --color-focus-ring: #1f4fa8; /* focus ring — 3:1 against every surface */
 
   /* Status */
   --color-info: #2f6fed;
@@ -58,6 +65,17 @@
   --color-danger-strong: #93000a; /* danger text on a soft background */
   --color-danger-border: #fc555f;
   --color-danger-text: #b3131d; /* danger TEXT — distinct from --color-danger */
+
+  /* Status TEXT tones, measured for WCAG 2.1 AA.
+     The `-border` tokens above are BORDER tones: they are bright enough to
+     read as a coloured outline, but too light to read as text on a soft
+     background (a 2.9:1 pair). Each tone therefore gets its own `-fg`
+     token, used ONLY as a text colour, and always paired with the matching
+     `-tint` background. */
+  --color-success-fg: #00702a; /* success text — 6.3:1 on white */
+  --color-warning-fg: #7a4a00; /* warning text — 7.5:1 on white */
+  --color-danger-fg: #9c0f19; /* danger text — 8.4:1 on white */
+  --color-info-fg: #2f5aa8; /* info text — 6.7:1 on white */
 
   /* Soft (translucent) status backgrounds.
      The alpha channel is part of the token: the translucency is what makes
@@ -111,6 +129,7 @@
 /* === Tailwind 4 Theme Bridge === */
 @theme inline {
   --color-brand: var(--color-brand-primary);
+  --color-brand-primary: var(--color-brand-primary);
   --color-brand-soft: var(--color-brand-primary-soft);
   --color-brand-deep: var(--color-brand-deep);
   --color-accent: var(--color-brand-accent);
@@ -133,24 +152,35 @@
   --color-admin-ink-subtle: var(--color-admin-ink-subtle);
   --color-admin-ink-quiet: var(--color-admin-ink-quiet);
   --color-admin-border: var(--color-admin-border);
+  --color-admin-border-strong: var(--color-admin-border-strong);
   --color-admin-surface: var(--color-admin-surface);
+  --color-admin-surface-card: var(--color-admin-surface-card);
   --color-admin-surface-row: var(--color-admin-surface-row);
   --color-admin-surface-inset: var(--color-admin-surface-inset);
+  --color-admin-ink-tertiary: var(--color-admin-ink-tertiary);
+  --color-admin-ink-disabled: var(--color-admin-ink-disabled);
+  --color-admin-accent-fg: var(--color-admin-accent-fg);
+  --color-on-ink: var(--color-on-ink);
+  --color-focus-ring: var(--color-focus-ring);
 
   --color-info: var(--color-info);
   --color-info-soft: var(--color-info-soft);
   --color-info-strong: var(--color-info-strong);
   --color-info-border: var(--color-info-border);
+  --color-info-fg: var(--color-info-fg);
   --color-success: var(--color-success);
   --color-success-strong: var(--color-success-strong);
   --color-success-border: var(--color-success-border);
+  --color-success-fg: var(--color-success-fg);
   --color-warning: var(--color-warning);
   --color-warning-strong: var(--color-warning-strong);
   --color-warning-border: var(--color-warning-border);
+  --color-warning-fg: var(--color-warning-fg);
   --color-danger: var(--color-danger);
   --color-danger-strong: var(--color-danger-strong);
   --color-danger-border: var(--color-danger-border);
   --color-danger-text: var(--color-danger-text);
+  --color-danger-fg: var(--color-danger-fg);
 
   --font-sans: var(--font-sans);
   --font-display: var(--font-display);
@@ -164,6 +194,7 @@
   --shadow-card: var(--shadow-card);
   --shadow-pop: var(--shadow-pop);
   --shadow-header: var(--shadow-header);
+  --shadow-figma: var(--shadow-figma);
 }
 
 /* === Base === */

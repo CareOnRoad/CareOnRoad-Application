@@ -33,7 +33,11 @@
     "audit:admin-web-coverage": "node scripts/audit-admin-web-coverage.cjs",
     "audit:admin-web-paths": "node scripts/audit-admin-web-paths.cjs",
     "audit:admin-tokens": "node scripts/audit-admin-tokens.cjs",
-    "audit:admin-web": "pnpm run audit:admin-web-coverage && pnpm run audit:admin-web-paths",
+    "audit:admin-contrast": "node scripts/audit-admin-contrast.cjs",
+    "audit:admin-token-drift": "node scripts/audit-admin-token-drift.cjs",
+    "audit:web-utilities": "node scripts/audit-web-dropped-utilities.cjs",
+    "check:admin-syntax": "node scripts/check-admin-syntax.cjs",
+    "audit:admin-web": "pnpm run audit:admin-web-coverage && pnpm run audit:admin-web-paths && pnpm run audit:admin-tokens && pnpm run audit:admin-contrast && pnpm run audit:admin-token-drift && pnpm run check:admin-syntax",
     "test:web": "pnpm --filter @careonroad/web test",
     "seed:mock": "pnpm --filter @careonroad/api seed:mock",
     "seed:mock:verify": "pnpm --filter @careonroad/api seed:mock:verify"

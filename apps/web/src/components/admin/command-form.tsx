@@ -157,7 +157,7 @@ export function CommandForm({
           className="text-[11px] font-semibold uppercase tracking-wider"
           style={{ color: "var(--color-admin-ink-muted)" }}
         >
-          Lý do thao tác <span style={{ color: "var(--color-danger-text)" }}>*</span>
+          Lý do thao tác <span style={{ color: "var(--color-danger-fg)" }}>*</span>
         </label>
         <textarea
           id={`reason-${idempotencyKey}`}
@@ -169,23 +169,23 @@ export function CommandForm({
           value={reason}
           onChange={(event) => setReason(event.target.value)}
           placeholder="Mô tả ngắn gọn lý do (tối thiểu 10 ký tự). Lý do được ghi vào nhật ký kiểm toán."
-          className="w-full min-w-0 rounded-lg px-3 py-2 text-sm outline-none"
+          className="w-full min-w-0 rounded-lg px-3 py-2 text-sm outline-none focus:border-focus-ring"
           style={{
-            border: `1px solid ${reasonTooShort || reasonTooLong ? "var(--color-danger-border)" : "var(--color-admin-border)"}`,
-            backgroundColor: "#fff",
+            border: `1px solid ${reasonTooShort || reasonTooLong ? "var(--color-danger-border)" : "var(--color-admin-border-strong)"}`,
+            backgroundColor: "var(--color-admin-surface-card)",
             color: "var(--color-admin-ink)",
             resize: "vertical"
           }}
         />
         <div className="flex items-center justify-between text-[11px]">
-          <span style={{ color: reasonTooShort ? "var(--color-danger-text)" : "var(--color-admin-ink-subtle)" }}>
+          <span style={{ color: reasonTooShort ? "var(--color-danger-text)" : "var(--color-admin-ink-tertiary)" }}>
             {reasonTooShort
               ? `Cần thêm ${REASON_MIN_LENGTH - trimmed.length} ký tự.`
               : reasonTooLong
                 ? "Lý do vượt quá 500 ký tự."
                 : "Lý do bắt buộc, tối thiểu 10 ký tự."}
           </span>
-          <span style={{ color: "var(--color-admin-ink-subtle)" }}>
+          <span style={{ color: "var(--color-admin-ink-tertiary)" }}>
             {trimmed.length}/{REASON_MAX_LENGTH}
           </span>
         </div>
@@ -197,8 +197,8 @@ export function CommandForm({
           className="rounded-lg px-3 py-2 text-xs font-semibold"
           style={
             state.ok
-              ? { background: "var(--color-success-tint)", color: "var(--color-success-strong)" }
-              : { background: "var(--color-danger-tint)", color: "var(--color-danger-text)" }
+              ? { background: "var(--color-success-tint)", color: "var(--color-success-fg)" }
+              : { background: "var(--color-danger-tint)", color: "var(--color-danger-fg)" }
           }
         >
           {state.message}
@@ -212,16 +212,16 @@ export function CommandForm({
         <button
           type="submit"
           disabled={!canSubmit}
-          className="min-h-11 rounded-lg px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+          className="min-h-11 rounded-lg px-4 py-2 text-sm font-semibold text-on-ink disabled:cursor-not-allowed disabled:opacity-50"
           style={{
             backgroundColor:
-              variant === "danger" ? "var(--color-danger-text)" : disabled ? "var(--color-ink-disabled)" : "var(--color-admin-ink)"
+              variant === "danger" ? "var(--color-danger-text)" : disabled ? "var(--color-admin-ink-disabled)" : "var(--color-admin-ink)"
           }}
         >
           {pending ? "Đang xử lý…" : (confirmText ?? label)}
         </button>
         {disabled && disabledHint ? (
-          <span className="text-[11px]" style={{ color: "var(--color-admin-ink-subtle)" }}>
+          <span className="text-[11px]" style={{ color: "var(--color-admin-ink-tertiary)" }}>
             {disabledHint}
           </span>
         ) : null}

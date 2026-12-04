@@ -160,7 +160,7 @@ const historyColumns: AdminTableColumn<{
     key: "actor_id",
     header: "Người thực hiện",
     render: (row) => (
-      <span className="font-mono text-xs" style={{ color: "var(--color-admin-ink-subtle)" }}>
+      <span className="font-mono text-xs" style={{ color: "var(--color-admin-ink-tertiary)" }}>
         {row.actor_id}
       </span>
     )
@@ -188,7 +188,7 @@ const supervisionColumns: AdminTableColumn<AdminSupervisionAction>[] = [
     key: "admin_id",
     header: "Quản trị viên",
     render: (row) => (
-      <span className="font-mono text-xs" style={{ color: "var(--color-admin-ink-subtle)" }}>
+      <span className="font-mono text-xs" style={{ color: "var(--color-admin-ink-tertiary)" }}>
         {row.admin_id}
       </span>
     )

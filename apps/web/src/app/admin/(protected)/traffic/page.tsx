@@ -113,9 +113,9 @@ function TrafficSummary({ traffic }: { traffic: AdminTrafficResponse }) {
       {stats.map((stat) => (
         <article
           key={stat.label}
-          className="flex flex-col gap-2 rounded-2xl bg-white p-5 shadow-sm"
+          className="flex flex-col gap-2 rounded-2xl bg-admin-surface-card p-5 shadow-sm"
         >
-          <span className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
+          <span className="text-xs font-semibold uppercase tracking-wider text-admin-ink-muted">
             {stat.label}
           </span>
           <span className="text-3xl font-bold" style={{ color: "var(--color-admin-ink)" }}>
@@ -160,11 +160,11 @@ function AppStoreSection({ traffic }: { traffic: AdminTrafficResponse }) {
       </div>
 
       {rating ? (
-        <p className="text-xs" style={{ color: "var(--color-admin-ink-subtle)" }}>
+        <p className="text-xs" style={{ color: "var(--color-admin-ink-tertiary)" }}>
           Điểm đánh giá hiện đang hiển thị công khai trên landing page.
         </p>
       ) : (
-        <p className="text-xs" style={{ color: "var(--color-admin-ink-subtle)" }}>
+        <p className="text-xs" style={{ color: "var(--color-admin-ink-tertiary)" }}>
           Chưa có đánh giá nào được công bố. Landing page hiển thị “Chưa có
           đánh giá”.
         </p>
@@ -179,7 +179,7 @@ function AppStoreSection({ traffic }: { traffic: AdminTrafficResponse }) {
         </span>
         <p
           className="rounded-lg px-3 py-2 text-xs"
-          style={{ backgroundColor: "var(--color-admin-surface-row)", color: "var(--color-admin-ink-subtle)" }}
+          style={{ backgroundColor: "var(--color-admin-surface-row)", color: "var(--color-admin-ink-tertiary)" }}
         >
           Lịch sử phiên bản đánh giá chưa được backend phục vụ qua GET. Mỗi
           lần cập nhật vẫn được ghi vào nhật ký kiểm toán tại{" "}

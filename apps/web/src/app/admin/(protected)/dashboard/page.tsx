@@ -238,7 +238,7 @@ function GroupTable({
             {group}
           </span>
           {Object.keys(buckets).length === 0 ? (
-            <span className="text-xs" style={{ color: "var(--color-admin-ink-subtle)" }}>
+            <span className="text-xs" style={{ color: "var(--color-admin-ink-tertiary)" }}>
               —
             </span>
           ) : (

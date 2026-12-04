@@ -106,7 +106,7 @@ export default async function AdminMechanicsPage({
             </SelectField>
             <button
               type="submit"
-              className="rounded-lg px-4 py-2 text-sm font-semibold text-white"
+              className="rounded-lg px-4 py-2 text-sm font-semibold text-on-ink"
               style={{ backgroundColor: "var(--color-admin-ink)" }}
             >
               Áp dụng
@@ -147,7 +147,7 @@ const columns: AdminTableColumn<AdminMechanicSummary>[] = [
       <a
         href={`/admin/mechanics/${row.user_id}`}
         className="font-semibold underline-offset-2 hover:underline"
-        style={{ color: "var(--color-info-strong)" }}
+        style={{ color: "var(--color-info-fg)" }}
       >
         {row.user_id}
       </a>
@@ -216,7 +216,7 @@ const columns: AdminTableColumn<AdminMechanicSummary>[] = [
     key: "availability_updated_at",
     header: "Cập nhật",
     render: (row) => (
-      <span className="text-xs" style={{ color: "var(--color-admin-ink-subtle)" }}>
+      <span className="text-xs" style={{ color: "var(--color-admin-ink-tertiary)" }}>
         {formatDateTime(row.availability_updated_at)}
       </span>
     )
@@ -245,10 +245,10 @@ function SelectField({
       <select
         name={name}
         defaultValue={defaultValue ?? ""}
-        className="w-full min-w-0 rounded-lg px-3 py-2 text-sm"
+        className="w-full min-w-0 rounded-lg px-3 py-2 text-sm focus:border-focus-ring"
         style={{
-          border: "1px solid var(--color-admin-border)",
-          backgroundColor: "#fff",
+          border: "1px solid var(--color-admin-border-strong)",
+          backgroundColor: "var(--color-admin-surface-card)",
           color: "var(--color-admin-ink)"
         }}
       >

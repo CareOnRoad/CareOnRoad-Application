@@ -16,9 +16,9 @@ export const metadata: Metadata = {
 export default function AdminForbiddenPage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-brand-soft px-4 py-16">
-      <div className="w-full max-w-md rounded-2xl border border-border-soft bg-surface p-8 text-center shadow-card">
-        <h1 className="text-xl font-bold text-ink">Không đủ quyền truy cập</h1>
-        <p className="mt-3 text-sm text-ink-muted">
+      <div className="w-full max-w-md rounded-2xl border border-admin-border bg-admin-surface-card p-8 text-center shadow-card">
+        <h1 className="text-xl font-bold text-admin-ink">Không đủ quyền truy cập</h1>
+        <p className="mt-3 text-sm text-admin-ink-muted">
           Tài khoản hiện tại không có quyền quản trị hoặc đang không hoạt động. Nếu bạn
           cho rằng đây là nhầm lẫn, vui lòng liên hệ quản trị viên hệ thống.
         </p>
@@ -26,7 +26,7 @@ export default function AdminForbiddenPage() {
           <AdminSignOutButton />
           <Link
             href="/"
-            className="text-sm text-ink-muted underline-offset-4 hover:underline"
+            className="text-sm text-admin-ink-muted underline-offset-4 hover:underline"
           >
             Về trang chủ
           </Link>

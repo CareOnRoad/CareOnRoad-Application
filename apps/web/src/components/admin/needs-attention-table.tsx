@@ -46,7 +46,7 @@ function formatTimestamp(value: string | null) {
 
 const statusTone: Record<string, { fg: string; bg: string }> = {
   dispatching: { fg: "var(--color-warning-border)", bg: "var(--color-warning-tint-strong)" },
-  offered: { fg: "var(--color-info-strong)", bg: "var(--color-info-soft)" },
+  offered: { fg: "var(--color-info-strong)", bg: "var(--color-info-tint)" },
   needs_review: { fg: "var(--color-danger-strong)", bg: "var(--color-danger-tint-strong)" }
 };
 
@@ -129,23 +129,23 @@ function QueueCard({
   const hasMore = result.status === "fulfilled" ? result.value.page.has_more : false;
 
   return (
-    <section className="flex flex-col gap-4 rounded-2xl bg-white p-5 shadow-sm">
+    <section className="flex flex-col gap-4 rounded-2xl bg-admin-surface-card p-5 shadow-sm">
       <header className="flex flex-col gap-1">
-        <h2 className="text-base font-bold text-ink">{title}</h2>
-        <p className="text-xs text-ink-muted">{description}</p>
+        <h2 className="text-base font-bold text-admin-ink">{title}</h2>
+        <p className="text-xs text-admin-ink-muted">{description}</p>
       </header>
 
       {failed ? (
         <p
           className="rounded-lg px-3 py-2 text-xs font-semibold"
-          style={{ backgroundColor: "var(--color-danger-tint-strong)", color: "var(--color-danger-strong)" }}
+          style={{ backgroundColor: "var(--color-danger-tint-strong)", color: "var(--color-danger-fg)" }}
         >
           Không tải được hàng đợi này. Số liệu phía trên không bao gồm mục này.
         </p>
       ) : rows.length === 0 ? (
         <p
           className="rounded-lg px-3 py-2 text-xs font-semibold"
-          style={{ backgroundColor: "var(--color-success-tint)", color: "var(--color-success-border)" }}
+          style={{ backgroundColor: "var(--color-success-tint)", color: "var(--color-success-fg)" }}
         >
           Không có mục nào cần xử lý.
         </p>
@@ -153,7 +153,7 @@ function QueueCard({
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b text-left text-xs uppercase tracking-wide text-ink-muted" style={{ borderColor: "var(--color-admin-border)" }}>
+              <tr className="border-b text-left text-xs uppercase tracking-wide text-admin-ink-muted" style={{ borderColor: "var(--color-admin-border)" }}>
                 {columns.map((column) => (
                   <th key={column} className="py-2 pr-3 font-semibold">
                     {column}
@@ -170,7 +170,7 @@ function QueueCard({
             </tbody>
           </table>
           {hasMore ? (
-            <p className="pt-3 text-[11px] text-ink-muted">
+            <p className="pt-3 text-[11px] text-admin-ink-muted">
               Đang hiển thị {rows.length} mục đầu. Xem toàn bộ tại hàng đợi vận hành.
             </p>
           ) : null}
@@ -183,7 +183,7 @@ function QueueCard({
 function CodeCell({ value }: { value: string | null }) {
   return (
     <td className="py-3 pr-3">
-      <span className="font-mono text-xs font-bold" style={{ color: "var(--color-info-strong)" }}>
+      <span className="font-mono text-xs font-bold" style={{ color: "var(--color-info-fg)" }}>
         {value ?? "—"}
       </span>
     </td>
@@ -192,7 +192,7 @@ function CodeCell({ value }: { value: string | null }) {
 
 function Cell({ text }: { text: string }) {
   return (
-    <td className="py-3 pr-3 text-sm text-ink">{text}</td>
+    <td className="py-3 pr-3 text-sm text-admin-ink">{text}</td>
   );
 }
 

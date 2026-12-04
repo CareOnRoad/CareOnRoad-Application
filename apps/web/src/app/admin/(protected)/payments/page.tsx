@@ -148,13 +148,13 @@ const columns: AdminTableColumn<Record<string, unknown>>[] = [
     render: (row) => {
       const id = typeof row.id === "string" ? row.id : "";
       if (!id) {
-        return <span style={{ color: "var(--color-admin-ink-subtle)" }}>—</span>;
+        return <span style={{ color: "var(--color-admin-ink-tertiary)" }}>—</span>;
       }
       return (
         <Link
           href={`/admin/payments?order=${encodeURIComponent(id)}`}
           className="text-xs font-semibold underline-offset-2 hover:underline"
-          style={{ color: "var(--color-info-strong)" }}
+          style={{ color: "var(--color-info-fg)" }}
         >
           Xử lý →
         </Link>
@@ -199,17 +199,17 @@ function LookupForm({ initialOrderId }: { initialOrderId?: string }) {
           name="order"
           defaultValue={initialOrderId ?? ""}
           placeholder="UUID của payment order"
-          className="w-full min-w-0 rounded-lg px-3 py-2 text-sm"
+          className="w-full min-w-0 rounded-lg px-3 py-2 text-sm focus:border-focus-ring"
           style={{
-            border: "1px solid var(--color-admin-border)",
-            backgroundColor: "#fff",
+            border: "1px solid var(--color-admin-border-strong)",
+            backgroundColor: "var(--color-admin-surface-card)",
             color: "var(--color-admin-ink)"
           }}
         />
       </label>
       <button
         type="submit"
-        className="rounded-lg px-4 py-2 text-sm font-semibold text-white"
+        className="rounded-lg px-4 py-2 text-sm font-semibold text-on-ink"
         style={{ backgroundColor: "var(--color-admin-ink)" }}
       >
         Mở đơn

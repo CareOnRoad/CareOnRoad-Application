@@ -81,7 +81,7 @@ export function PaymentReviewResolver({
               className="rounded-lg px-3 py-2 text-xs font-semibold"
               style={
                 action === option
-                  ? { backgroundColor: "var(--color-admin-ink)", color: "#fff" }
+                  ? { backgroundColor: "var(--color-admin-ink)", color: "var(--color-on-ink)" }
                   : { backgroundColor: "var(--color-admin-border)", color: "var(--color-admin-ink)" }
               }
             >
@@ -98,7 +98,7 @@ export function PaymentReviewResolver({
           className="text-[11px] font-semibold uppercase tracking-wider"
           style={{ color: "var(--color-admin-ink-muted)" }}
         >
-          Cụm từ xác nhận <span style={{ color: "var(--color-danger-text)" }}>*</span>
+          Cụm từ xác nhận <span style={{ color: "var(--color-danger-fg)" }}>*</span>
         </span>
         <input
           type="text"
@@ -106,16 +106,16 @@ export function PaymentReviewResolver({
           value={phrase}
           onChange={(event) => setPhrase(event.target.value)}
           placeholder={expected}
-          className="w-full min-w-0 rounded-lg px-3 py-2 text-sm"
+          className="w-full min-w-0 rounded-lg px-3 py-2 text-sm focus:border-focus-ring"
           style={{
-            border: `1px solid ${phrase.length > 0 && !phraseMatches ? "var(--color-danger-border)" : "var(--color-admin-border)"}`,
-            backgroundColor: "#fff",
+            border: `1px solid ${phrase.length > 0 && !phraseMatches ? "var(--color-danger-border)" : "var(--color-admin-border-strong)"}`,
+            backgroundColor: "var(--color-admin-surface-card)",
             color: "var(--color-admin-ink)"
           }}
         />
         <span
           className="text-[11px]"
-          style={{ color: phrase.length > 0 && !phraseMatches ? "var(--color-danger-text)" : "var(--color-admin-ink-subtle)" }}
+          style={{ color: phrase.length > 0 && !phraseMatches ? "var(--color-danger-text)" : "var(--color-admin-ink-tertiary)" }}
         >
           {phraseMatches
             ? "Đã xác nhận đúng cụm từ."

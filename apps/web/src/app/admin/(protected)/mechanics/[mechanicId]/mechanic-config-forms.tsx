@@ -96,10 +96,10 @@ export function MechanicRadiusForm({
           step={0.5}
           defaultValue={currentRadiusKm}
           required
-          className="w-full min-w-0 rounded-lg px-3 py-2 text-sm"
+          className="w-full min-w-0 rounded-lg px-3 py-2 text-sm focus:border-focus-ring"
           style={{
-            border: "1px solid var(--color-admin-border)",
-            backgroundColor: "#fff",
+            border: "1px solid var(--color-admin-border-strong)",
+            backgroundColor: "var(--color-admin-surface-card)",
             color: "var(--color-admin-ink)"
           }}
         />

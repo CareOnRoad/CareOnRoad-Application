@@ -92,17 +92,17 @@ export default async function AdminOutboxPage({
                 type="text"
                 name="topic"
                 defaultValue={topic ?? ""}
-                className="w-full min-w-0 rounded-lg px-3 py-2 text-sm"
+                className="w-full min-w-0 rounded-lg px-3 py-2 text-sm focus:border-focus-ring"
                 style={{
-                  border: "1px solid var(--color-admin-border)",
-                  backgroundColor: "#fff",
+                  border: "1px solid var(--color-admin-border-strong)",
+                  backgroundColor: "var(--color-admin-surface-card)",
                   color: "var(--color-admin-ink)"
                 }}
               />
             </label>
             <button
               type="submit"
-              className="rounded-lg px-4 py-2 text-sm font-semibold text-white"
+              className="rounded-lg px-4 py-2 text-sm font-semibold text-on-ink"
               style={{ backgroundColor: "var(--color-admin-ink)" }}
             >
               Áp dụng
@@ -184,7 +184,7 @@ export default async function AdminOutboxPage({
                     Đã lấy {run.items_claimed} · thành công {run.items_succeeded} · lỗi{" "}
                     {run.items_failed}
                   </span>
-                  <span style={{ color: "var(--color-admin-ink-subtle)" }}>
+                  <span style={{ color: "var(--color-admin-ink-tertiary)" }}>
                     {formatDateTime(run.started_at)}
                   </span>
                 </li>
@@ -205,7 +205,7 @@ const columns: AdminTableColumn<AdminOutboxEvent>[] = [
       <a
         href={`/admin/outbox/${row.id}`}
         className="font-mono text-xs underline-offset-2 hover:underline"
-        style={{ color: "var(--color-info-strong)" }}
+        style={{ color: "var(--color-info-fg)" }}
       >
         {row.id}
       </a>
@@ -252,7 +252,7 @@ const columns: AdminTableColumn<AdminOutboxEvent>[] = [
     key: "error_code",
     header: "Mã lỗi",
     render: (row) => (
-      <span className="font-mono text-xs" style={{ color: "var(--color-danger-text)" }}>
+      <span className="font-mono text-xs" style={{ color: "var(--color-danger-fg)" }}>
         {row.error_code ?? "—"}
       </span>
     )
@@ -263,7 +263,7 @@ const columns: AdminTableColumn<AdminOutboxEvent>[] = [
     render: (row) => (
       <span className="flex flex-wrap gap-1">
         {row.next_action_codes.length === 0 ? (
-          <span style={{ color: "var(--color-admin-ink-subtle)" }}>—</span>
+          <span style={{ color: "var(--color-admin-ink-tertiary)" }}>—</span>
         ) : (
           row.next_action_codes.map((code) => (
             <StatusBadge key={code} status={code} tone="info" label={code} />
@@ -305,10 +305,10 @@ function SelectField({
       <select
         name={name}
         defaultValue={defaultValue ?? ""}
-        className="w-full min-w-0 rounded-lg px-3 py-2 text-sm"
+        className="w-full min-w-0 rounded-lg px-3 py-2 text-sm focus:border-focus-ring"
         style={{
-          border: "1px solid var(--color-admin-border)",
-          backgroundColor: "#fff",
+          border: "1px solid var(--color-admin-border-strong)",
+          backgroundColor: "var(--color-admin-surface-card)",
           color: "var(--color-admin-ink)"
         }}
       >

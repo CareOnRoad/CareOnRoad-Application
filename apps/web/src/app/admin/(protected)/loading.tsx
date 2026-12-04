@@ -33,7 +33,7 @@ export default function AdminLoading() {
           {Array.from({ length: 6 }).map((_, index) => (
             <div
               key={index}
-              className="flex flex-col gap-3 rounded-2xl bg-white p-5 shadow-sm"
+              className="flex flex-col gap-3 rounded-2xl bg-admin-surface-card p-5 shadow-sm"
               style={{ border: "1px solid var(--color-admin-border)" }}
             >
               <div
@@ -53,7 +53,7 @@ export default function AdminLoading() {
         </div>
 
         <div
-          className="flex flex-col gap-3 rounded-2xl bg-white p-5 shadow-sm"
+          className="flex flex-col gap-3 rounded-2xl bg-admin-surface-card p-5 shadow-sm"
           style={{ border: "1px solid var(--color-admin-border)" }}
         >
           <div

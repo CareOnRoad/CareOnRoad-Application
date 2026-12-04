@@ -130,7 +130,7 @@ export function CursorPagination({
         {page.has_more && page.next_cursor ? (
           <Link
             href={buildHref(page.next_cursor)}
-            className="inline-flex min-h-11 items-center rounded-lg px-3 py-1.5 font-semibold text-white"
+            className="inline-flex min-h-11 items-center rounded-lg px-3 py-1.5 font-semibold text-on-ink"
             style={{ backgroundColor: "var(--color-admin-ink)" }}
           >
             Trang sau →

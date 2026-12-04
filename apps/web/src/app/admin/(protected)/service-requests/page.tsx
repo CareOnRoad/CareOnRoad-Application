@@ -48,7 +48,7 @@ export default async function AdminServiceRequestsPage() {
           action={
             <Link
               href="/admin/dashboard"
-              className="mt-2 rounded-lg px-4 py-2 text-sm font-semibold text-white"
+              className="mt-2 rounded-lg px-4 py-2 text-sm font-semibold text-on-ink"
               style={{ backgroundColor: "var(--color-admin-ink)" }}
             >
               Về trang Tổng quan

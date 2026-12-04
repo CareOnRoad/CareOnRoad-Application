@@ -74,7 +74,7 @@ export function QuoteDisputeForm({ requestId }: { requestId: string }) {
               className="rounded-lg px-3 py-2 text-xs font-semibold"
               style={
                 resolution === item.value
-                  ? { backgroundColor: "var(--color-admin-ink)", color: "#fff" }
+                  ? { backgroundColor: "var(--color-admin-ink)", color: "var(--color-on-ink)" }
                   : { backgroundColor: "var(--color-admin-border)", color: "var(--color-admin-ink)" }
               }
             >

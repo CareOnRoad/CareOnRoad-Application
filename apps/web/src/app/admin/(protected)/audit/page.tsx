@@ -107,7 +107,7 @@ export default async function AdminAuditPage({
             <TextField label="Mã người thực hiện (UUID)" name="actor_id" defaultValue={actorId} />
             <button
               type="submit"
-              className="rounded-lg px-4 py-2 text-sm font-semibold text-white"
+              className="rounded-lg px-4 py-2 text-sm font-semibold text-on-ink"
               style={{ backgroundColor: "var(--color-admin-ink)" }}
             >
               Áp dụng
@@ -268,7 +268,7 @@ const columns: AdminTableColumn<AdminAuditRow>[] = [
     key: "actor",
     header: "Người thực hiện",
     render: (row) => (
-      <span className="font-mono text-xs" style={{ color: "var(--color-admin-ink-subtle)" }}>
+      <span className="font-mono text-xs" style={{ color: "var(--color-admin-ink-tertiary)" }}>
         {row.actor_id ?? "—"}
         {row.actor_role ? ` (${row.actor_role})` : ""}
       </span>
@@ -311,10 +311,10 @@ function TextField({
         type="text"
         name={name}
         defaultValue={defaultValue ?? ""}
-        className="w-full min-w-0 rounded-lg px-3 py-2 text-sm"
+        className="w-full min-w-0 rounded-lg px-3 py-2 text-sm focus:border-focus-ring"
         style={{
-          border: "1px solid var(--color-admin-border)",
-          backgroundColor: "#fff",
+          border: "1px solid var(--color-admin-border-strong)",
+          backgroundColor: "var(--color-admin-surface-card)",
           color: "var(--color-admin-ink)"
         }}
       />

@@ -138,10 +138,10 @@ export default async function AdminAssignmentsPage({
                 defaultValue={requestCode ?? ""}
                 placeholder="COR-..."
                 maxLength={REQUEST_CODE_MAX_LENGTH}
-                className="w-full min-w-0 rounded-lg px-3 py-2 text-sm"
+                className="w-full min-w-0 rounded-lg px-3 py-2 text-sm focus:border-focus-ring"
                 style={{
-                  border: "1px solid var(--color-admin-border)",
-                  backgroundColor: "#fff",
+                  border: "1px solid var(--color-admin-border-strong)",
+                  backgroundColor: "var(--color-admin-surface-card)",
                   color: "var(--color-admin-ink)"
                 }}
               />
@@ -158,10 +158,10 @@ export default async function AdminAssignmentsPage({
                 name="assignment_id"
                 defaultValue={assignmentId ?? ""}
                 placeholder="UUID của phân công"
-                className="w-full min-w-0 rounded-lg px-3 py-2 text-sm"
+                className="w-full min-w-0 rounded-lg px-3 py-2 text-sm focus:border-focus-ring"
                 style={{
-                  border: "1px solid var(--color-admin-border)",
-                  backgroundColor: "#fff",
+                  border: "1px solid var(--color-admin-border-strong)",
+                  backgroundColor: "var(--color-admin-surface-card)",
                   color: "var(--color-admin-ink)"
                 }}
               />
@@ -178,23 +178,23 @@ export default async function AdminAssignmentsPage({
                 name="request_id"
                 defaultValue={requestId ?? ""}
                 placeholder="UUID của yêu cầu"
-                className="w-full min-w-0 rounded-lg px-3 py-2 text-sm"
+                className="w-full min-w-0 rounded-lg px-3 py-2 text-sm focus:border-focus-ring"
                 style={{
-                  border: "1px solid var(--color-admin-border)",
-                  backgroundColor: "#fff",
+                  border: "1px solid var(--color-admin-border-strong)",
+                  backgroundColor: "var(--color-admin-surface-card)",
                   color: "var(--color-admin-ink)"
                 }}
               />
             </label>
             <button
               type="submit"
-              className="rounded-lg px-4 py-2 text-sm font-semibold text-white"
+              className="rounded-lg px-4 py-2 text-sm font-semibold text-on-ink"
               style={{ backgroundColor: "var(--color-admin-ink)" }}
             >
               Tra cứu
             </button>
           </form>
-          <p className="text-[11px]" style={{ color: "var(--color-admin-ink-subtle)" }}>
+          <p className="text-[11px]" style={{ color: "var(--color-admin-ink-tertiary)" }}>
             Nhập mã dạng COR-… để tra cứu nhanh, hoặc dán UUID. Mã COR-… tối
             đa {REQUEST_CODE_MAX_LENGTH} ký tự.
           </p>
@@ -350,7 +350,7 @@ const timelineColumns: AdminTableColumn<AdminAssignmentTimelineItem>[] = [
     key: "actor_id",
     header: "Người thực hiện",
     render: (row) => (
-      <span className="font-mono text-xs" style={{ color: "var(--color-admin-ink-subtle)" }}>
+      <span className="font-mono text-xs" style={{ color: "var(--color-admin-ink-tertiary)" }}>
         {row.actor_id ?? "—"}
       </span>
     )

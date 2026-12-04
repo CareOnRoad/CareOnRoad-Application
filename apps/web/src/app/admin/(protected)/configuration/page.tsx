@@ -109,7 +109,7 @@ export default async function AdminConfigurationPage() {
                       <span style={{ color: "var(--color-admin-ink-muted)" }}>
                         Cập nhật bởi {entry.updated_by}
                       </span>
-                      <span style={{ color: "var(--color-admin-ink-subtle)" }}>
+                      <span style={{ color: "var(--color-admin-ink-tertiary)" }}>
                         {formatDateTime(entry.updated_at)}
                       </span>
                     </li>

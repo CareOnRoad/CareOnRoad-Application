@@ -99,8 +99,8 @@ export function AppStoreRatingForm({
             name="installs_band"
             value={installsBand}
             onChange={(event) => setInstallsBand(event.target.value)}
-            className="w-full min-w-0 rounded-lg px-3 py-2 text-sm"
-            style={{ border: "1px solid var(--color-admin-border)", backgroundColor: "#fff", color: "var(--color-admin-ink)" }}
+            className="w-full min-w-0 rounded-lg px-3 py-2 text-sm focus:border-focus-ring"
+            style={{ border: "1px solid var(--color-admin-border-strong)", backgroundColor: "var(--color-admin-surface-card)", color: "var(--color-admin-ink)" }}
           >
             {[
               "0",
@@ -116,7 +116,7 @@ export function AppStoreRatingForm({
               </option>
             ))}
           </select>
-          <span className="text-[11px]" style={{ color: "var(--color-admin-ink-subtle)" }}>
+          <span className="text-[11px]" style={{ color: "var(--color-admin-ink-tertiary)" }}>
             Khoảng số lượt cài đặt hiển thị trên CH Play.
           </span>
         </label>
@@ -161,14 +161,14 @@ function TextField({
         name={name}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="w-full min-w-0 rounded-lg px-3 py-2 text-sm"
+        className="w-full min-w-0 rounded-lg px-3 py-2 text-sm focus:border-focus-ring"
         style={{
-          border: `1px solid ${invalid ? "var(--color-danger-border)" : "var(--color-admin-border)"}`,
-          backgroundColor: "#fff",
+          border: `1px solid ${invalid ? "var(--color-danger-border)" : "var(--color-admin-border-strong)"}`,
+          backgroundColor: "var(--color-admin-surface-card)",
           color: "var(--color-admin-ink)"
         }}
       />
-      <span className="text-[11px]" style={{ color: invalid ? "var(--color-danger-text)" : "var(--color-admin-ink-subtle)" }}>
+      <span className="text-[11px]" style={{ color: invalid ? "var(--color-danger-text)" : "var(--color-admin-ink-tertiary)" }}>
         {hint}
       </span>
     </label>

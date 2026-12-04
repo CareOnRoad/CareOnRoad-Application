@@ -28,7 +28,7 @@ export function TestNotificationForm({
             className="text-[11px] font-semibold uppercase tracking-wider"
             style={{ color: "var(--color-admin-ink-muted)" }}
           >
-            Người nhận (UUID) <span style={{ color: "var(--color-danger-text)" }}>*</span>
+            Người nhận (UUID) <span style={{ color: "var(--color-danger-fg)" }}>*</span>
           </span>
           <input
             type="text"
@@ -36,8 +36,8 @@ export function TestNotificationForm({
             required
             defaultValue={defaultUserId ?? ""}
             placeholder="00000000-0000-4000-8000-000000000000"
-            className="w-full min-w-0 rounded-lg px-3 py-2 text-sm"
-            style={{ border: "1px solid var(--color-admin-border)", color: "var(--color-admin-ink)" }}
+            className="w-full min-w-0 rounded-lg px-3 py-2 text-sm focus:border-focus-ring"
+            style={{ border: "1px solid var(--color-admin-border-strong)", color: "var(--color-admin-ink)" }}
           />
         </label>
 
@@ -46,7 +46,7 @@ export function TestNotificationForm({
             className="text-[11px] font-semibold uppercase tracking-wider"
             style={{ color: "var(--color-admin-ink-muted)" }}
           >
-            Tiêu đề <span style={{ color: "var(--color-danger-text)" }}>*</span>
+            Tiêu đề <span style={{ color: "var(--color-danger-fg)" }}>*</span>
           </span>
           <input
             type="text"
@@ -54,8 +54,8 @@ export function TestNotificationForm({
             required
             maxLength={200}
             defaultValue="Kiểm tra thông báo"
-            className="w-full min-w-0 rounded-lg px-3 py-2 text-sm"
-            style={{ border: "1px solid var(--color-admin-border)", color: "var(--color-admin-ink)" }}
+            className="w-full min-w-0 rounded-lg px-3 py-2 text-sm focus:border-focus-ring"
+            style={{ border: "1px solid var(--color-admin-border-strong)", color: "var(--color-admin-ink)" }}
           />
         </label>
       </div>
@@ -65,7 +65,7 @@ export function TestNotificationForm({
           className="text-[11px] font-semibold uppercase tracking-wider"
           style={{ color: "var(--color-admin-ink-muted)" }}
         >
-          Nội dung <span style={{ color: "var(--color-danger-text)" }}>*</span>
+          Nội dung <span style={{ color: "var(--color-danger-fg)" }}>*</span>
         </span>
         <textarea
           name="body"
@@ -73,8 +73,8 @@ export function TestNotificationForm({
           rows={2}
           maxLength={1000}
           defaultValue="Đây là thông báo thử nghiệm từ bảng quản trị."
-          className="w-full min-w-0 rounded-lg px-3 py-2 text-sm"
-          style={{ border: "1px solid var(--color-admin-border)", color: "var(--color-admin-ink)", resize: "vertical" }}
+          className="w-full min-w-0 rounded-lg px-3 py-2 text-sm focus:border-focus-ring"
+          style={{ border: "1px solid var(--color-admin-border-strong)", color: "var(--color-admin-ink)", resize: "vertical" }}
         />
       </label>
     </CommandForm>

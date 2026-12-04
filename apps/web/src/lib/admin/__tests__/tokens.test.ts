@@ -29,14 +29,32 @@ describe("ADMIN_TOKEN_VARS", () => {
     expect(ADMIN_TOKEN_VARS["#6b7280"]).toBe("var(--color-admin-ink-quiet)");
   });
 
+  it("maps the measured tertiary ink", () => {
+    // `#6b7a8d` is only 4.38:1 on white — below WCAG AA for body text.
+    // `#5f6d80` is 5.27:1 on white and 4.82:1 on the app background.
+    expect(ADMIN_TOKEN_VARS["#5f6d80"]).toBe("var(--color-admin-ink-tertiary)");
+  });
+
   it("maps the borders and surfaces", () => {
     expect(ADMIN_TOKEN_VARS["#e5e9ef"]).toBe("var(--color-admin-border)");
+    expect(ADMIN_TOKEN_VARS["#8a94a3"]).toBe("var(--color-admin-border-strong)");
     expect(ADMIN_TOKEN_VARS["#f3f5f8"]).toBe("var(--color-admin-surface)");
+    expect(ADMIN_TOKEN_VARS["#ffffff"]).toBe("var(--color-admin-surface-card)");
     expect(ADMIN_TOKEN_VARS["#f8fafc"]).toBe("var(--color-admin-surface-row)");
     expect(ADMIN_TOKEN_VARS["#f1f4f8"]).toBe("var(--color-admin-surface-inset)");
   });
 
-  it("maps the status colours", () => {
+  it("maps the measured status text tones", () => {
+    // A `-border` tone is an OUTLINE colour. The console used them as text
+    // on a soft background, which produced a 2.8–2.9:1 pair. Each status
+    // therefore has a dedicated `-fg` text tone.
+    expect(ADMIN_TOKEN_VARS["#2f5aa8"]).toBe("var(--color-info-fg)");
+    expect(ADMIN_TOKEN_VARS["#00702a"]).toBe("var(--color-success-fg)");
+    expect(ADMIN_TOKEN_VARS["#7a4a00"]).toBe("var(--color-warning-fg)");
+    expect(ADMIN_TOKEN_VARS["#9c0f19"]).toBe("var(--color-danger-fg)");
+  });
+
+  it("maps the status outline and solid-fill tones", () => {
     expect(ADMIN_TOKEN_VARS["#3d6dcc"]).toBe("var(--color-info-strong)");
     expect(ADMIN_TOKEN_VARS["#b3131d"]).toBe("var(--color-danger-text)");
     expect(ADMIN_TOKEN_VARS["#93000a"]).toBe("var(--color-danger-strong)");
@@ -59,19 +77,26 @@ describe("ADMIN_TOKEN_VARS", () => {
   });
 
   it("covers every colour the admin console used", () => {
-    // The 17 literals the console actually contained. A new one must be
-    // added here deliberately, with a token, or the audit fails.
+    // Every literal the console contained, plus the measured Ticket 1
+    // additions (spec 026). A new one must be added here deliberately,
+    // with a token, or the audit fails.
     expect(Object.keys(ADMIN_TOKEN_VARS).sort()).toEqual(
       [
+        "#00702a",
         "#007a2b",
         "#00a23a",
         "#162130",
+        "#2f5aa8",
         "#3d4d63",
         "#3d6dcc",
+        "#5f6d80",
         "#6b7280",
         "#6b7a8d",
+        "#7a4a00",
+        "#8a94a3",
         "#9a5b00",
         "#9aa7b6",
+        "#9c0f19",
         "#b3131d",
         "#d97706",
         "#e5e9ef",
@@ -79,6 +104,7 @@ describe("ADMIN_TOKEN_VARS", () => {
         "#f3f5f8",
         "#f8fafc",
         "#fc555f",
+        "#ffffff",
         "#93000a"
       ].sort()
     );

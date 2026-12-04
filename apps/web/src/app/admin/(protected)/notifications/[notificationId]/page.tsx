@@ -110,7 +110,7 @@ export default async function AdminNotificationDetailPage({
                 : "—"}
             </DetailField>
             <DetailField label="Mã lỗi">
-              <span className="font-mono text-xs" style={{ color: "var(--color-danger-text)" }}>
+              <span className="font-mono text-xs" style={{ color: "var(--color-danger-fg)" }}>
                 {notification.error_code ?? "—"}
               </span>
             </DetailField>
@@ -180,7 +180,7 @@ const receiptColumns: AdminTableColumn<AdminNotificationDeliveryReceipt>[] = [
     key: "error_code",
     header: "Mã lỗi",
     render: (row) => (
-      <span className="font-mono text-xs" style={{ color: "var(--color-danger-text)" }}>
+      <span className="font-mono text-xs" style={{ color: "var(--color-danger-fg)" }}>
         {row.error_code ?? "—"}
       </span>
     )

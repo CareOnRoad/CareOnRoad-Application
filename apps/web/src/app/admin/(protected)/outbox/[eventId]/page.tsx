@@ -92,7 +92,7 @@ export default async function AdminOutboxEventDetailPage({
               <BooleanBadge value={event.active_lease} />
             </DetailField>
             <DetailField label="Mã lỗi">
-              <span className="font-mono text-xs" style={{ color: "var(--color-danger-text)" }}>
+              <span className="font-mono text-xs" style={{ color: "var(--color-danger-fg)" }}>
                 {event.error_code ?? "—"}
               </span>
             </DetailField>
@@ -119,7 +119,7 @@ export default async function AdminOutboxEventDetailPage({
             </span>
             <span className="flex flex-wrap gap-1">
               {event.next_action_codes.length === 0 ? (
-                <span className="text-xs" style={{ color: "var(--color-admin-ink-subtle)" }}>
+                <span className="text-xs" style={{ color: "var(--color-admin-ink-tertiary)" }}>
                   Không có hành động nào khả dụng.
                 </span>
               ) : (

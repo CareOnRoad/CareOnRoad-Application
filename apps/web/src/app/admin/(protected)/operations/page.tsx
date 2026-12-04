@@ -251,7 +251,7 @@ const columns: AdminTableColumn<Record<string, unknown>>[] = [
       return typeof status === "string" ? (
         <StatusBadge status={status} label={status} />
       ) : (
-        <span style={{ color: "var(--color-admin-ink-subtle)" }}>—</span>
+        <span style={{ color: "var(--color-admin-ink-tertiary)" }}>—</span>
       );
     }
   },

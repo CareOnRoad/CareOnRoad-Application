@@ -74,10 +74,10 @@ export function BackgroundJobsTable({ result }: { result: QueueResult }) {
   const failed = result.status === "rejected";
 
   return (
-    <section className="flex flex-col gap-4 rounded-2xl bg-white p-5 shadow-sm">
+    <section className="flex flex-col gap-4 rounded-2xl bg-admin-surface-card p-5 shadow-sm">
       <header className="flex flex-col gap-1">
-        <h2 className="text-base font-bold text-ink">Tiến trình chạy ngầm gần nhất</h2>
-        <p className="text-xs text-ink-muted">
+        <h2 className="text-base font-bold text-admin-ink">Tiến trình chạy ngầm gần nhất</h2>
+        <p className="text-xs text-admin-ink-muted">
           Lần chạy đã ghi nhận của các worker nền, mới nhất trước
         </p>
       </header>
@@ -85,14 +85,14 @@ export function BackgroundJobsTable({ result }: { result: QueueResult }) {
       {failed ? (
         <p
           className="rounded-lg px-3 py-2 text-xs font-semibold"
-          style={{ backgroundColor: "var(--color-danger-tint-strong)", color: "var(--color-danger-strong)" }}
+          style={{ backgroundColor: "var(--color-danger-tint-strong)", color: "var(--color-danger-fg)" }}
         >
           Không tải được danh sách tiến trình.
         </p>
       ) : rows.length === 0 ? (
         <p
           className="rounded-lg px-3 py-2 text-xs font-semibold"
-          style={{ backgroundColor: "var(--color-success-tint)", color: "var(--color-success-border)" }}
+          style={{ backgroundColor: "var(--color-success-tint)", color: "var(--color-success-fg)" }}
         >
           Chưa có tiến trình nào được ghi nhận.
         </p>
@@ -101,7 +101,7 @@ export function BackgroundJobsTable({ result }: { result: QueueResult }) {
           <table className="w-full text-sm">
             <thead>
               <tr
-                className="border-b text-left text-xs uppercase tracking-wide text-ink-muted"
+                className="border-b text-left text-xs uppercase tracking-wide text-admin-ink-muted"
                 style={{ borderColor: "var(--color-admin-border)" }}
               >
                 <th className="py-2 pr-3 font-semibold">Tiến trình</th>
@@ -152,8 +152,8 @@ export function BackgroundJobsTable({ result }: { result: QueueResult }) {
                     <td className="py-3 pr-3 text-sm" style={{ color: isFailed ? "var(--color-danger-strong)" : "var(--color-admin-ink)" }}>
                       {formatCounters(row)}
                     </td>
-                    <td className="py-3 pr-3 text-sm text-ink-muted">{formatDuration(row)}</td>
-                    <td className="py-3 pr-3 text-sm text-ink-muted">
+                    <td className="py-3 pr-3 text-sm text-admin-ink-muted">{formatDuration(row)}</td>
+                    <td className="py-3 pr-3 text-sm text-admin-ink-muted">
                       {formatDate(readString(row, "completed_at") ?? readString(row, "created_at"))}
                     </td>
                   </tr>

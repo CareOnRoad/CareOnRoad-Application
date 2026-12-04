@@ -266,7 +266,7 @@ export default async function AdminServiceRequestDetailPage({
               </span>
               <span className="flex flex-wrap gap-1">
                 {dispatch.next_action_codes.length === 0 ? (
-                  <span className="text-xs" style={{ color: "var(--color-admin-ink-subtle)" }}>
+                  <span className="text-xs" style={{ color: "var(--color-admin-ink-tertiary)" }}>
                     Không có hành động nào khả dụng.
                   </span>
                 ) : (
@@ -549,11 +549,11 @@ export default async function AdminServiceRequestDetailPage({
                       falseLabel="Không đủ"
                     />
                     {item.distance_m !== undefined ? (
-                      <span style={{ color: "var(--color-admin-ink-subtle)" }}>
+                      <span style={{ color: "var(--color-admin-ink-tertiary)" }}>
                         {Math.round(item.distance_m)} m
                       </span>
                     ) : null}
-                    <span style={{ color: "var(--color-admin-ink-subtle)" }}>
+                    <span style={{ color: "var(--color-admin-ink-tertiary)" }}>
                       ★ {item.rating_avg.toFixed(2)} ({item.rating_count})
                     </span>
                     {item.reason_codes.map((code) => (
@@ -628,9 +628,9 @@ function MediaRow({ media }: { media: AdminRequestMedia }) {
       </span>
       <span style={{ color: "var(--color-admin-ink-muted)" }}>{media.content_type}</span>
       {media.size_bytes !== undefined ? (
-        <span style={{ color: "var(--color-admin-ink-subtle)" }}>{media.size_bytes} bytes</span>
+        <span style={{ color: "var(--color-admin-ink-tertiary)" }}>{media.size_bytes} bytes</span>
       ) : null}
-      <span style={{ color: "var(--color-admin-ink-subtle)" }}>
+      <span style={{ color: "var(--color-admin-ink-tertiary)" }}>
         {formatDateTime(media.created_at)}
       </span>
     </li>
@@ -683,7 +683,7 @@ const quoteColumns: AdminTableColumn<AdminRequestQuote>[] = [
     key: "created_at",
     header: "Tạo lúc",
     render: (row) => (
-      <span className="text-xs" style={{ color: "var(--color-admin-ink-subtle)" }}>
+      <span className="text-xs" style={{ color: "var(--color-admin-ink-tertiary)" }}>
         {formatDateTime(row.created_at)}
       </span>
     )
@@ -717,7 +717,7 @@ const timelineColumns: AdminTableColumn<AdminRequestTimelineItem>[] = [
     key: "actor",
     header: "Người thực hiện",
     render: (row) => (
-      <span className="font-mono text-xs" style={{ color: "var(--color-admin-ink-subtle)" }}>
+      <span className="font-mono text-xs" style={{ color: "var(--color-admin-ink-tertiary)" }}>
         {row.kind === "internal_note" ? row.admin_id : (row.actor_id ?? "—")}
       </span>
     )
@@ -756,7 +756,7 @@ const supervisionColumns: AdminTableColumn<AdminSupervisionAction>[] = [
     key: "admin_id",
     header: "Quản trị viên",
     render: (row) => (
-      <span className="font-mono text-xs" style={{ color: "var(--color-admin-ink-subtle)" }}>
+      <span className="font-mono text-xs" style={{ color: "var(--color-admin-ink-tertiary)" }}>
         {row.admin_id}
       </span>
     )

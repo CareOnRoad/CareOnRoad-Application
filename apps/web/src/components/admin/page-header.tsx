@@ -34,7 +34,7 @@ export function PageHeader({
             <Link
               href={backHref}
               className="text-xs font-semibold underline-offset-2 hover:underline"
-              style={{ color: "var(--color-info-strong)" }}
+              style={{ color: "var(--color-info-fg)" }}
             >
               ← {backLabel}
             </Link>
@@ -52,7 +52,7 @@ export function PageHeader({
       </div>
 
       {endpoint ? (
-        <p className="text-[11px] font-mono" style={{ color: "var(--color-admin-ink-subtle)" }}>
+        <p className="text-[11px] font-mono" style={{ color: "var(--color-admin-ink-tertiary)" }}>
           Nguồn dữ liệu: {endpoint}
         </p>
       ) : null}
@@ -78,7 +78,7 @@ export function EmptyState({
 }) {
   return (
     <div
-      className="flex flex-col items-center gap-2 rounded-2xl bg-white p-10 text-center shadow-sm"
+      className="flex flex-col items-center gap-2 rounded-2xl bg-admin-surface-card p-10 text-center shadow-sm"
       style={{ border: "1px solid var(--color-admin-border)" }}
     >
       <p className="text-sm font-semibold" style={{ color: "var(--color-admin-ink)" }}>
@@ -115,7 +115,7 @@ export function ErrorState({
       style={{ background: "var(--color-danger-tint-faint)", border: "1px solid var(--color-danger-border-tint)" }}
       role="alert"
     >
-      <p className="text-sm font-semibold" style={{ color: "var(--color-danger-text)" }}>
+      <p className="text-sm font-semibold" style={{ color: "var(--color-danger-fg)" }}>
         {title}
       </p>
       {message ? (
@@ -142,7 +142,7 @@ export function Panel({
 }) {
   return (
     <section
-      className="flex flex-col gap-4 rounded-2xl bg-white p-5 shadow-sm"
+      className="flex flex-col gap-4 rounded-2xl bg-admin-surface-card p-5 shadow-sm"
       style={{ border: "1px solid var(--color-admin-border)" }}
     >
       {title ? (

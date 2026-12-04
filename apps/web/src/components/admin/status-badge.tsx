@@ -13,10 +13,10 @@ type Tone = "neutral" | "success" | "warning" | "danger" | "info";
 
 const TONE_STYLES: Record<Tone, { background: string; color: string }> = {
   neutral: { background: "var(--color-admin-border)", color: "var(--color-admin-ink)" },
-  success: { background: "var(--color-success-tint-strong)", color: "var(--color-success-strong)" },
-  warning: { background: "var(--color-warning-tint-strong)", color: "var(--color-warning-strong)" },
-  danger: { background: "var(--color-danger-tint-strong)", color: "var(--color-danger-text)" },
-  info: { background: "var(--color-info-tint-strong)", color: "var(--color-info-strong)" }
+  success: { background: "var(--color-success-tint-strong)", color: "var(--color-success-fg)" },
+  warning: { background: "var(--color-warning-tint-strong)", color: "var(--color-warning-fg)" },
+  danger: { background: "var(--color-danger-tint-strong)", color: "var(--color-danger-fg)" },
+  info: { background: "var(--color-info-tint-strong)", color: "var(--color-info-fg)" }
 };
 
 /**

@@ -58,10 +58,10 @@ export function AssignmentCommandForms({
             required
             maxLength={2000}
             placeholder="Ghi chú nội bộ về phân công này…"
-            className="w-full min-w-0 rounded-lg px-3 py-2 text-sm outline-none"
+            className="w-full min-w-0 rounded-lg px-3 py-2 text-sm outline-none focus:border-focus-ring"
             style={{
-              border: "1px solid var(--color-admin-border)",
-              backgroundColor: "#fff",
+              border: "1px solid var(--color-admin-border-strong)",
+              backgroundColor: "var(--color-admin-surface-card)",
               color: "var(--color-admin-ink)",
               resize: "vertical"
             }}
@@ -112,10 +112,10 @@ export function AssignmentCommandForms({
             name="mechanic_id"
             required
             placeholder="UUID kỹ thuật viên"
-            className="w-full min-w-0 rounded-lg px-3 py-2 text-sm"
+            className="w-full min-w-0 rounded-lg px-3 py-2 text-sm focus:border-focus-ring"
             style={{
-              border: "1px solid var(--color-admin-border)",
-              backgroundColor: "#fff",
+              border: "1px solid var(--color-admin-border-strong)",
+              backgroundColor: "var(--color-admin-surface-card)",
               color: "var(--color-admin-ink)"
             }}
           />
@@ -138,7 +138,7 @@ export function AssignmentCommandForms({
               className="inline-flex min-h-11 items-center rounded-lg px-3 py-1.5 text-xs font-semibold"
               style={
                 stuckMode === mode
-                  ? { backgroundColor: "var(--color-admin-ink)", color: "#fff" }
+                  ? { backgroundColor: "var(--color-admin-ink)", color: "var(--color-on-ink)" }
                   : { backgroundColor: "var(--color-admin-border)", color: "var(--color-admin-ink)" }
               }
             >
@@ -182,10 +182,10 @@ export function AssignmentCommandForms({
                 name="mechanic_id"
                 required
                 placeholder="UUID kỹ thuật viên"
-                className="w-full min-w-0 rounded-lg px-3 py-2 text-sm"
+                className="w-full min-w-0 rounded-lg px-3 py-2 text-sm focus:border-focus-ring"
                 style={{
-                  border: "1px solid var(--color-admin-border)",
-                  backgroundColor: "#fff",
+                  border: "1px solid var(--color-admin-border-strong)",
+                  backgroundColor: "var(--color-admin-surface-card)",
                   color: "var(--color-admin-ink)"
                 }}
               />
@@ -198,7 +198,7 @@ export function AssignmentCommandForms({
                 className="text-[11px] font-semibold uppercase tracking-wider"
                 style={{ color: "var(--color-admin-ink-muted)" }}
               >
-                Kết quả điều tra <span style={{ color: "var(--color-danger-text)" }}>*</span>
+                Kết quả điều tra <span style={{ color: "var(--color-danger-fg)" }}>*</span>
               </span>
               <textarea
                 name="note"
@@ -206,10 +206,10 @@ export function AssignmentCommandForms({
                 required
                 maxLength={2000}
                 placeholder="Điều tra đã kiểm tra gì, kết luận ra gì…"
-                className="w-full min-w-0 rounded-lg px-3 py-2 text-sm outline-none"
+                className="w-full min-w-0 rounded-lg px-3 py-2 text-sm outline-none focus:border-focus-ring"
                 style={{
-                  border: "1px solid var(--color-admin-border)",
-                  backgroundColor: "#fff",
+                  border: "1px solid var(--color-admin-border-strong)",
+                  backgroundColor: "var(--color-admin-surface-card)",
                   color: "var(--color-admin-ink)",
                   resize: "vertical"
                 }}

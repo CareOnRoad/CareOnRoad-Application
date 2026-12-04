@@ -15,10 +15,10 @@ export function WelcomeHeader({ userName }: { userName: string }) {
   }).format(new Date());
 
   return (
-    <div className="flex flex-col gap-4 rounded-2xl bg-white p-6 shadow-sm md:flex-row md:items-end md:justify-between">
+    <div className="flex flex-col gap-4 rounded-2xl bg-admin-surface-card p-6 shadow-sm md:flex-row md:items-end md:justify-between">
       <div className="flex flex-col gap-2">
-        <h1 className="text-3xl font-bold text-ink">Chào mừng trở lại, {userName}</h1>
-        <p className="text-sm text-ink-muted">
+        <h1 className="text-3xl font-bold text-admin-ink">Chào mừng trở lại, {userName}</h1>
+        <p className="text-sm text-admin-ink-muted">
           Số liệu dưới đây được đọc trực tiếp từ các hàng đợi vận hành
           <code className="mx-1.5 rounded px-1.5 py-0.5 text-xs" style={{ backgroundColor: "var(--color-admin-surface)" }}>
             /api/v1/admin/operations
@@ -28,10 +28,10 @@ export function WelcomeHeader({ userName }: { userName: string }) {
       </div>
 
       <div className="flex flex-col items-end gap-2 text-right">
-        <span className="text-sm font-semibold text-ink">{generatedAt}</span>
+        <span className="text-sm font-semibold text-admin-ink">{generatedAt}</span>
         <span
           className="rounded-md px-2 py-0.5 text-[11px] font-semibold"
-          style={{ backgroundColor: "var(--color-info-tint-strong)", color: "var(--color-info-strong)" }}
+          style={{ backgroundColor: "var(--color-info-tint-strong)", color: "var(--color-info-fg)" }}
         >
           Dữ liệu trực tiếp — không phải số liệu mô phỏng
         </span>

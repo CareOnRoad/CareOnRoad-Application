@@ -117,10 +117,10 @@ export function RequestCommandForms({
             name="mechanic_id"
             required
             placeholder="UUID kỹ thuật viên"
-            className="w-full min-w-0 rounded-lg px-3 py-2 text-sm"
+            className="w-full min-w-0 rounded-lg px-3 py-2 text-sm focus:border-focus-ring"
             style={{
-              border: "1px solid var(--color-admin-border)",
-              backgroundColor: "#fff",
+              border: "1px solid var(--color-admin-border-strong)",
+              backgroundColor: "var(--color-admin-surface-card)",
               color: "var(--color-admin-ink)"
             }}
           />
@@ -158,10 +158,10 @@ export function RequestNoteForm({ requestId }: { requestId: string }) {
           required
           maxLength={2000}
           placeholder="Ghi chú nội bộ về yêu cầu này…"
-          className="w-full min-w-0 rounded-lg px-3 py-2 text-sm outline-none"
+          className="w-full min-w-0 rounded-lg px-3 py-2 text-sm outline-none focus:border-focus-ring"
           style={{
-            border: "1px solid var(--color-admin-border)",
-            backgroundColor: "#fff",
+            border: "1px solid var(--color-admin-border-strong)",
+            backgroundColor: "var(--color-admin-surface-card)",
             color: "var(--color-admin-ink)",
             resize: "vertical"
           }}
@@ -207,7 +207,7 @@ export function RequestCancellationRepairForm({
         <input type="checkbox" name="dry_run" value="true" defaultChecked />
         Chỉ chạy thử (không ghi thay đổi vào cơ sở dữ liệu)
       </label>
-      <p className="text-[11px]" style={{ color: "var(--color-danger-text)" }}>
+      <p className="text-[11px]" style={{ color: "var(--color-danger-fg)" }}>
         Bỏ chọn &ldquo;chạy thử&rdquo; chỉ khi bạn đã xác nhận muốn sửa dữ liệu thật.
       </p>
     </CommandForm>
@@ -254,10 +254,10 @@ export function RequestReservationRepairForm({
           step={5}
           defaultValue={60}
           required
-          className="w-full min-w-0 rounded-lg px-3 py-2 text-sm"
+          className="w-full min-w-0 rounded-lg px-3 py-2 text-sm focus:border-focus-ring"
           style={{
-            border: "1px solid var(--color-admin-border)",
-            backgroundColor: "#fff",
+            border: "1px solid var(--color-admin-border-strong)",
+            backgroundColor: "var(--color-admin-surface-card)",
             color: "var(--color-admin-ink)"
           }}
         />

@@ -168,7 +168,7 @@ function DrawerBrand() {
       <div className="flex items-center gap-2">
         <span
           className="grid h-9 w-9 place-items-center rounded-lg text-base font-bold"
-          style={{ backgroundColor: "var(--color-admin-ink)", color: "#fff" }}
+          style={{ backgroundColor: "var(--color-admin-ink)", color: "var(--color-on-ink)" }}
         >
           CR
         </span>
@@ -181,7 +181,7 @@ function DrawerBrand() {
           </span>
           <span
             className="text-[11px] font-semibold uppercase tracking-wider"
-            style={{ color: "var(--color-danger-border)" }}
+            style={{ color: "var(--color-danger-fg)" }}
           >
             Trung tâm Điều hành
           </span>
@@ -242,7 +242,7 @@ function MenuIcon() {
       viewBox="0 0 20 20"
       fill="none"
       aria-hidden="true"
-      style={{ color: "#fff" }}
+      style={{ color: "var(--color-on-ink)" }}
     >
       <path
         d="M3 5h14M3 10h14M3 15h14"
@@ -268,11 +268,11 @@ function NavLink({
       href={item.href}
       aria-current={isActive ? "page" : undefined}
       className="flex min-h-11 items-center justify-between rounded-lg px-3 py-2.5 text-sm transition-colors"
-      style={isActive ? { backgroundColor: "var(--color-admin-ink)", color: "#fff" } : { color: "var(--color-admin-ink-muted)" }}
+      style={isActive ? { backgroundColor: "var(--color-admin-ink)", color: "var(--color-on-ink)" } : { color: "var(--color-admin-ink-muted)" }}
     >
       <span
         className="font-medium"
-        style={isActive ? { color: "#fff" } : { color: "var(--color-admin-ink-muted)" }}
+        style={isActive ? { color: "var(--color-on-ink)" } : { color: "var(--color-admin-ink-muted)" }}
       >
         {item.label}
       </span>
@@ -281,9 +281,9 @@ function NavLink({
           className="rounded-md px-2 py-0.5 text-[11px] font-semibold"
           style={
             badge.tone === "danger"
-              ? { backgroundColor: "var(--color-danger-strong)", color: "#fff" }
+              ? { backgroundColor: "var(--color-danger-strong)", color: "var(--color-on-ink)" }
               : isActive
-                ? { backgroundColor: "var(--color-on-ink-tint)", color: "#fff" }
+                ? { backgroundColor: "var(--color-on-ink-tint)", color: "var(--color-on-ink)" }
                 : { backgroundColor: "var(--color-admin-border)", color: "var(--color-admin-ink)" }
           }
         >

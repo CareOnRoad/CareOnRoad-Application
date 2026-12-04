@@ -245,7 +245,7 @@ export default async function AdminUserDetailPage({
                     <span className="text-xs" style={{ color: "var(--color-admin-ink-muted)" }}>
                       Vân tay: {device.device_key_fingerprint}
                     </span>
-                    <span className="text-xs" style={{ color: "var(--color-admin-ink-subtle)" }}>
+                    <span className="text-xs" style={{ color: "var(--color-admin-ink-tertiary)" }}>
                       Đăng ký lần cuối: {formatDateTime(device.last_registered_at)}
                     </span>
                   </div>

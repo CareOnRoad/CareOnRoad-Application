@@ -95,7 +95,7 @@ export default async function AdminNotificationsPage({
                   </span>
                 ))}
               </div>
-              <p className="text-[11px]" style={{ color: "var(--color-admin-ink-subtle)" }}>
+              <p className="text-[11px]" style={{ color: "var(--color-admin-ink-tertiary)" }}>
                 Khoảng thời gian: {summaryResult.data.from} → {summaryResult.data.to}
               </p>
             </div>
@@ -115,7 +115,7 @@ export default async function AdminNotificationsPage({
             <TextField label="Người dùng (UUID)" name="user_id" defaultValue={userId} />
             <button
               type="submit"
-              className="rounded-lg px-4 py-2 text-sm font-semibold text-white"
+              className="rounded-lg px-4 py-2 text-sm font-semibold text-on-ink"
               style={{ backgroundColor: "var(--color-admin-ink)" }}
             >
               Áp dụng
@@ -162,7 +162,7 @@ const columns: AdminTableColumn<AdminNotification>[] = [
       <a
         href={`/admin/notifications/${row.id}`}
         className="font-mono text-xs underline-offset-2 hover:underline"
-        style={{ color: "var(--color-info-strong)" }}
+        style={{ color: "var(--color-info-fg)" }}
       >
         {row.id}
       </a>
@@ -184,7 +184,7 @@ const columns: AdminTableColumn<AdminNotification>[] = [
       <a
         href={`/admin/users/${row.user_id}`}
         className="font-mono text-xs underline-offset-2 hover:underline"
-        style={{ color: "var(--color-info-strong)" }}
+        style={{ color: "var(--color-info-fg)" }}
       >
         {row.user_id}
       </a>
@@ -213,7 +213,7 @@ const columns: AdminTableColumn<AdminNotification>[] = [
     key: "error_code",
     header: "Mã lỗi",
     render: (row) => (
-      <span className="font-mono text-xs" style={{ color: "var(--color-danger-text)" }}>
+      <span className="font-mono text-xs" style={{ color: "var(--color-danger-fg)" }}>
         {row.error_code ?? "—"}
       </span>
     )
@@ -251,10 +251,10 @@ function SelectField({
       <select
         name={name}
         defaultValue={defaultValue ?? ""}
-        className="w-full min-w-0 rounded-lg px-3 py-2 text-sm"
+        className="w-full min-w-0 rounded-lg px-3 py-2 text-sm focus:border-focus-ring"
         style={{
-          border: "1px solid var(--color-admin-border)",
-          backgroundColor: "#fff",
+          border: "1px solid var(--color-admin-border-strong)",
+          backgroundColor: "var(--color-admin-surface-card)",
           color: "var(--color-admin-ink)"
         }}
       >
@@ -285,10 +285,10 @@ function TextField({
         type="text"
         name={name}
         defaultValue={defaultValue ?? ""}
-        className="w-full min-w-0 rounded-lg px-3 py-2 text-sm"
+        className="w-full min-w-0 rounded-lg px-3 py-2 text-sm focus:border-focus-ring"
         style={{
-          border: "1px solid var(--color-admin-border)",
-          backgroundColor: "#fff",
+          border: "1px solid var(--color-admin-border-strong)",
+          backgroundColor: "var(--color-admin-surface-card)",
           color: "var(--color-admin-ink)"
         }}
       />

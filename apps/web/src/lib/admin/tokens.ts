@@ -21,6 +21,11 @@
  * The variable names match the `--color-*` custom properties declared in
  * `apps/web/src/app/globals.css`, which Tailwind picks up through
  * `@theme inline`.
+ *
+ * The map grew in Ticket 1 (spec 026): the console gained the MEASURED
+ * text tones (`-fg`), a card surface, a control-boundary border and a
+ * focus ring. Every new value was chosen by measuring its WCAG contrast
+ * ratio, not by eye.
  */
 
 /**
@@ -33,17 +38,26 @@ export const ADMIN_TOKEN_VARS: Record<string, string> = {
   "#162130": "var(--color-admin-ink)",
   "#3d4d63": "var(--color-admin-ink-muted)",
   "#6b7a8d": "var(--color-admin-ink-subtle)",
+  "#5f6d80": "var(--color-admin-ink-tertiary)",
   "#6b7280": "var(--color-admin-ink-quiet)",
   "#9aa7b6": "var(--color-ink-disabled)",
 
   // Surfaces and borders.
   "#e5e9ef": "var(--color-admin-border)",
+  "#8a94a3": "var(--color-admin-border-strong)",
   "#f3f5f8": "var(--color-admin-surface)",
+  "#ffffff": "var(--color-admin-surface-card)",
   "#f8fafc": "var(--color-admin-surface-row)",
   "#f1f4f8": "var(--color-admin-surface-inset)",
 
-  // Status colours. The `-strong` variants are the darker text/border tones
-  // the console used for the "solid" versions of a status.
+  // Status TEXT tones — measured for WCAG 2.1 AA. A `-border` tone is an
+  // OUTLINE colour: it is too light to read as text on a soft background.
+  "#2f5aa8": "var(--color-info-fg)",
+  "#00702a": "var(--color-success-fg)",
+  "#7a4a00": "var(--color-warning-fg)",
+  "#9c0f19": "var(--color-danger-fg)",
+
+  // Status outline and solid-fill tones.
   "#3d6dcc": "var(--color-info-strong)",
   "#b3131d": "var(--color-danger-text)",
   "#93000a": "var(--color-danger-strong)",

@@ -140,10 +140,10 @@ export default async function AdminQuotesPage({
                 defaultValue={requestCode ?? ""}
                 placeholder="COR-..."
                 maxLength={REQUEST_CODE_MAX_LENGTH}
-                className="w-full min-w-0 rounded-lg px-3 py-2 text-sm"
+                className="w-full min-w-0 rounded-lg px-3 py-2 text-sm focus:border-focus-ring"
                 style={{
-                  border: "1px solid var(--color-admin-border)",
-                  backgroundColor: "#fff",
+                  border: "1px solid var(--color-admin-border-strong)",
+                  backgroundColor: "var(--color-admin-surface-card)",
                   color: "var(--color-admin-ink)"
                 }}
               />
@@ -160,23 +160,23 @@ export default async function AdminQuotesPage({
                 name="request_id"
                 defaultValue={requestId ?? ""}
                 placeholder="UUID của yêu cầu"
-                className="w-full min-w-0 rounded-lg px-3 py-2 text-sm"
+                className="w-full min-w-0 rounded-lg px-3 py-2 text-sm focus:border-focus-ring"
                 style={{
-                  border: "1px solid var(--color-admin-border)",
-                  backgroundColor: "#fff",
+                  border: "1px solid var(--color-admin-border-strong)",
+                  backgroundColor: "var(--color-admin-surface-card)",
                   color: "var(--color-admin-ink)"
                 }}
               />
             </label>
             <button
               type="submit"
-              className="rounded-lg px-4 py-2 text-sm font-semibold text-white"
+              className="rounded-lg px-4 py-2 text-sm font-semibold text-on-ink"
               style={{ backgroundColor: "var(--color-admin-ink)" }}
             >
               Xem lịch sử
             </button>
           </form>
-          <p className="text-[11px]" style={{ color: "var(--color-admin-ink-subtle)" }}>
+          <p className="text-[11px]" style={{ color: "var(--color-admin-ink-tertiary)" }}>
             Nhập mã dạng COR-… để tra cứu nhanh, hoặc dán UUID lấy từ trang chi
             tiết yêu cầu. Mã COR-… tối đa {REQUEST_CODE_MAX_LENGTH} ký tự.
           </p>
@@ -235,7 +235,7 @@ const columns: AdminTableColumn<AdminQuote>[] = [
       <a
         href={`/admin/quotes/${row.id}`}
         className="font-mono text-xs underline-offset-2 hover:underline"
-        style={{ color: "var(--color-info-strong)" }}
+        style={{ color: "var(--color-info-fg)" }}
       >
         {row.id}
       </a>
@@ -293,7 +293,7 @@ const columns: AdminTableColumn<AdminQuote>[] = [
     key: "created_at",
     header: "Tạo lúc",
     render: (row) => (
-      <span className="text-xs" style={{ color: "var(--color-admin-ink-subtle)" }}>
+      <span className="text-xs" style={{ color: "var(--color-admin-ink-tertiary)" }}>
         {formatDateTime(row.created_at)}
       </span>
     )

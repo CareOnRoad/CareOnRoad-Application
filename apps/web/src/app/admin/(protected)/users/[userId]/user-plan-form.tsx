@@ -51,10 +51,10 @@ export function UserPlanForm({
             name="plan_code"
             value={planCode}
             onChange={(event) => setPlanCode(event.target.value as AdminPlanCode)}
-            className="w-full min-w-0 rounded-lg px-3 py-2 text-sm"
+            className="w-full min-w-0 rounded-lg px-3 py-2 text-sm focus:border-focus-ring"
             style={{
-              border: "1px solid var(--color-admin-border)",
-              backgroundColor: "#fff",
+              border: "1px solid var(--color-admin-border-strong)",
+              backgroundColor: "var(--color-admin-surface-card)",
               color: "var(--color-admin-ink)"
             }}
           >
@@ -75,10 +75,12 @@ export function UserPlanForm({
             name="duration"
             disabled={isFree}
             defaultValue="month"
-            className="w-full min-w-0 rounded-lg px-3 py-2 text-sm disabled:opacity-50"
+            className="w-full min-w-0 rounded-lg px-3 py-2 text-sm disabled:opacity-50 focus:border-focus-ring"
             style={{
-              border: "1px solid var(--color-admin-border)",
-              backgroundColor: isFree ? "var(--color-admin-surface)" : "#fff",
+              border: "1px solid var(--color-admin-border-strong)",
+              backgroundColor: isFree
+                ? "var(--color-admin-surface-inset)"
+                : "var(--color-admin-surface-card)",
               color: "var(--color-admin-ink)"
             }}
           >
@@ -88,7 +90,7 @@ export function UserPlanForm({
       </div>
 
       {isFree ? (
-        <p className="text-[11px]" style={{ color: "var(--color-admin-ink-subtle)" }}>
+        <p className="text-[11px]" style={{ color: "var(--color-admin-ink-tertiary)" }}>
           Gói miễn phí không được đặt thời hạn — trường này bị vô hiệu hoá và sẽ không
           được gửi lên.
         </p>

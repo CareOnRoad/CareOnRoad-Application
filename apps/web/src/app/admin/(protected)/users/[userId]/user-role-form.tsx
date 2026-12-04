@@ -68,10 +68,10 @@ export function UserRoleForm({
             name="role"
             defaultValue=""
             required
-            className="w-full min-w-0 rounded-lg px-3 py-2 text-sm"
+            className="w-full min-w-0 rounded-lg px-3 py-2 text-sm focus:border-focus-ring"
             style={{
-              border: "1px solid var(--color-admin-border)",
-              backgroundColor: "#fff",
+              border: "1px solid var(--color-admin-border-strong)",
+              backgroundColor: "var(--color-admin-surface-card)",
               color: "var(--color-admin-ink)"
             }}
           >
@@ -84,7 +84,7 @@ export function UserRoleForm({
           </select>
         </label>
         {grantedRoles.length > 0 ? (
-          <p className="text-[11px]" style={{ color: "var(--color-admin-ink-subtle)" }}>
+          <p className="text-[11px]" style={{ color: "var(--color-admin-ink-tertiary)" }}>
             Vai trò hiện có: {grantedRoles.join(", ")}
           </p>
         ) : null}
@@ -109,7 +109,7 @@ function ModeButton({
       className="inline-flex min-h-11 items-center rounded-lg px-3 py-1.5 text-xs font-semibold"
       style={
         active
-          ? { backgroundColor: "var(--color-admin-ink)", color: "#fff" }
+          ? { backgroundColor: "var(--color-admin-ink)", color: "var(--color-on-ink)" }
           : { backgroundColor: "var(--color-admin-border)", color: "var(--color-admin-ink)" }
       }
     >

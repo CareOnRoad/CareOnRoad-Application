@@ -83,7 +83,7 @@ export default async function AdminQuoteDetailPage({
               <a
                 href={`/admin/service-requests/${quote.request_id}`}
                 className="font-mono text-xs underline-offset-2 hover:underline"
-                style={{ color: "var(--color-info-strong)" }}
+                style={{ color: "var(--color-info-fg)" }}
               >
                 {quote.request_id}
               </a>
@@ -145,7 +145,7 @@ const supervisionColumns: AdminTableColumn<AdminQuoteSupervisionAction>[] = [
     key: "admin_id",
     header: "Quản trị viên",
     render: (row) => (
-      <span className="font-mono text-xs" style={{ color: "var(--color-admin-ink-subtle)" }}>
+      <span className="font-mono text-xs" style={{ color: "var(--color-admin-ink-tertiary)" }}>
         {row.admin_id}
       </span>
     )

@@ -322,7 +322,7 @@ const historyColumns: AdminTableColumn<AdminMechanicWorkHistory>[] = [
       <a
         href={`/admin/service-requests/${row.request_id}`}
         className="font-mono text-xs underline-offset-2 hover:underline"
-        style={{ color: "var(--color-info-strong)" }}
+        style={{ color: "var(--color-info-fg)" }}
       >
         {row.request_id}
       </a>

@@ -78,8 +78,8 @@ export default async function AdminUsersPage({
               <select
                 name="role"
                 defaultValue={role ?? ""}
-                className="w-full min-w-0 w-full min-w-0 rounded-lg px-3 py-2 text-sm"
-                style={{ border: "1px solid var(--color-admin-border)", backgroundColor: "#fff", color: "var(--color-admin-ink)" }}
+                className="w-full min-w-0 w-full min-w-0 rounded-lg px-3 py-2 text-sm focus:border-focus-ring"
+                style={{ border: "1px solid var(--color-admin-border-strong)", backgroundColor: "var(--color-admin-surface-card)", color: "var(--color-admin-ink)" }}
               >
                 <option value="">Tất cả</option>
                 <option value="rider">Rider</option>
@@ -91,8 +91,8 @@ export default async function AdminUsersPage({
               <select
                 name="status"
                 defaultValue={status ?? ""}
-                className="w-full min-w-0 w-full min-w-0 rounded-lg px-3 py-2 text-sm"
-                style={{ border: "1px solid var(--color-admin-border)", backgroundColor: "#fff", color: "var(--color-admin-ink)" }}
+                className="w-full min-w-0 w-full min-w-0 rounded-lg px-3 py-2 text-sm focus:border-focus-ring"
+                style={{ border: "1px solid var(--color-admin-border-strong)", backgroundColor: "var(--color-admin-surface-card)", color: "var(--color-admin-ink)" }}
               >
                 <option value="">Tất cả</option>
                 <option value="active">Hoạt động</option>
@@ -102,7 +102,7 @@ export default async function AdminUsersPage({
             </FilterField>
             <button
               type="submit"
-              className="inline-flex min-h-11 items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold text-white"
+              className="inline-flex min-h-11 items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold text-on-ink"
               style={{ backgroundColor: "var(--color-admin-ink)" }}
             >
               Áp dụng
@@ -143,7 +143,7 @@ const columns: AdminTableColumn<AdminUserSummary>[] = [
       <a
         href={`/admin/users/${row.id}`}
         className="font-semibold underline-offset-2 hover:underline"
-        style={{ color: "var(--color-info-strong)" }}
+        style={{ color: "var(--color-info-fg)" }}
       >
         {row.display_name?.trim() || row.id}
       </a>
@@ -234,10 +234,10 @@ function FilterField({
           name={name}
           defaultValue={defaultValue ?? ""}
           placeholder={placeholder}
-          className="w-full min-w-0 w-full min-w-0 rounded-lg px-3 py-2 text-sm"
+          className="w-full min-w-0 w-full min-w-0 rounded-lg px-3 py-2 text-sm focus:border-focus-ring"
           style={{
-            border: "1px solid var(--color-admin-border)",
-            backgroundColor: "#fff",
+            border: "1px solid var(--color-admin-border-strong)",
+            backgroundColor: "var(--color-admin-surface-card)",
             color: "var(--color-admin-ink)"
           }}
         />

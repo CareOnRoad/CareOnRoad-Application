@@ -171,7 +171,7 @@ export function ConfirmModal({
         aria-describedby="admin-confirm-modal-body"
         className="flex w-full max-w-md flex-col gap-4 rounded-2xl p-5 shadow-lg"
         style={{
-          backgroundColor: "var(--color-surface)",
+          backgroundColor: "var(--color-admin-surface-card)",
           border: "1px solid var(--color-admin-border)"
         }}
       >
@@ -211,7 +211,7 @@ export function ConfirmModal({
             type="button"
             onClick={onConfirm}
             disabled={pending}
-            className="min-h-11 rounded-lg px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+            className="min-h-11 rounded-lg px-4 py-2 text-sm font-semibold text-on-ink disabled:cursor-not-allowed disabled:opacity-50"
             style={{
               backgroundColor: "var(--color-danger-strong)"
             }}

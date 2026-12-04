@@ -117,7 +117,7 @@ export default async function AdminAssignmentDetailPage({
             </span>
             <span className="flex flex-wrap gap-1">
               {assignment.next_action_codes.length === 0 ? (
-                <span className="text-xs" style={{ color: "var(--color-admin-ink-subtle)" }}>
+                <span className="text-xs" style={{ color: "var(--color-admin-ink-tertiary)" }}>
                   Không có hành động nào khả dụng.
                 </span>
               ) : (
@@ -217,7 +217,7 @@ const timelineColumns: AdminTableColumn<AdminAssignmentTimelineItem>[] = [
     key: "actor_id",
     header: "Người thực hiện",
     render: (row) => (
-      <span className="font-mono text-xs" style={{ color: "var(--color-admin-ink-subtle)" }}>
+      <span className="font-mono text-xs" style={{ color: "var(--color-admin-ink-tertiary)" }}>
         {row.actor_id ?? "—"}
       </span>
     )

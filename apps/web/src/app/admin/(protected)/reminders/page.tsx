@@ -235,7 +235,7 @@ export default async function AdminRemindersPage({
                     Đã lấy {run.items_claimed} · thành công {run.items_succeeded} · lỗi{" "}
                     {run.items_failed}
                   </span>
-                  <span style={{ color: "var(--color-admin-ink-subtle)" }}>
+                  <span style={{ color: "var(--color-admin-ink-tertiary)" }}>
                     {formatDateTime(run.completed_at)}
                   </span>
                 </li>
@@ -270,7 +270,7 @@ const ruleColumns: AdminTableColumn<AdminReminderRule>[] = [
       <a
         href={`/admin/reminders?reminder_id=${row.id}`}
         className="font-mono text-xs underline-offset-2 hover:underline"
-        style={{ color: "var(--color-info-strong)" }}
+        style={{ color: "var(--color-info-fg)" }}
       >
         {row.id}
       </a>
@@ -283,7 +283,7 @@ const ruleColumns: AdminTableColumn<AdminReminderRule>[] = [
       <a
         href={`/admin/users/${row.rider_id}`}
         className="font-mono text-xs underline-offset-2 hover:underline"
-        style={{ color: "var(--color-info-strong)" }}
+        style={{ color: "var(--color-info-fg)" }}
       >
         {row.rider_id}
       </a>
@@ -360,7 +360,7 @@ const occurrenceColumns: AdminTableColumn<AdminReminderOccurrence>[] = [
     key: "processed_at",
     header: "Xử lý lúc",
     render: (row) => (
-      <span className="text-xs" style={{ color: "var(--color-admin-ink-subtle)" }}>
+      <span className="text-xs" style={{ color: "var(--color-admin-ink-tertiary)" }}>
         {row.processed_at ? formatDateTime(row.processed_at) : "—"}
       </span>
     )
